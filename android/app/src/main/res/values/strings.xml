@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown in the system notification settings, not in the app. This is the
+         one piece of Giftbox wording Android renders on its own, which is why
+         it lives in resources instead of the ARB files. -->
+    <string name="notification_channel_name">Notifications</string>
+    <string name="notification_channel_description">Friend requests, messages, likes, and Giftboxes that were opened.</string>
+</resources>

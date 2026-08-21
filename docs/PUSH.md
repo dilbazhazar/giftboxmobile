@@ -106,6 +106,31 @@ iOS'ta `aps-environment = production` ve `UIBackgroundModes →
 remote-notification`, Android'de `POST_NOTIFICATIONS` izni ve Google Services
 Gradle eklentisi yerinde.
 
+### Android'de bildirimin nasıl göründüğü
+
+Bir bildirimin *gelmesi* ile *doğru görünmesi* ayrı işler; ikincisi üç ayrı
+dosyaya dağılmış durumda ve üçü ayrışırsa hata vermez, sadece çirkinleşir.
+
+| ne | nerede | ayrışırsa |
+|---|---|---|
+| kanal kimliği | `FirebasePushSender.cs` → `channel_id` | — |
+| kanalı yaratan | `MainActivity.kt` | FCM kendi kanalını kullanır: **"Çeşitli"** |
+| yedek kanal | `AndroidManifest.xml` meta-data | aynı |
+| durum çubuğu ikonu | `drawable/ic_notification.xml` | launcher ikonu siluetlenir: **beyaz kare** |
+
+Kanalı **FCM yaratmaz.** Sunucunun istediği kimliği arar, bulamazsa kendi
+yedek kanalına düşer. `flutter_local_notifications` çıkarıldığında kanalı kuran
+şey de gittiği için `MainActivity.onCreate` bunu üstlendi — cihaza push
+gitmesi için önce jeton kaydetmesi, onun için de bu activity'nin en az bir kez
+çalışmış olması gerekir, dolayısıyla burası yeterli.
+
+İkon **siluet** olmak zorunda: Android yalnızca alfa kanalını alır. Launcher
+ikonu tam dolgu olduğu için alfası dolu bir dikdörtgen — durum çubuğunda beyaz
+kare çizerdi.
+
+`android_push_config_test.dart` üçünü karşılaştırıyor; tek harflik bir fark
+bile testi düşürüyor.
+
 **İzin ilk açılışta değil, girişten sonra isteniyor.** Uygulamanın ne olduğunu
 bilmeyen birine gösterilen izin istemi, en güvenilir şekilde reddedilen
 istemdir.

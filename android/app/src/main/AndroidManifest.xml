@@ -22,6 +22,25 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="${googleMapsApiKey}"/>
 
+        <!-- How a push looks before it is opened. Without these three, Android
+             falls back to the launcher icon (drawn as a white square, because
+             its alpha is a full rectangle) and FCM invents a channel of its own
+             labelled "Miscellaneous". The notification arrives either way; it
+             just arrives looking like nobody finished it.
+
+             The channel id must match the one FirebasePushSender.cs sends, and
+             MainActivity.kt is what actually creates it — this entry is only
+             the fallback for a message that names no channel at all. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="giftbox_default"/>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
