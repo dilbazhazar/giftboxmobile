@@ -146,6 +146,12 @@ public sealed class ConversationRepository(GiftboxDbContext db) : IConversationR
             .Take(100)
             .ToListAsync(ct);
 
+    public Task<int> OpenCountAsync(Guid userId, CancellationToken ct) =>
+        db.Conversations.CountAsync(
+            c => (c.UserAId == userId || c.UserBId == userId)
+                && c.State != ConversationState.Declined,
+            ct);
+
     public Task<bool> HasMessagesAsync(Guid conversationId, CancellationToken ct) =>
         db.Messages.AnyAsync(
             m => m.ConversationId == conversationId && m.DeletedAt == null,

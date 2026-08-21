@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
+import '../../premium/presentation/visitors_button.dart';
 import '../../premium/data/premium_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -58,6 +59,10 @@ class ProfileScreen extends ConsumerWidget {
             onPressed: () => context.push(AppRoutes.createPost),
           ),
           actions: [
+            // Beside the plus in the sense that matters: the two things a
+            // person does on their own profile are add something and see who
+            // has been round. Everything after this is settings.
+            const VisitorsButton(),
             IconButton(
               icon: Icon(Icons.qr_code_2, color: palette.text),
               tooltip: l10n.friendCode,

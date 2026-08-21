@@ -532,5 +532,88 @@
     }
   },
   "premiumActive": "Premium active",
-  "premiumManage": "Manage subscription"
+  "premiumManage": "Manage subscription",
+  "visitors": "Profile visitors",
+  "visitorsEmpty": "Nobody yet",
+  "visitorsEmptyBody": "When someone opens your profile you will see them here.",
+  "visitorsUnique": "{count} people",
+  "@visitorsUnique": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorsTotal": "{count} visits",
+  "@visitorsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorsLockedMore": "+{count} more",
+  "@visitorsLockedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorsUnlock": "Go Premium to see everyone",
+  "visitorsVisitCount": "looked {count} times",
+  "@visitorsVisitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorsHiddenName": "Hidden",
+  "giftboxViewers": "Who opened your Giftbox",
+  "giftboxViewersLocked": "Go Premium to see who opened it",
+  "giftboxViewersEmpty": "Nobody has opened this Giftbox yet",
+  "openedAt": "opened {time}",
+  "@openedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "limitFriendRequests": "You are out of friend requests for today",
+  "limitFriendRequestsBody": "The free plan sends {limit} a day. Premium has no limit.",
+  "@limitFriendRequestsBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "limitConversationsFull": "Your conversations are full",
+  "limitConversationsFullBody": "The free plan keeps {limit} conversations open at once. End one to make room, or go Premium.",
+  "@limitConversationsFullBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "limitRecipientFull": "They cannot take a new conversation right now",
+  "limitRecipientFullBody": "Their conversations are full. You can write once one frees up.",
+  "limitConversationsDaily": "You are out of new conversations for today",
+  "limitConversationsDailyBody": "The free plan starts {limit} a day. Premium has no limit.",
+  "@limitConversationsDailyBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "limitResetsAt": "resets {time}",
+  "@limitResetsAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "goPremium": "Go Premium",
+  "later": "Later"
 }

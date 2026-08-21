@@ -29,8 +29,7 @@ public sealed class GiftboxService(
     IFriendshipRepository friendships,
     IUserRepository users,
     IMediaRepository media,
-    IUnitOfWork unitOfWork,
-    NotificationService notifications)
+    IUnitOfWork unitOfWork)
 {
     /// <summary>Giftboxes the viewer may see, nearest first.</summary>
     public async Task<GiftboxListResponse> NearbyAsync(
@@ -181,15 +180,11 @@ public sealed class GiftboxService(
             await unitOfWork.SaveChangesAsync(ct);
             giftbox = await giftboxes.FindAsync(giftboxId, ct)!;
 
-            // Somebody walked to it. That is the whole point of the product
-            // and the creator should hear about it — once per person, which
-            // the notification layer already guarantees.
-            await notifications.RaiseAsync(
-                giftbox!.CreatorId,
-                userId,
-                NotificationType.GiftboxOpened,
-                giftboxId,
-                ct);
+            // No notification. This used to ring the creator's phone for every
+            // person who walked to a Giftbox, which on a busy one is a phone
+            // ringing all afternoon about the same event. Who opened it now
+            // lives on the Giftbox itself, where it can be read once and in
+            // full rather than arriving a line at a time.
         }
 
         return Map(
@@ -307,6 +302,10 @@ public sealed class GiftboxService(
         var isMine = giftbox.CreatorId == viewerId;
         var canOpen = isMine || distanceMeters <= radiusMeters;
 
+        // Only ever consulted when the viewer is the creator, so this is the
+        // reader's own subscription rather than somebody else's.
+        var ownerHasPremium = giftbox.Creator?.IsPremium ?? false;
+
         return new GiftboxResponse(
             giftbox.Id.ToString(),
             new GiftboxCreatorResponse(
@@ -341,18 +340,29 @@ public sealed class GiftboxService(
             // The count comes from whoever loaded the Giftbox: the map counts
             // it in SQL, a single read has the rows themselves.
             isMine ? viewCount ?? giftbox.Views.Count : 0,
+            // Everyone sees how many. Only a paid owner is told which.
             isMine
                 ? giftbox.Views
                     .OrderByDescending(v => v.OpenedAt)
                     .Take(20)
-                    .Select(v => new GiftboxViewerResponse(
-                        v.ViewerId.ToString(),
-                        v.Viewer?.Username ?? "unknown",
-                        MediaMapper.ToResponse(v.Viewer),
-                        v.OpenedAt,
-                        IsPremium: v.Viewer?.IsPremium ?? false))
+                    .Select(v => ownerHasPremium
+                        ? new GiftboxViewerResponse(
+                            v.ViewerId.ToString(),
+                            v.Viewer?.Username ?? "unknown",
+                            MediaMapper.ToResponse(v.Viewer),
+                            v.OpenedAt,
+                            IsPremium: v.Viewer?.IsPremium ?? false,
+                            Hidden: false)
+                        : new GiftboxViewerResponse(
+                            null,
+                            null,
+                            null,
+                            v.OpenedAt,
+                            IsPremium: false,
+                            Hidden: true))
                     .ToList()
-                : []);
+                : [],
+            ViewersLocked: isMine && !ownerHasPremium);
     }
 
     private static void ValidateCoordinates(double latitude, double longitude)

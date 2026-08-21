@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
+import '../../premium/presentation/premium_gate.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_widgets.dart';
@@ -459,6 +460,9 @@ class _AddByCodeButtonState extends ConsumerState<_AddByCodeButton> {
       ref.invalidate(friendsProvider);
     } on AppException catch (e) {
       if (!mounted) return;
+      // A limit is not a failure — it is a rule with a way around it, and a
+      // red line of toast is the wrong shape for that.
+      if (LimitNotice.show(context, e.code)) return;
       AppFeedback.error(context, _messageFor(l10n, e.code));
     } catch (_) {
       if (!mounted) return;

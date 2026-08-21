@@ -1,0 +1,163 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:giftbox/features/giftbox/domain/giftbox.dart';
+import 'package:giftbox/features/premium/domain/profile_visitor.dart';
+import 'package:giftbox/features/premium/presentation/premium_gate.dart';
+
+/// What the free plan allows, and what the app is allowed to know about the
+/// people behind a paywall.
+void main() {
+  group('a withheld identity is withheld, not covered up', () {
+    // The point of the blur is that the reader cannot tell who somebody is.
+    // A blur drawn over a name the response already carried fails that for
+    // anybody who reads a network log, and this is a paid feature — so the
+    // parsing has to keep working when the identity simply is not there.
+    test('a hidden visitor parses with nothing identifying in it', () {
+      final visitor = ProfileVisitor.fromJson({
+        'id': null,
+        'username': null,
+        'displayName': null,
+        'avatar': null,
+        'visits': 3,
+        'lastViewedAt': '2026-08-22T09:00:00Z',
+        'hidden': true,
+      });
+
+      expect(visitor.hidden, isTrue);
+      expect(visitor.id, isNull);
+      expect(visitor.username, isNull);
+      expect(visitor.avatar, isNull);
+      // The parts that are not about identity still arrive: they are what
+      // makes the locked list worth looking at.
+      expect(visitor.visits, 3);
+      expect(visitor.lastViewedAt, isNotNull);
+    });
+
+    test('a hidden Giftbox viewer does too', () {
+      final viewer = GiftboxViewer.fromJson({
+        'id': null,
+        'username': null,
+        'openedAt': '2026-08-22T09:00:00Z',
+        'hidden': true,
+      });
+
+      expect(viewer.hidden, isTrue);
+      expect(viewer.id, isNull);
+      expect(viewer.username, isNull);
+      expect(viewer.openedAt, isNotNull);
+    });
+
+    test('an unlocked one carries everything', () {
+      final visitor = ProfileVisitor.fromJson({
+        'id': 'u1',
+        'username': 'ayse',
+        'displayName': 'Ayşe',
+        'isPremium': true,
+        'visits': 1,
+        'lastViewedAt': '2026-08-22T09:00:00Z',
+        'hidden': false,
+      });
+
+      expect(visitor.hidden, isFalse);
+      expect(visitor.name, 'Ayşe');
+      expect(visitor.isPremium, isTrue);
+    });
+
+    test('a locked list still says how many there are', () {
+      final visitors = ProfileVisitors.fromJson({
+        'uniqueVisitors': 7,
+        'totalVisits': 19,
+        'items': [],
+        'hiddenCount': 5,
+        'locked': true,
+      });
+
+      // The counts are true for everybody. Hiding them would teach the reader
+      // nothing except that something is being hidden.
+      expect(visitors.uniqueVisitors, 7);
+      expect(visitors.totalVisits, 19);
+      expect(visitors.locked, isTrue);
+    });
+  });
+
+  group('the limits the client must recognise', () {
+    test('every one of them has a notice', () {
+      // These arrive as error codes and must never surface as "something went
+      // wrong": each is a rule the reader can act on, and one of them is not
+      // even about them.
+      for (final code in LimitNotice.codes) {
+        expect(LimitNotice.handles(code), isTrue);
+      }
+      expect(LimitNotice.handles('MESSAGE_NOT_ALLOWED'), isFalse);
+      expect(LimitNotice.handles('UNKNOWN'), isFalse);
+    });
+
+    test('the codes match the ones the server sends', () {
+      final server = File(
+        'backend/src/Giftbox.Application/Errors/AppError.cs',
+      ).readAsStringSync();
+
+      for (final code in LimitNotice.codes) {
+        expect(
+          server,
+          contains('"$code"'),
+          reason: 'the app handles $code but the server never sends it',
+        );
+      }
+    });
+  });
+
+  group('the numbers the copy quotes', () {
+    late String server;
+
+    setUp(() {
+      server = File(
+        'backend/src/Giftbox.Domain/Entities/QuotaUsage.cs',
+      ).readAsStringSync();
+    });
+
+    int constant(String name) {
+      final match = RegExp(
+        'const int $name = ([0-9]+);',
+      ).firstMatch(server);
+      expect(match, isNotNull, reason: '$name is gone from the server');
+      return int.parse(match!.group(1)!);
+    }
+
+    // The sheet says "10 a day" and "3 at once". Those numbers are typed into
+    // the Dart and enforced in the C#, and nothing else makes them agree.
+    test('ten friend requests a day', () {
+      expect(constant('FreeFriendRequestsPerDay'), 10);
+    });
+
+    test('five new conversations a day', () {
+      expect(constant('FreeNewConversationsPerDay'), 5);
+    });
+
+    test('three conversations open at once', () {
+      expect(constant('FreeOpenConversations'), 3);
+    });
+
+    test('the day turns in Turkey', () {
+      // Not UTC. A limit that resets at 03:00 local is a limit somebody will
+      // report as broken.
+      expect(server, contains('TimeSpan.FromHours(3)'));
+    });
+  });
+
+  test('nobody is told about a Giftbox being opened any more', () {
+    // It became something you read on the Giftbox. If the notification came
+    // back, a busy Giftbox would ring its owner's phone all afternoon about
+    // one event, and the paid list would be redundant.
+    final giftbox = File(
+      'backend/src/Giftbox.Application/Giftboxes/GiftboxService.cs',
+    ).readAsStringSync();
+
+    expect(
+      giftbox,
+      isNot(contains('NotificationType.GiftboxOpened')),
+      reason: 'the Giftbox-opened notification is being raised again',
+    );
+  });
+}

@@ -27,6 +27,11 @@ abstract final class AppRoutes {
   static const friendCode = '/profile/friend-code';
   static const premium = '/premium';
 
+  /// Who has looked at the reader's own profile. Never anybody
+  /// else's — the feature is that it is private to the person being
+  /// looked at, and a route that took an id would undo that.
+  static const visitors = '/profile/visitors';
+
   /// Someone else's profile.
   static String person(String id) => '/people/$id';
   static const personPattern = '/people/:id';
@@ -34,6 +39,10 @@ abstract final class AppRoutes {
 
   static String giftbox(String id) => '/giftbox/$id';
   static const giftboxPattern = '/giftbox/:id';
+
+  /// Everyone who opened one. Only its owner is ever routed here.
+  static String giftboxViewers(String id) => '/giftbox/$id/viewers';
+  static const giftboxViewersPattern = '/giftbox/:id/viewers';
 
   static String chat(String id) => '/chat/$id';
   static const chatPattern = '/chat/:id';

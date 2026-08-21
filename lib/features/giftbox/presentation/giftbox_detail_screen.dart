@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../premium/presentation/premium_gate.dart';
+import '../../premium/presentation/locked_face.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
@@ -552,39 +554,61 @@ class _ViewerSummary extends StatelessWidget {
       );
     }
 
-    return Row(
-      children: [
-        Icon(Icons.visibility_outlined, size: 17, color: palette.text),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          l10n.viewCount(giftbox.viewCount),
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const Spacer(),
-        SizedBox(
-          height: 26,
-          width: 26 + (giftbox.viewers.length - 1).clamp(0, 3) * 18,
-          child: Stack(
-            children: [
-              for (var i = 0; i < giftbox.viewers.length.clamp(0, 4); i++)
-                Positioned(
-                  left: i * 18,
-                  child: UserAvatar(
-                    media: giftbox.viewers[i].avatar,
-                    fallbackLabel: giftbox.viewers[i].username,
-                    size: 26,
-                    borderColor: palette.background,
-                    borderWidth: 2,
-                    isPremium: giftbox.viewers[i].isPremium,
-                    // These overlap each other. A badge at 26px would land
-                    // under the next face and read as a smudge.
-                    showPremiumTick: false,
-                  ),
+    // The count is the owner's either way. Only the faces are behind the wall,
+    // and tapping goes to the screen that says so rather than doing nothing.
+    return InkWell(
+      onTap: () => context.push(AppRoutes.giftboxViewers(giftbox.id)),
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Icon(Icons.visibility_outlined, size: 17, color: palette.text),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              l10n.viewCount(giftbox.viewCount),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const Spacer(),
+            if (giftbox.viewersLocked)
+              LockedFaceRow(
+                shown: giftbox.viewers.length.clamp(0, 3),
+                hidden: (giftbox.viewCount - 3).clamp(0, 99),
+                size: 26,
+              )
+            else
+              SizedBox(
+                height: 26,
+                width: 26 + (giftbox.viewers.length - 1).clamp(0, 3) * 18,
+                child: Stack(
+                  children: [
+                    for (var i = 0; i < giftbox.viewers.length.clamp(0, 4); i++)
+                      Positioned(
+                        left: i * 18,
+                        child: UserAvatar(
+                          media: giftbox.viewers[i].avatar,
+                          fallbackLabel: giftbox.viewers[i].username,
+                          size: 26,
+                          borderColor: palette.background,
+                          borderWidth: 2,
+                          isPremium: giftbox.viewers[i].isPremium,
+                          // These overlap each other. A badge at 26px would
+                          // land under the next face and read as a smudge.
+                          showPremiumTick: false,
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
+              ),
+            const SizedBox(width: AppSpacing.sm),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 13,
+              color: palette.mutedText,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -680,6 +704,16 @@ class _Actions extends ConsumerWidget {
       await ref.read(friendshipProvider(key).notifier).sendRequest(key.userId);
       if (!context.mounted) return;
       AppFeedback.success(context, l10n.friendRequestSent);
+    } on AppException catch (e) {
+      if (!context.mounted) return;
+      // A limit is not a failure to retry. Telling somebody to try again when
+      // they are out of requests is telling them to fail again.
+      if (LimitNotice.show(context, e.code)) return;
+      AppFeedback.error(
+        context,
+        l10n.friendRequestFailed,
+        description: l10n.friendRequestRetry,
+      );
     } catch (_) {
       if (!context.mounted) return;
       // The optimistic state has already rolled back; say why.

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../premium/presentation/premium_gate.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/user_avatar.dart';
@@ -143,6 +144,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _scrollToBottom();
     } on AppException catch (e) {
       if (!mounted) return;
+      if (LimitNotice.show(context, e.code)) return;
       if (e.code == AppErrorCodes.messageNotAllowed ||
           e.code == AppErrorCodes.blocked) {
         // The permission changed while this screen was open. Re-reading the

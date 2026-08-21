@@ -63,6 +63,16 @@ public static class ErrorCodes
     public const string MediaTooLarge = "MEDIA_TOO_LARGE";
     public const string MediaAlreadyUploaded = "MEDIA_ALREADY_UPLOADED";
     public const string MediaUnsupported = "MEDIA_UNSUPPORTED";
+
+    // What a free account runs out of. Each is a separate code because each
+    // needs a different sentence and a different way out: one waits for
+    // midnight, one waits for the reader to end a conversation, and one is not
+    // about the reader at all.
+    public const string FriendRequestDailyLimit = "FRIEND_REQUEST_DAILY_LIMIT";
+    public const string ConversationDailyLimit = "CONVERSATION_DAILY_LIMIT";
+    public const string ConversationsFull = "CONVERSATIONS_FULL";
+    public const string RecipientConversationsFull = "RECIPIENT_CONVERSATIONS_FULL";
+    public const string PremiumRequired = "PREMIUM_REQUIRED";
 }
 
 /// <summary>

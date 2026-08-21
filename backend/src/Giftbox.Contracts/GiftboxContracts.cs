@@ -25,12 +25,21 @@ public record GiftboxCreatorResponse(
     bool IsFriend,
     string State);
 
+/// <summary>Somebody who opened a Giftbox.</summary>
+/// <remarks>
+/// The identity fields are nullable and absent together, the same way profile
+/// visitors are: a free owner is told that somebody opened it and when, and is
+/// not told who. Withholding it here rather than blurring it in the app is what
+/// makes the paywall real — a name in the response body is a name anybody can
+/// read, whatever is drawn over it.
+/// </remarks>
 public record GiftboxViewerResponse(
-    string Id,
-    string Username,
+    string? Id,
+    string? Username,
     MediaResponse? Avatar,
     DateTimeOffset OpenedAt,
-    bool IsPremium);
+    bool IsPremium,
+    bool Hidden);
 
 public record GiftboxResponse(
     string Id,
@@ -47,7 +56,8 @@ public record GiftboxResponse(
     bool IsPremiumCreator,
     List<MediaResponse> Media,
     int ViewCount,
-    List<GiftboxViewerResponse> Viewers);
+    List<GiftboxViewerResponse> Viewers,
+    bool ViewersLocked);
 
 public record GiftboxListResponse(List<GiftboxResponse> Items, string? NextCursor);
 

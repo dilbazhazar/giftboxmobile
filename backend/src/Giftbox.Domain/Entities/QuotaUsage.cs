@@ -1,0 +1,92 @@
+namespace Giftbox.Domain.Entities;
+
+/// <summary>What a free account may do in a day, and how much of it is left.</summary>
+/// <remarks>
+/// <para>
+/// The obvious way to build a daily allowance is a nightly job that walks every
+/// account and resets its counters. That does work proportional to the whole
+/// user table at the worst possible moment, writes a row for millions of people
+/// who will not open the app that day, and — the part that actually hurts —
+/// leaves everybody stuck if it is late or fails. A person whose midnight did
+/// not arrive has no way to tell that from a limit working as intended.
+/// </para>
+/// <para>
+/// So nothing is distributed. A counter is stamped with the day it belongs to,
+/// and a counter from an earlier day is simply not this day's counter: it reads
+/// as zero without anybody having reset it. Midnight arrives for everyone at
+/// once, exactly on time, with no job to be late.
+/// </para>
+/// </remarks>
+public class QuotaUsage
+{
+    public Guid UserId { get; set; }
+
+    /// <summary>The day this belongs to, in <see cref="Quotas.Zone"/>.</summary>
+    public DateOnly Day { get; set; }
+
+    public QuotaKind Kind { get; set; }
+
+    public int Count { get; set; }
+
+    public User? User { get; set; }
+}
+
+public enum QuotaKind
+{
+    /// <summary>Friend requests sent.</summary>
+    FriendRequests,
+
+    /// <summary>Threads opened with somebody new.</summary>
+    NewConversations
+}
+
+/// <summary>The limits themselves, and the clock they run on.</summary>
+public static class Quotas
+{
+    /// <summary>
+    /// Turkey, where the day turns.
+    /// </summary>
+    /// <remarks>
+    /// Fixed at +03:00 rather than looked up: Turkey abolished daylight saving
+    /// in 2016 and has been on a single offset since. A named zone would be
+    /// more correct in principle and would depend, in practice, on whether the
+    /// container image happens to ship tzdata — which is not a thing to
+    /// discover from a bug report about limits resetting an hour late.
+    /// </remarks>
+    public static readonly TimeSpan Zone = TimeSpan.FromHours(3);
+
+    /// <summary>Which day it is where the limits live.</summary>
+    public static DateOnly Today(DateTimeOffset now) =>
+        DateOnly.FromDateTime(now.ToOffset(Zone).DateTime);
+
+    /// <summary>When the allowance comes back, as an instant.</summary>
+    /// <remarks>
+    /// Sent to the client so it can say "tomorrow at midnight" in the reader's
+    /// own words and their own time zone, rather than being told a wall-clock
+    /// time that is only true in Turkey.
+    /// </remarks>
+    public static DateTimeOffset NextReset(DateTimeOffset now)
+    {
+        var local = now.ToOffset(Zone);
+        var midnight = local.Date.AddDays(1);
+        return new DateTimeOffset(midnight, Zone);
+    }
+
+    /// <summary>Friend requests a free account may send in a day.</summary>
+    public const int FreeFriendRequestsPerDay = 10;
+
+    /// <summary>People a free account may open a new thread with in a day.</summary>
+    public const int FreeNewConversationsPerDay = 5;
+
+    /// <summary>
+    /// Threads a free account may have open at once.
+    /// </summary>
+    /// <remarks>
+    /// A stock, not a flow: it is not spent and refilled at midnight, it is
+    /// occupied and released. Ending a conversation frees the slot immediately,
+    /// which is why the number is counted from the conversations themselves
+    /// rather than kept in a column that something would have to remember to
+    /// decrement.
+    /// </remarks>
+    public const int FreeOpenConversations = 3;
+}

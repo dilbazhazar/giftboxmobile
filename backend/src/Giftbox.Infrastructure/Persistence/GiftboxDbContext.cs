@@ -24,6 +24,8 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<PostLike> PostLikes => Set<PostLike>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
+    public DbSet<ProfileView> ProfileViews => Set<ProfileView>();
+    public DbSet<QuotaUsage> QuotaUsages => Set<QuotaUsage>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -262,6 +264,47 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.HasOne(n => n.Actor)
                 .WithMany()
                 .HasForeignKey(n => n.ActorId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ProfileView>(entity =>
+        {
+            entity.ToTable("profile_views");
+            entity.HasKey(v => v.Id);
+
+            // The list a person reads about themselves: their own rows, newest
+            // first. v7 ids sort by time, so this serves the page and its
+            // cursor together.
+            entity.HasIndex(v => new { v.ProfileId, v.Id });
+
+            // What the debounce reads, and what collapses rows into visitors.
+            entity.HasIndex(v => new { v.ProfileId, v.ViewerId, v.ViewedAt });
+
+            entity.HasOne(v => v.Profile)
+                .WithMany()
+                .HasForeignKey(v => v.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(v => v.Viewer)
+                .WithMany()
+                .HasForeignKey(v => v.ViewerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<QuotaUsage>(entity =>
+        {
+            entity.ToTable("quota_usage");
+
+            // One row per person per day per thing counted. The day is part of
+            // the key rather than a column that gets overwritten, so an
+            // increment cannot race with a reset — there is no reset.
+            entity.HasKey(q => new { q.UserId, q.Day, q.Kind });
+
+            entity.Property(q => q.Kind).HasConversion<string>().HasMaxLength(24);
+
+            entity.HasOne(q => q.User)
+                .WithMany()
+                .HasForeignKey(q => q.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

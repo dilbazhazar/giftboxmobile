@@ -26,6 +26,7 @@ public sealed class MessageService(
     IChatNotifier notifier,
     NotificationService notifications,
     IPushSender push,
+    IQuotaRepository quotas,
     IUnitOfWork unitOfWork)
 {
     public async Task<SendMessageResponse> SendAsync(
@@ -95,6 +96,11 @@ public sealed class MessageService(
 
         if (conversation is null)
         {
+            // Everything below is about opening a thread that does not exist
+            // yet. Once one exists it costs nothing to keep writing in it —
+            // the slot is already taken and the day's allowance already spent.
+            await EnsureCanOpenThreadAsync(senderId, recipientId, ct);
+
             var (a, b) = Conversation.Pair(senderId, recipientId);
             conversation = new Conversation
             {
@@ -106,6 +112,7 @@ public sealed class MessageService(
                     : ConversationState.Request
             };
             await conversations.AddAsync(conversation, ct);
+            await SpendThreadAsync(senderId, ct);
         }
         else if (conversation.State != ConversationState.Direct && mayReachInbox)
         {
@@ -234,6 +241,70 @@ public sealed class MessageService(
         }
 
         return Result(conversation, message, senderId);
+    }
+
+    /// <summary>
+    /// Whether a new thread may be opened at all, on either side.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Three questions, and they fail differently on purpose. The sender may be
+    /// out of slots, which they fix by ending a conversation. They may be out
+    /// of new people for today, which they fix by waiting. Or the recipient may
+    /// be full — which the sender cannot fix at all, and being told the truth
+    /// about that is better than a message that appears to send and reaches
+    /// nobody.
+    /// </para>
+    /// <para>
+    /// The recipient's limit holds regardless of who is writing. A paid account
+    /// buys its own allowances; it does not buy the right to fill somebody
+    /// else's inbox past what they agreed to.
+    /// </para>
+    /// </remarks>
+    private async Task EnsureCanOpenThreadAsync(
+        Guid senderId,
+        Guid recipientId,
+        CancellationToken ct)
+    {
+        var sender = await users.FindByIdAsync(senderId, ct);
+        var recipient = await users.FindByIdAsync(recipientId, ct);
+
+        if (recipient?.IsPremium != true)
+        {
+            var theirs = await conversations.OpenCountAsync(recipientId, ct);
+            if (theirs >= Quotas.FreeOpenConversations)
+            {
+                throw AppException.Forbidden(ErrorCodes.RecipientConversationsFull);
+            }
+        }
+
+        if (sender?.IsPremium == true) return;
+
+        var mine = await conversations.OpenCountAsync(senderId, ct);
+        if (mine >= Quotas.FreeOpenConversations)
+        {
+            throw AppException.Forbidden(ErrorCodes.ConversationsFull);
+        }
+
+        var day = Quotas.Today(DateTimeOffset.UtcNow);
+        var used = await quotas.UsedAsync(senderId, QuotaKind.NewConversations, day, ct);
+        if (used >= Quotas.FreeNewConversationsPerDay)
+        {
+            throw AppException.TooManyRequests(ErrorCodes.ConversationDailyLimit);
+        }
+    }
+
+    /// <summary>Takes one off the day's new-thread allowance.</summary>
+    private async Task SpendThreadAsync(Guid senderId, CancellationToken ct)
+    {
+        var sender = await users.FindByIdAsync(senderId, ct);
+        if (sender?.IsPremium == true) return;
+
+        await quotas.SpendAsync(
+            senderId,
+            QuotaKind.NewConversations,
+            Quotas.Today(DateTimeOffset.UtcNow),
+            ct);
     }
 
     /// <summary>

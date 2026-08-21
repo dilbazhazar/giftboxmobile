@@ -1204,4 +1204,96 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get premiumManage => 'Aboneliği yönet';
+
+  @override
+  String get visitors => 'Profilime bakanlar';
+
+  @override
+  String get visitorsEmpty => 'Henüz kimse bakmadı';
+
+  @override
+  String get visitorsEmptyBody => 'Biri profilini açtığında burada görürsün.';
+
+  @override
+  String visitorsUnique(int count) {
+    return '$count kişi';
+  }
+
+  @override
+  String visitorsTotal(int count) {
+    return '$count ziyaret';
+  }
+
+  @override
+  String visitorsLockedMore(int count) {
+    return '+$count kişi daha';
+  }
+
+  @override
+  String get visitorsUnlock => 'Hepsini görmek için Premium\'a geç';
+
+  @override
+  String visitorsVisitCount(int count) {
+    return '$count kez baktı';
+  }
+
+  @override
+  String get visitorsHiddenName => 'Gizli';
+
+  @override
+  String get giftboxViewers => 'Giftbox\'ını açanlar';
+
+  @override
+  String get giftboxViewersLocked =>
+      'Kimlerin açtığını görmek için Premium\'a geç';
+
+  @override
+  String get giftboxViewersEmpty => 'Bu giftbox\'ı henüz kimse açmadı';
+
+  @override
+  String openedAt(Object time) {
+    return '$time açtı';
+  }
+
+  @override
+  String get limitFriendRequests => 'Günlük arkadaşlık isteği hakkın doldu';
+
+  @override
+  String limitFriendRequestsBody(int limit) {
+    return 'Ücretsiz sürümde günde $limit istek gönderebilirsin. Premium ile sınır yok.';
+  }
+
+  @override
+  String get limitConversationsFull => 'Sohbet kutun dolu';
+
+  @override
+  String limitConversationsFullBody(int limit) {
+    return 'Ücretsiz sürümde aynı anda $limit sohbet açık kalabilir. Birini kapatarak yer açabilir ya da Premium\'a geçebilirsin.';
+  }
+
+  @override
+  String get limitRecipientFull => 'Bu kişi şu an yeni sohbet kabul edemiyor';
+
+  @override
+  String get limitRecipientFullBody =>
+      'Sohbet kutusu dolu. Bir yer açıldığında yazabilirsin.';
+
+  @override
+  String get limitConversationsDaily => 'Bugünlük yeni sohbet hakkın doldu';
+
+  @override
+  String limitConversationsDailyBody(int limit) {
+    return 'Ücretsiz sürümde günde $limit yeni kişiyle sohbet başlatabilirsin. Premium ile sınır yok.';
+  }
+
+  @override
+  String limitResetsAt(Object time) {
+    return '$time yenilenir';
+  }
+
+  @override
+  String get goPremium => 'Premium\'a Geç';
+
+  @override
+  String get later => 'Daha sonra';
 }

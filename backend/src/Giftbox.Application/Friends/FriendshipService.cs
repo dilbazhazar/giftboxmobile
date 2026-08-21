@@ -26,6 +26,8 @@ public sealed class FriendshipService(
     NotificationService notifications,
     IConversationRepository conversations,
     IChatNotifier notifier,
+    IQuotaRepository quotas,
+    IProfileViewRepository profileViews,
     IUnitOfWork unitOfWork)
 {
     public async Task<FriendshipStateResponse> SendRequestAsync(
@@ -44,6 +46,16 @@ public sealed class FriendshipService(
         await EnsureNotBlockedAsync(userId, target.Id, ct);
 
         var existing = await friendships.FindAsync(userId, targetId, ct);
+
+        // Checked here rather than at the top, because most of the ways into
+        // this method are not a new request at all: asking somebody who
+        // already asked you is an acceptance, and asking twice is a no-op.
+        // Charging those against the day's allowance would spend it on
+        // requests that were never sent.
+        if (existing is null || existing.Status == FriendshipStatus.Declined)
+        {
+            await EnsureRequestAllowanceAsync(userId, ct);
+        }
         if (existing is not null)
         {
             switch (existing.Status)
@@ -78,6 +90,10 @@ public sealed class FriendshipService(
         await friendships.AddAsync(friendship, ct);
         await unitOfWork.SaveChangesAsync(ct);
 
+        // Spent only once the request exists. Charging before the write would
+        // take the allowance off somebody whose request then failed.
+        await SpendRequestAsync(userId, ct);
+
         // The badge on their map lights up now, not on their next refresh.
         await notifier.FriendshipChangedAsync(targetId, ct);
         await notifications.RaiseAsync(
@@ -88,6 +104,40 @@ public sealed class FriendshipService(
             ct);
 
         return State(friendship, userId);
+    }
+
+    /// <summary>
+    /// Stops a free account past its ten requests for the day.
+    /// </summary>
+    /// <remarks>
+    /// Read from the database rather than trusted to the client, for the same
+    /// reason every other limit is: a number the app is asked to keep is a
+    /// number that survives exactly until somebody reinstalls.
+    /// </remarks>
+    private async Task EnsureRequestAllowanceAsync(Guid userId, CancellationToken ct)
+    {
+        var me = await users.FindByIdAsync(userId, ct);
+        if (me?.IsPremium == true) return;
+
+        var day = Quotas.Today(DateTimeOffset.UtcNow);
+        var used = await quotas.UsedAsync(userId, QuotaKind.FriendRequests, day, ct);
+        if (used >= Quotas.FreeFriendRequestsPerDay)
+        {
+            throw AppException.TooManyRequests(ErrorCodes.FriendRequestDailyLimit);
+        }
+    }
+
+    /// <summary>Takes one off the day's allowance, for a free account.</summary>
+    private async Task SpendRequestAsync(Guid userId, CancellationToken ct)
+    {
+        var me = await users.FindByIdAsync(userId, ct);
+        if (me?.IsPremium == true) return;
+
+        await quotas.SpendAsync(
+            userId,
+            QuotaKind.FriendRequests,
+            Quotas.Today(DateTimeOffset.UtcNow),
+            ct);
     }
 
     /// <summary>Re-sends a request that was turned down, once it has aged.</summary>
@@ -320,6 +370,19 @@ public sealed class FriendshipService(
         // A blocked person is not shown a profile at all. Returning a stripped
         // one would still confirm the account exists and is still active.
         await EnsureNotBlockedAsync(userId, targetId, ct);
+
+        // Recorded here rather than from an endpoint the app has to remember
+        // to call — fetching somebody's profile is the visit. It happens after
+        // the block check on purpose: somebody who is not allowed to see the
+        // profile has not visited it.
+        if (userId != targetId)
+        {
+            await profileViews.RecordAsync(
+                targetId,
+                userId,
+                DateTimeOffset.UtcNow,
+                ct);
+        }
 
         var friendship = userId == targetId
             ? null

@@ -323,6 +323,21 @@ public interface IConversationRepository
     /// <summary>Unanswered requests waiting on someone.</summary>
     Task<IReadOnlyList<Conversation>> RequestsAsync(Guid userId, CancellationToken ct);
 
+    /// <summary>How many threads are taking up one of someone's slots.</summary>
+    /// <remarks>
+    /// Counted rather than stored. The number a free account is allowed is a
+    /// stock they occupy and release, so the only reliable answer is the one
+    /// the conversations themselves give — a column would have to be
+    /// decremented by every path that ends a thread, and the first one anybody
+    /// forgot would lock somebody out with no way to tell why.
+    /// <para>
+    /// A refused thread is not occupying anything: refusing is how the slot is
+    /// released. Everything else counts, including a request that has not been
+    /// answered yet, because otherwise the limit would not survive strangers.
+    /// </para>
+    /// </remarks>
+    Task<int> OpenCountAsync(Guid userId, CancellationToken ct);
+
     /// <summary>Unread counts for several threads at once.</summary>
     Task<Dictionary<Guid, int>> UnreadCountsAsync(
         Guid userId,
@@ -609,6 +624,41 @@ public interface IDeviceTokenRepository
 /// questions: the socket reaches an app that is open, push reaches a phone in
 /// a pocket. Something that matters has to do both.
 /// </remarks>
+/// <summary>Somebody, and how much attention they have paid to a profile.</summary>
+public record ProfileVisitor(User? Viewer, int Visits, DateTimeOffset LastViewedAt);
+
+public interface IProfileViewRepository
+{
+    /// <summary>
+    /// Notes that <paramref name="viewerId"/> opened
+    /// <paramref name="profileId"/>, unless they did so a moment ago.
+    /// </summary>
+    /// <returns>True when a visit was actually recorded.</returns>
+    Task<bool> RecordAsync(
+        Guid profileId,
+        Guid viewerId,
+        DateTimeOffset now,
+        CancellationToken ct);
+
+    Task<int> TotalVisitsAsync(Guid profileId, CancellationToken ct);
+
+    Task<int> UniqueVisitorsAsync(Guid profileId, CancellationToken ct);
+
+    /// <summary>Distinct visitors, most recently seen first.</summary>
+    Task<IReadOnlyList<ProfileVisitor>> VisitorsAsync(
+        Guid profileId,
+        int limit,
+        CancellationToken ct);
+}
+
+public interface IQuotaRepository
+{
+    Task<int> UsedAsync(Guid userId, QuotaKind kind, DateOnly day, CancellationToken ct);
+
+    /// <summary>Uses one, creating the day's row if this is the first.</summary>
+    Task SpendAsync(Guid userId, QuotaKind kind, DateOnly day, CancellationToken ct);
+}
+
 public interface IPushSender
 {
     Task SendAsync(

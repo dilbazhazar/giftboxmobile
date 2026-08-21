@@ -1203,4 +1203,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumManage => 'Manage subscription';
+
+  @override
+  String get visitors => 'Profile visitors';
+
+  @override
+  String get visitorsEmpty => 'Nobody yet';
+
+  @override
+  String get visitorsEmptyBody =>
+      'When someone opens your profile you will see them here.';
+
+  @override
+  String visitorsUnique(int count) {
+    return '$count people';
+  }
+
+  @override
+  String visitorsTotal(int count) {
+    return '$count visits';
+  }
+
+  @override
+  String visitorsLockedMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get visitorsUnlock => 'Go Premium to see everyone';
+
+  @override
+  String visitorsVisitCount(int count) {
+    return 'looked $count times';
+  }
+
+  @override
+  String get visitorsHiddenName => 'Hidden';
+
+  @override
+  String get giftboxViewers => 'Who opened your Giftbox';
+
+  @override
+  String get giftboxViewersLocked => 'Go Premium to see who opened it';
+
+  @override
+  String get giftboxViewersEmpty => 'Nobody has opened this Giftbox yet';
+
+  @override
+  String openedAt(Object time) {
+    return 'opened $time';
+  }
+
+  @override
+  String get limitFriendRequests => 'You are out of friend requests for today';
+
+  @override
+  String limitFriendRequestsBody(int limit) {
+    return 'The free plan sends $limit a day. Premium has no limit.';
+  }
+
+  @override
+  String get limitConversationsFull => 'Your conversations are full';
+
+  @override
+  String limitConversationsFullBody(int limit) {
+    return 'The free plan keeps $limit conversations open at once. End one to make room, or go Premium.';
+  }
+
+  @override
+  String get limitRecipientFull =>
+      'They cannot take a new conversation right now';
+
+  @override
+  String get limitRecipientFullBody =>
+      'Their conversations are full. You can write once one frees up.';
+
+  @override
+  String get limitConversationsDaily =>
+      'You are out of new conversations for today';
+
+  @override
+  String limitConversationsDailyBody(int limit) {
+    return 'The free plan starts $limit a day. Premium has no limit.';
+  }
+
+  @override
+  String limitResetsAt(Object time) {
+    return 'resets $time';
+  }
+
+  @override
+  String get goPremium => 'Go Premium';
+
+  @override
+  String get later => 'Later';
 }

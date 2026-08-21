@@ -507,6 +507,52 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                     b.ToTable("post_media", (string)null);
                 });
 
+            modelBuilder.Entity("Giftbox.Domain.Entities.ProfileView", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ViewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ViewerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ViewerId");
+
+                    b.HasIndex("ProfileId", "Id");
+
+                    b.HasIndex("ProfileId", "ViewerId", "ViewedAt");
+
+                    b.ToTable("profile_views", (string)null);
+                });
+
+            modelBuilder.Entity("Giftbox.Domain.Entities.QuotaUsage", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "Day", "Kind");
+
+                    b.ToTable("quota_usage", (string)null);
+                });
+
             modelBuilder.Entity("Giftbox.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -945,6 +991,36 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                     b.Navigation("Media");
 
                     b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("Giftbox.Domain.Entities.ProfileView", b =>
+                {
+                    b.HasOne("Giftbox.Domain.Entities.User", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Giftbox.Domain.Entities.User", "Viewer")
+                        .WithMany()
+                        .HasForeignKey("ViewerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Profile");
+
+                    b.Navigation("Viewer");
+                });
+
+            modelBuilder.Entity("Giftbox.Domain.Entities.QuotaUsage", b =>
+                {
+                    b.HasOne("Giftbox.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Giftbox.Domain.Entities.RefreshToken", b =>

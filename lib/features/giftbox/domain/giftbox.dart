@@ -21,6 +21,7 @@ class Giftbox {
     this.caption,
     this.iconId = 'basic',
     this.isPremiumCreator = false,
+    this.viewersLocked = false,
     this.isMine = false,
     this.viewCount = 0,
     this.viewers = const [],
@@ -55,6 +56,10 @@ class Giftbox {
   final String iconId;
   final bool isPremiumCreator;
 
+  /// The owner may see how many opened it but not which. Only ever true on
+  /// your own Giftbox — nobody else is shown the list at all.
+  final bool viewersLocked;
+
   /// True when the current user created this Giftbox.
   final bool isMine;
 
@@ -81,6 +86,7 @@ class Giftbox {
     caption: json['caption'] as String?,
     iconId: json['iconId'] as String? ?? 'basic',
     isPremiumCreator: json['isPremiumCreator'] as bool? ?? false,
+    viewersLocked: json['viewersLocked'] as bool? ?? false,
     isMine: json['isMine'] as bool? ?? false,
     viewCount: json['viewCount'] as int? ?? 0,
     viewers: (json['viewers'] as List<dynamic>? ?? const [])
@@ -122,29 +128,40 @@ class GiftboxCreator {
 }
 
 /// Someone who opened a Giftbox. Only ever returned to that Giftbox's creator.
+/// Somebody who opened a Giftbox.
+///
+/// [id] and [username] are absent together when [hidden] is true: a free owner
+/// is told that somebody opened it and when, and is not told who. The server
+/// withholds it rather than the app covering it up, so there is nothing in the
+/// response to read around.
 class GiftboxViewer {
   const GiftboxViewer({
-    required this.id,
-    required this.username,
     required this.openedAt,
+    this.id,
+    this.username,
     this.avatar,
     this.isPremium = false,
+    this.hidden = false,
   });
 
-  final String id;
-  final String username;
+  final String? id;
+  final String? username;
   final DateTime openedAt;
   final Media? avatar;
   final bool isPremium;
 
+  /// True when the server withheld who this is.
+  final bool hidden;
+
   factory GiftboxViewer.fromJson(Map<String, dynamic> json) => GiftboxViewer(
-    id: json['id'] as String,
-    username: json['username'] as String,
+    id: json['id'] as String?,
+    username: json['username'] as String?,
     openedAt: DateTime.parse(json['openedAt'] as String).toLocal(),
     avatar: json['avatar'] == null
         ? null
         : Media.fromJson(json['avatar'] as Map<String, dynamic>),
     isPremium: json['isPremium'] as bool? ?? false,
+    hidden: json['hidden'] as bool? ?? false,
   );
 }
 

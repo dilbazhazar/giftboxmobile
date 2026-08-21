@@ -12,6 +12,7 @@ using Giftbox.Api.Workers;
 using Giftbox.Application.Messages;
 using Giftbox.Application.Moderation;
 using Giftbox.Application.Notifications;
+using Giftbox.Application.Premium;
 using Giftbox.Application.Posts;
 using Giftbox.Application.Users;
 using Giftbox.Infrastructure.Auth;
@@ -68,6 +69,8 @@ builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
+builder.Services.AddScoped<IProfileViewRepository, ProfileViewRepository>();
+builder.Services.AddScoped<IQuotaRepository, QuotaRepository>();
 
 // ----------------------------------------------------------------- domain ---
 builder.Services.AddSingleton<IJwtService, JwtService>();
@@ -84,6 +87,7 @@ builder.Services.AddScoped<MessageService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<PremiumService>();
 // Firebase needs a service account to reach FCM; without one this logs once
 // and does nothing, and the in-app notifications carry on regardless.
 builder.Services.Configure<FirebaseOptions>(

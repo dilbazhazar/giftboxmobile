@@ -20,6 +20,8 @@ import '../../features/posts/presentation/create_post_screen.dart';
 import '../../features/posts/presentation/post_detail_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/premium/presentation/premium_screen.dart';
+import '../../features/giftbox/presentation/giftbox_viewers_screen.dart';
+import '../../features/premium/presentation/visitors_screen.dart';
 import '../../features/settings/presentation/profile_settings_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../location/location_permission_controller.dart';
@@ -194,6 +196,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.notifications,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        // Declared before the single-parameter Giftbox route, so "viewers" is
+        // not read as part of an id.
+        path: AppRoutes.giftboxViewersPattern,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            GiftboxViewersScreen(giftboxId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.visitors,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const VisitorsScreen(),
       ),
       GoRoute(
         path: AppRoutes.premium,

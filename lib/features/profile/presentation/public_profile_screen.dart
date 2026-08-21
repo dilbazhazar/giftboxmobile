@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../premium/presentation/premium_gate.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
@@ -352,6 +353,7 @@ class _ActionsState extends ConsumerState<_Actions> {
       if (successMessage != null) AppFeedback.success(context, successMessage);
     } on AppException catch (e) {
       if (!mounted) return;
+      if (LimitNotice.show(context, e.code)) return;
       AppFeedback.error(
         context,
         e.code == AppErrorCodes.blocked

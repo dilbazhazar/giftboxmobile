@@ -532,5 +532,88 @@
     }
   },
   "premiumActive": "Premium aktif",
-  "premiumManage": "Aboneliği yönet"
+  "premiumManage": "Aboneliği yönet",
+  "visitors": "Profilime bakanlar",
+  "visitorsEmpty": "Henüz kimse bakmadı",
+  "visitorsEmptyBody": "Biri profilini açtığında burada görürsün.",
+  "visitorsUnique": "{count} kişi",
+  "@visitorsUnique": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorsTotal": "{count} ziyaret",
+  "@visitorsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorsLockedMore": "+{count} kişi daha",
+  "@visitorsLockedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorsUnlock": "Hepsini görmek için Premium'a geç",
+  "visitorsVisitCount": "{count} kez baktı",
+  "@visitorsVisitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorsHiddenName": "Gizli",
+  "giftboxViewers": "Giftbox'ını açanlar",
+  "giftboxViewersLocked": "Kimlerin açtığını görmek için Premium'a geç",
+  "giftboxViewersEmpty": "Bu giftbox'ı henüz kimse açmadı",
+  "openedAt": "{time} açtı",
+  "@openedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "limitFriendRequests": "Günlük arkadaşlık isteği hakkın doldu",
+  "limitFriendRequestsBody": "Ücretsiz sürümde günde {limit} istek gönderebilirsin. Premium ile sınır yok.",
+  "@limitFriendRequestsBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "limitConversationsFull": "Sohbet kutun dolu",
+  "limitConversationsFullBody": "Ücretsiz sürümde aynı anda {limit} sohbet açık kalabilir. Birini kapatarak yer açabilir ya da Premium'a geçebilirsin.",
+  "@limitConversationsFullBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "limitRecipientFull": "Bu kişi şu an yeni sohbet kabul edemiyor",
+  "limitRecipientFullBody": "Sohbet kutusu dolu. Bir yer açıldığında yazabilirsin.",
+  "limitConversationsDaily": "Bugünlük yeni sohbet hakkın doldu",
+  "limitConversationsDailyBody": "Ücretsiz sürümde günde {limit} yeni kişiyle sohbet başlatabilirsin. Premium ile sınır yok.",
+  "@limitConversationsDailyBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "limitResetsAt": "{time} yenilenir",
+  "@limitResetsAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "goPremium": "Premium'a Geç",
+  "later": "Daha sonra"
 }

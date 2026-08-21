@@ -2275,6 +2275,150 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Aboneliği yönet'**
   String get premiumManage;
+
+  /// No description provided for @visitors.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilime bakanlar'**
+  String get visitors;
+
+  /// No description provided for @visitorsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kimse bakmadı'**
+  String get visitorsEmpty;
+
+  /// No description provided for @visitorsEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biri profilini açtığında burada görürsün.'**
+  String get visitorsEmptyBody;
+
+  /// No description provided for @visitorsUnique.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi'**
+  String visitorsUnique(int count);
+
+  /// No description provided for @visitorsTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} ziyaret'**
+  String visitorsTotal(int count);
+
+  /// No description provided for @visitorsLockedMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'+{count} kişi daha'**
+  String visitorsLockedMore(int count);
+
+  /// No description provided for @visitorsUnlock.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsini görmek için Premium\'a geç'**
+  String get visitorsUnlock;
+
+  /// No description provided for @visitorsVisitCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kez baktı'**
+  String visitorsVisitCount(int count);
+
+  /// No description provided for @visitorsHiddenName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizli'**
+  String get visitorsHiddenName;
+
+  /// No description provided for @giftboxViewers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giftbox\'ını açanlar'**
+  String get giftboxViewers;
+
+  /// No description provided for @giftboxViewersLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimlerin açtığını görmek için Premium\'a geç'**
+  String get giftboxViewersLocked;
+
+  /// No description provided for @giftboxViewersEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu giftbox\'ı henüz kimse açmadı'**
+  String get giftboxViewersEmpty;
+
+  /// No description provided for @openedAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} açtı'**
+  String openedAt(Object time);
+
+  /// No description provided for @limitFriendRequests.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük arkadaşlık isteği hakkın doldu'**
+  String get limitFriendRequests;
+
+  /// No description provided for @limitFriendRequestsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz sürümde günde {limit} istek gönderebilirsin. Premium ile sınır yok.'**
+  String limitFriendRequestsBody(int limit);
+
+  /// No description provided for @limitConversationsFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet kutun dolu'**
+  String get limitConversationsFull;
+
+  /// No description provided for @limitConversationsFullBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz sürümde aynı anda {limit} sohbet açık kalabilir. Birini kapatarak yer açabilir ya da Premium\'a geçebilirsin.'**
+  String limitConversationsFullBody(int limit);
+
+  /// No description provided for @limitRecipientFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişi şu an yeni sohbet kabul edemiyor'**
+  String get limitRecipientFull;
+
+  /// No description provided for @limitRecipientFullBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet kutusu dolu. Bir yer açıldığında yazabilirsin.'**
+  String get limitRecipientFullBody;
+
+  /// No description provided for @limitConversationsDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünlük yeni sohbet hakkın doldu'**
+  String get limitConversationsDaily;
+
+  /// No description provided for @limitConversationsDailyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz sürümde günde {limit} yeni kişiyle sohbet başlatabilirsin. Premium ile sınır yok.'**
+  String limitConversationsDailyBody(int limit);
+
+  /// No description provided for @limitResetsAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} yenilenir'**
+  String limitResetsAt(Object time);
+
+  /// No description provided for @goPremium.
+  ///
+  /// In tr, this message translates to:
+  /// **'Premium\'a Geç'**
+  String get goPremium;
+
+  /// No description provided for @later.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha sonra'**
+  String get later;
 }
 
 class _AppLocalizationsDelegate
