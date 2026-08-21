@@ -161,7 +161,82 @@ istemdir.
 
 ---
 
-## 4. Yük neden hem `notification` hem `data` taşıyor
+## 4. Mesajlar ve gruplama
+
+### Mesaj push'u bildirim listesinden ayrı
+
+Sıradan bir mesaj **zil listesine satır bırakmaz** — gelen kutusunun zaten
+okunmamış sayacı var, aynı olay için ikinci rozet bir fazla. Ama gelen kutusu
+cepteki telefonu çaldıramaz.
+
+Bu ikisi eskiden aynı çağrıydı (`RaiseAsync`), o yüzden **arkadaştan gelen
+mesaj kapalı uygulamaya hiç ulaşmıyordu.** Artık ayrı:
+
+| olay | zil satırı | push | banner |
+|---|---|---|---|
+| yabancıdan ilk mesaj | ✅ `MessageRequest` | ✅ | "sana bir mesaj isteği gönderdi" |
+| arkadaştan mesaj | ❌ | ✅ | gönderenin adı + mesajın kendisi |
+
+Yabancının mesajı **kilit ekranına yazılmaz.** İçeriği görmek için isteği kabul
+etmek gerekiyor; aksi halde bir tanımadığın kilit ekranına istediğini yazar.
+
+Push, soket ulaşsın ulaşmasın gönderiliyor. Canlı bağlantı uygulamanın görünür
+olmasından birkaç saniye fazla yaşayabiliyor ve ona güvenmek arada bir hiçbir
+yere varmayan mesaj demek. Uygulama önplandayken kendi banner'ını zaten
+bastırıyor, yani ters yönde yanılmanın bedeli sıfır.
+
+### Gruplama
+
+| | anahtar | davranış |
+|---|---|---|
+| iOS | `aps.thread-id` | aynı anahtarlı bildirimler tek yığında toplanır, açılabilir |
+| Android | `android.notification.tag` | aynı etiketli bildirim **değiştirir**, üst üste binmez |
+
+Mesajlar **sohbete göre**, diğerleri **tipe göre** gruplanıyor. Beğeniler tek
+yığın olur; mesajlar kişi başına ayrı kalır — tipe göre gruplamak altı kişinin
+mesajını tek başlık altına koyardı.
+
+`mutable-content: 1` de gönderiliyor. Şu an işlevsiz — eklenti yokken iOS
+payload'ı geldiği gibi çiziyor — ama gönderenin fotoğrafını eklemek için
+gereken şey bu, ve payload'a sonradan eklemek yeni bir sunucu dağıtımı demek.
+
+### Payload'ın geçerliliği nasıl doğrulandı
+
+Sahte jetonla gönderilen bir push 400 döner, ama 400'ün iki sebebi olabilir:
+tanınmayan jeton ya da ayrıştırılamayan mesaj. Logdan ayırt edilemez.
+
+FCM'in `validate_only` modu ne beğenmediğini söylüyor:
+
+```
+POST .../messages:send   {"validate_only": true, "message": { ... }}
+→ 400  fieldViolations: [{ "field": "message.token" }]
+```
+
+Tek şikâyet jeton hakkındaysa payload'ın geri kalanı — gruplama, kanal,
+`mutable-content`, sözler — olduğu gibi kabul edilmiş demektir.
+
+---
+
+## 5. Gönderenin fotoğrafı — henüz yok
+
+İstenen görünüm: sağda kişinin avatarı, üstte adı, altında mesaj. WhatsApp
+görünümü. **Bunu FCM'in kendi çizdiği bildirim yapamaz** — iki platformda da
+ek iş gerekiyor ve ikisi birbirine benzemiyor.
+
+| | gereken | maliyet |
+|---|---|---|
+| Android | `flutter_local_notifications` geri, veri-yalnız payload, arka plan izolatı, `MessagingStyle` + `Person` ikonu, avatar indirip önbellekleme | orta |
+| iOS | **Notification Service Extension** — yeni Xcode hedefi, yeni bundle id, ikinci provisioning profile, Codemagic'te iki imza | yüksek |
+
+iOS tarafı Windows'tan körlemesine eklenecek yeni bir hedef ve şu an çalışan
+imzalama zincirine dokunuyor. Cihazda push'un uçtan uca çalıştığı **bir kez
+görülmeden** yapılmamalı: bozulursa hangi değişikliğin bozduğu ayırt edilemez.
+
+Sıra: önce cihaz testi, sonra Android zengin bildirim, sonra iOS eklentisi.
+
+---
+
+## 6. Yük neden hem `notification` hem `data` taşıyor
 
 Önce `data-only` denendi — sistemin geri kalanındaki kural buydu: sunucu tip
 ve kimlik gönderir, cümleyi istemci yazar, çünkü okuyanın dilini yalnızca o

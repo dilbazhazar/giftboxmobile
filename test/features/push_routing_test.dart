@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:giftbox/features/notifications/data/push_service.dart';
+import 'package:giftbox/features/notifications/domain/app_notification.dart';
 
 /// Where a tapped push lands.
 ///
@@ -15,8 +16,10 @@ void main() {
         if (targetId != null) 'targetId': targetId,
       });
 
-  test('a friend request opens the list that answers it', () {
-    expect(routeFor('FRIENDREQUEST', actorId: 'u1'), '/friends');
+  test('a friend request opens the tab that answers it', () {
+    // Not the friends list. That is the people who already said yes, and
+    // landing there leaves the reader to find what they were told about.
+    expect(routeFor('FRIENDREQUEST', actorId: 'u1'), '/friends?tab=requests');
   });
 
   test('a message request opens the inbox', () {
@@ -33,6 +36,25 @@ void main() {
 
   test('a like opens your own profile, where the post is', () {
     expect(routeFor('POSTLIKED', targetId: 'p2'), '/profile');
+  });
+
+  group('a message', () {
+    test('opens the thread it belongs to', () {
+      expect(routeFor('MESSAGE', actorId: 'u1', targetId: 'c7'), '/chat/c7');
+    });
+
+    test('falls back to the inbox when the thread is missing', () {
+      expect(routeFor('MESSAGE', actorId: 'u1'), '/messages');
+    });
+
+    test('is not a notification kind', () {
+      // MESSAGE is deliberately absent from NotificationKind: a message earns
+      // a banner but no row in the list. If it ever drifted into the enum it
+      // would start appearing in the bell, so the route is answered before
+      // the enum is consulted — and this is what proves it still is.
+      expect(NotificationKind.fromWire('MESSAGE'), NotificationKind.unknown);
+      expect(routeFor('MESSAGE', targetId: 'c7'), isNot('/notifications'));
+    });
   });
 
   group('a payload that is missing something', () {

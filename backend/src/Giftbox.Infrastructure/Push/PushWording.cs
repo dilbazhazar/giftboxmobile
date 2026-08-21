@@ -61,4 +61,43 @@ public static class PushWording
                 : ("Giftbox", "You have a new notification.")
         };
     }
+
+    /// <summary>What a message banner says.</summary>
+    /// <remarks>
+    /// Not a sentence this time — the sender's name and the sender's own words.
+    /// The only thing written here is what stands in for a message that has no
+    /// words: a photo has to be described, and describing it is the same
+    /// problem as any other banner, so it is solved in the same place.
+    /// </remarks>
+    public static (string Title, string Body) ForMessage(
+        string senderName,
+        string? text,
+        string language)
+    {
+        var turkish = language.StartsWith("tr", StringComparison.OrdinalIgnoreCase);
+
+        var body = text is { Length: > 0 }
+            ? Shorten(text)
+            : turkish ? "📷 Fotoğraf" : "📷 Photo";
+
+        return (senderName, body);
+    }
+
+    /// <summary>
+    /// A banner is two lines on the largest phone made. Sending two thousand
+    /// characters spends payload on text nobody will see, and APNs rejects a
+    /// payload over 4KB outright — so the cut happens here rather than at
+    /// Apple's door.
+    /// </summary>
+    private static string Shorten(string text)
+    {
+        const int limit = 240;
+        if (text.Length <= limit) return text;
+
+        // Cut at a word if there is one nearby, so the ellipsis does not land
+        // in the middle of a word.
+        var cut = text.LastIndexOf(' ', limit - 1);
+        if (cut < limit - 40) cut = limit - 1;
+        return text[..cut].TrimEnd() + "…";
+    }
 }

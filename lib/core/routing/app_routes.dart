@@ -14,6 +14,13 @@ abstract final class AppRoutes {
   // Full-screen routes pushed above the shell.
   static const createGiftbox = '/create';
   static const friends = '/friends';
+
+  /// The same screen, opened on the tab that has something to answer.
+  ///
+  /// A query parameter rather than a second route, because a push has
+  /// only a string to say where it points — there is nowhere to hand a
+  /// flag across.
+  static const friendRequests = '/friends?tab=requests';
   static const settings = '/settings';
   static const profileSettings = '/settings/profile';
   static const privacySettings = '/settings/privacy';

@@ -70,7 +70,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   void _open(AppNotification notification) {
     switch (notification.kind) {
       case NotificationKind.friendRequest:
-        context.push(AppRoutes.friends);
+        context.push(AppRoutes.friendRequests);
       case NotificationKind.messageRequest:
         // The inbox, on its requests tab. Requests are a tab there rather
         // than a screen, so the intent is handed over rather than addressed.
@@ -141,7 +141,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               itemBuilder: (context, i) => switch (rows[i]) {
                 _RequestsRow() => _PendingRequests(
                   requests: requests,
-                  onTap: () => context.push(AppRoutes.friends),
+                  onTap: () => context.push(AppRoutes.friendRequests),
                 ),
                 _HeadingRow(:final day) => _Heading(day: day),
                 _NotificationEntry(:final notification) => NotificationRow(

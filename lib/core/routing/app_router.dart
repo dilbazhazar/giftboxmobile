@@ -197,7 +197,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.friends,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const FriendsScreen(),
+        builder: (_, state) => FriendsScreen(
+          showRequests: state.uri.queryParameters['tab'] == 'requests',
+        ),
       ),
       GoRoute(
         path: AppRoutes.personPattern,

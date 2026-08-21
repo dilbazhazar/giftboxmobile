@@ -64,11 +64,64 @@ public sealed class FirebasePushSender(
     private GoogleCredential? _credential;
     private bool _warned;
 
-    public async Task SendAsync(
+    public Task SendAsync(
         Guid recipientId,
         NotificationType type,
         Guid actorId,
         Guid? targetId,
+        CancellationToken ct) =>
+        DeliverAsync(
+            recipientId,
+            actorId,
+            // Everything of one type stacks together: five likes are one pile
+            // to be swiped away, not five. Messages group by thread instead —
+            // see SendMessageAsync.
+            group: type.ToString().ToUpperInvariant(),
+            data: new Dictionary<string, string>
+            {
+                ["type"] = type.ToString().ToUpperInvariant(),
+                ["actorId"] = actorId.ToString(),
+                ["targetId"] = targetId?.ToString() ?? string.Empty
+            },
+            wording: (actorName, language) =>
+                PushWording.For(type, actorName, language),
+            ct);
+
+    public Task SendMessageAsync(
+        Guid recipientId,
+        Guid senderId,
+        Guid conversationId,
+        string? text,
+        CancellationToken ct) =>
+        DeliverAsync(
+            recipientId,
+            senderId,
+            // One pile per conversation, the way a messenger is read. Grouping
+            // these by type instead would put six people's messages under a
+            // single heading, which is the opposite of useful.
+            group: conversationId.ToString(),
+            data: new Dictionary<string, string>
+            {
+                ["type"] = MessageType,
+                ["actorId"] = senderId.ToString(),
+                ["targetId"] = conversationId.ToString()
+            },
+            wording: (senderName, language) =>
+                PushWording.ForMessage(senderName, text, language),
+            ct);
+
+    /// <summary>The part both kinds of push have in common.</summary>
+    /// <remarks>
+    /// Which is nearly all of it: find out who did the thing, mint a token, and
+    /// write to every device this person has. Only the words and the grouping
+    /// differ, and both arrive as arguments.
+    /// </remarks>
+    private async Task DeliverAsync(
+        Guid recipientId,
+        Guid actorId,
+        string group,
+        Dictionary<string, string> data,
+        Func<string, string, (string Title, string Body)> wording,
         CancellationToken ct)
     {
         var credential = await CredentialAsync(ct);
@@ -104,7 +157,7 @@ public sealed class FirebasePushSender(
 
         foreach (var device in tokens)
         {
-            var (title, text) = PushWording.For(type, actorName, device.Language);
+            var (title, text) = wording(actorName, device.Language);
 
             var body = JsonSerializer.Serialize(new
             {
@@ -117,12 +170,7 @@ public sealed class FirebasePushSender(
                     // Strings only: FCM refuses a data payload with any other
                     // kind of value, and does so per-message at send time.
                     // This is what a tap is routed by.
-                    data = new Dictionary<string, string>
-                    {
-                        ["type"] = type.ToString().ToUpperInvariant(),
-                        ["actorId"] = actorId.ToString(),
-                        ["targetId"] = targetId?.ToString() ?? string.Empty
-                    },
+                    data,
                     apns = new
                     {
                         headers = new Dictionary<string, string>
@@ -131,7 +179,21 @@ public sealed class FirebasePushSender(
                         },
                         payload = new
                         {
-                            aps = new { sound = "default" }
+                            aps = new Dictionary<string, object>
+                            {
+                                ["sound"] = "default",
+                                // Notifications sharing a thread-id collapse
+                                // into one stack the reader can expand. iOS
+                                // does this on its own; it only needs to be
+                                // told what belongs together.
+                                ["thread-id"] = group,
+                                // Lets a Notification Service Extension rewrite
+                                // the banner before it is shown, which is what
+                                // attaching the sender's picture will need.
+                                // Harmless until then: with no extension
+                                // installed iOS shows the payload as sent.
+                                ["mutable-content"] = 1
+                            }
                         }
                     },
                     android = new
@@ -142,7 +204,11 @@ public sealed class FirebasePushSender(
                             // Android 8 and up drop a notification with no
                             // channel, silently. This is the channel the app
                             // creates on first run.
-                            channel_id = "giftbox_default"
+                            channel_id = "giftbox_default",
+                            // Same tag replaces rather than stacks. Six
+                            // messages from one person become one line showing
+                            // the latest, instead of six lines to dismiss.
+                            tag = group
                         }
                     }
                 }
@@ -180,6 +246,15 @@ public sealed class FirebasePushSender(
             }
         }
     }
+
+    /// <summary>What a message push calls itself on the wire.</summary>
+    /// <remarks>
+    /// Deliberately not a <see cref="NotificationType"/>: that enum is the list
+    /// of things that earn a row in the notification list, and a message does
+    /// not. Adding a value to it to satisfy this would put every message in the
+    /// bell as a side effect.
+    /// </remarks>
+    public const string MessageType = "MESSAGE";
 
     private async Task<GoogleCredential?> CredentialAsync(CancellationToken ct)
     {

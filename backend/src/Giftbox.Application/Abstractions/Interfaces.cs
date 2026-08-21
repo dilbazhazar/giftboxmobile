@@ -617,4 +617,25 @@ public interface IPushSender
         Guid actorId,
         Guid? targetId,
         CancellationToken ct);
+
+    /// <summary>A message arriving on a phone nobody is holding.</summary>
+    /// <remarks>
+    /// Separate from <see cref="SendAsync"/> because a message banner is not
+    /// the same shape as a notification banner. The others announce that
+    /// something happened and the server has to compose that sentence; this one
+    /// carries the sender's name and the sender's own words, and composes
+    /// nothing.
+    /// <para>
+    /// It also leaves no row in the notification list. An ordinary message is
+    /// already counted by the inbox, and a second badge for one event is one
+    /// badge too many — but the inbox cannot ring a phone in a pocket, which is
+    /// why this exists at all.
+    /// </para>
+    /// </remarks>
+    Task SendMessageAsync(
+        Guid recipientId,
+        Guid senderId,
+        Guid conversationId,
+        string? text,
+        CancellationToken ct);
 }

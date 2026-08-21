@@ -21,7 +21,15 @@ import '../../moderation/presentation/report_sheet.dart';
 import '../../../core/widgets/app_refresh.dart';
 
 class FriendsScreen extends ConsumerStatefulWidget {
-  const FriendsScreen({super.key});
+  const FriendsScreen({super.key, this.showRequests = false});
+
+  /// Open on the requests tab rather than on the friends.
+  ///
+  /// Set when something that was *about* a request led here — a notification
+  /// row, or a push. Opening the friends list in that case shows the reader
+  /// the people who already said yes and leaves them to find the one who has
+  /// not been answered.
+  final bool showRequests;
 
   @override
   ConsumerState<FriendsScreen> createState() => _FriendsScreenState();
@@ -47,6 +55,10 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
 
     return DefaultTabController(
       length: 2,
+      // Opened from a request — a notification, or a push — this starts where
+      // the thing that opened it was about. Opened from the friend count, it
+      // starts on the friends.
+      initialIndex: widget.showRequests ? 1 : 0,
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(

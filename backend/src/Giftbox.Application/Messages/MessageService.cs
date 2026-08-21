@@ -25,6 +25,7 @@ public sealed class MessageService(
     IMediaRepository media,
     IChatNotifier notifier,
     NotificationService notifications,
+    IPushSender push,
     IUnitOfWork unitOfWork)
 {
     public async Task<SendMessageResponse> SendAsync(
@@ -195,15 +196,41 @@ public sealed class MessageService(
         // belongs in the notification list. An ordinary message does not: the
         // inbox already has its own unread count, and a second badge for the
         // same thing is one badge too many.
-        if (conversation.State == ConversationState.Request &&
-            conversation.InitiatedById == senderId)
+        //
+        // But the inbox cannot ring a phone in a pocket. So an ordinary message
+        // still pushes — it just leaves no row behind. The two used to be the
+        // same call, which is why a friend writing to a closed app reached
+        // nobody at all.
+        if (conversation.ShouldNotify(recipientId))
         {
-            await notifications.RaiseAsync(
-                recipientId,
-                senderId,
-                NotificationType.MessageRequest,
-                conversation.Id,
-                ct);
+            if (conversation.State == ConversationState.Request &&
+                conversation.InitiatedById == senderId)
+            {
+                // Raising it already pushes, and it pushes the right words:
+                // "sent you a message request" rather than the message, which
+                // is not something a stranger gets to put on a lock screen.
+                await notifications.RaiseAsync(
+                    recipientId,
+                    senderId,
+                    NotificationType.MessageRequest,
+                    conversation.Id,
+                    ct);
+            }
+            else
+            {
+                // Sent whether or not the socket reached them. A live
+                // connection can outlive the app being visible by a few
+                // seconds, and betting on it means the occasional message that
+                // arrives nowhere. The app suppresses its own banner while it
+                // is in the foreground, so the cost of being wrong the other
+                // way is nothing.
+                await push.SendMessageAsync(
+                    recipientId,
+                    senderId,
+                    conversation.Id,
+                    message.Kind == MessageKind.Text ? message.Text : null,
+                    ct);
+            }
         }
 
         return Result(conversation, message, senderId);

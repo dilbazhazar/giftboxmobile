@@ -143,14 +143,23 @@ class PushService {
   /// tap lands on the thing it is about rather than on a generic list.
   @visibleForTesting
   static String? routeFor(Map<String, dynamic> data) {
-    final kind = NotificationKind.fromWire(data['type'] as String?);
+    final type = data['type'] as String?;
     final actorId = data['actorId'] as String?;
     final targetId = data['targetId'] as String?;
 
     bool has(String? value) => value != null && value.isNotEmpty;
 
-    return switch (kind) {
-      NotificationKind.friendRequest => AppRoutes.friends,
+    // A message is not one of the notification kinds and never will be — it
+    // earns no row in the list, only a banner — so it is answered before the
+    // enum is consulted rather than being forced into it.
+    if (type == messageType) {
+      return has(targetId) ? AppRoutes.chat(targetId!) : AppRoutes.messages;
+    }
+
+    return switch (NotificationKind.fromWire(type)) {
+      // The tab that can answer it. Landing on the list of people who already
+      // said yes leaves the reader to find what they were told about.
+      NotificationKind.friendRequest => AppRoutes.friendRequests,
       NotificationKind.messageRequest => AppRoutes.messages,
       NotificationKind.friendAccepted =>
         has(actorId) ? AppRoutes.person(actorId!) : AppRoutes.notifications,
@@ -161,6 +170,10 @@ class PushService {
       NotificationKind.unknown => AppRoutes.notifications,
     };
   }
+
+  /// What the server calls a message push. Matches FirebasePushSender.cs.
+  @visibleForTesting
+  static const messageType = 'MESSAGE';
 
   Future<void> _register(String? token) async {
     if (!_available || token == null || token.isEmpty) return;
