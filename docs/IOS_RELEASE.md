@@ -52,6 +52,9 @@ hataların tamamı orada.
      anahtar oluşturulmadan görünmez.
    - **Key ID**, tablodaki satırın kendi 10 karakterlik kimliği — indirdiğin
      dosyanın adında da yazar: `AuthKey_XXXXXXXXXX.p8`.
+   - Anahtara Apple tarafında verdiğin **isim serbesttir** ve hiçbir yere
+     bağlanmaz; sadece bu tabloda insanların okuması için durur. Codemagic
+     onu hiç görmez (§2, adım 8'deki isimle karıştırma).
 4. **Apps → + → New App**: iOS, isim, birincil dil, bundle ID
    `com.dropgiftbox`, **SKU: `com.dropgiftbox`**. Oluşunca **Apple ID**
    (sayısal) numarasını not al.
@@ -88,6 +91,12 @@ hataların tamamı orada.
    Add key**: Issuer ID + Key ID + `.p8` dosyası, adı **`giftbox_asc_key`**
    *(iş akışı bu adı arıyor — birebir)*.
 
+   > **Bu isim Apple'daki isimle aynı olmak zorunda değil.** İki ayrı isim
+   > var ve ikisi birbirini tanımıyor: Apple'daki (`giftbox` gibi) sadece o
+   > tabloda okunacak bir etiket, Codemagic'teki ise `codemagic.yaml`'ın
+   > aradığı kimlik. `yaml` `giftbox_asc_key` diyorsa Codemagic'e o yazılır;
+   > Apple tarafında ne yazdığının önemi yok.
+   >
    > Arayüzde **"Developer Portal"** yazıyor, `codemagic.yaml`'da
    > `app_store_connect`. Aynı şey: App Store Connect API anahtarı hem
    > imzalama için sertifika/profil çekmeye hem de TestFlight'a yüklemeye
