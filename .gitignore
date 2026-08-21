@@ -65,6 +65,9 @@ android/key.properties
 # to keep it out is to make committing it impossible.
 *.p8
 *.p12
+*.pem
+# The whole folder, so a stray .b64 beside the key cannot slip through.
+/signing/
 *.mobileprovision
 *.cer
 *.certSigningRequest
