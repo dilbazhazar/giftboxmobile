@@ -72,6 +72,19 @@ public interface IRefreshTokenRepository
 public interface IUnitOfWork
 {
     Task<int> SaveChangesAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Runs several writes as one, so a failure halfway leaves nothing behind.
+    /// </summary>
+    /// <remarks>
+    /// Needed because not every write goes through
+    /// <see cref="SaveChangesAsync"/>: `ExecuteUpdateAsync` commits the moment
+    /// it runs. Account deletion revokes the sessions that way and then saves
+    /// the tombstone — and when the tombstone failed, the revocation had
+    /// already happened. The account survived with every session killed, which
+    /// is the one outcome nobody asked for.
+    /// </remarks>
+    Task ExecuteInTransactionAsync(Func<Task> work, CancellationToken ct);
 }
 
 /// <summary>A Giftbox and how far it is from the person asking.</summary>

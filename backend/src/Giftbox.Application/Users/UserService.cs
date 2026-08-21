@@ -206,28 +206,61 @@ public sealed class UserService(
         user.Username = $"deleted_{tombstone}";
         user.PhoneNumber = $"+000{tombstone}";
         user.Email = $"deleted_{tombstone}@giftbox.invalid";
-        user.GoogleSubject = $"deleted:{user.GoogleSubject}";
+        user.GoogleSubject = Retire(user.GoogleSubject, tombstone);
+        user.AppleSubject = Retire(user.AppleSubject, tombstone);
         user.DisplayName = "Deleted account";
         user.AvatarUrl = null;
         user.AvatarMediaId = null;
         user.Bio = null;
 
-        await refreshTokens.RevokeChainAsync(userId, ct);
-        await unitOfWork.SaveChangesAsync(ct);
+        int giftboxCount = 0;
+        int postCount = 0;
 
-        // The account's content goes with it. A Giftbox is signed by whoever
-        // left it and a Post sits on a profile that no longer exists; leaving
-        // either up for the rest of its life keeps publishing on behalf of
-        // someone who asked to be gone. Both stores expect deletion to mean
-        // this, and so does anyone who presses the button.
-        var giftboxCount = await giftboxes.RemoveByCreatorAsync(userId, ct);
-        var postCount = await posts.RemoveByAuthorAsync(userId, ct);
+        // All of it or none of it. Revoking sessions and taking content down
+        // both write the moment they run, so without this a failure at the
+        // save left an account that was still alive but could no longer be
+        // signed into.
+        await unitOfWork.ExecuteInTransactionAsync(async () =>
+        {
+            await refreshTokens.RevokeChainAsync(userId, ct);
+            await unitOfWork.SaveChangesAsync(ct);
+
+            // The account's content goes with it. A Giftbox is signed by
+            // whoever left it and a Post sits on a profile that no longer
+            // exists; leaving either up for the rest of its life keeps
+            // publishing on behalf of someone who asked to be gone. Both
+            // stores expect deletion to mean this, and so does anyone who
+            // presses the button.
+            giftboxCount = await giftboxes.RemoveByCreatorAsync(userId, ct);
+            postCount = await posts.RemoveByAuthorAsync(userId, ct);
+        }, ct);
 
         logger.LogInformation(
             "Account {UserId} deleted; took down {Giftboxes} Giftboxes and {Posts} Posts",
             userId,
             giftboxCount,
             postCount);
+    }
+
+    /// <summary>
+    /// Puts a provider subject beyond reuse without letting two retirements
+    /// collide.
+    /// </summary>
+    /// <remarks>
+    /// The subject alone is not unique across deletions: delete an account,
+    /// register again with the same Google or Apple account, delete again, and
+    /// the second tombstone is character for character the first. The unique
+    /// index then refuses the write and deletion fails with a 500 — which is
+    /// exactly what happened, and only to people who had already deleted once.
+    /// The row id makes each retirement its own.
+    /// </remarks>
+    private static string? Retire(string? subject, string tombstone)
+    {
+        if (subject is null) return null;
+
+        var retired = $"deleted:{tombstone}:{subject}";
+        // The column holds 128; Apple's subjects are the long ones.
+        return retired.Length <= 128 ? retired : retired[..128];
     }
 
     private const Domain.Entities.UserStatus UserStatusForDeleted =

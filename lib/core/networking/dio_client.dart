@@ -31,11 +31,16 @@ class DioClient {
           handler.next(options);
         },
         onError: (error, handler) async {
-          // A single refresh attempt on 401, then replay the original request.
+          // One refresh, however many requests were caught by the same
+          // expiry, then replay the original request.
           if (error.response?.statusCode == 401 && _onRefresh != null) {
-            final refreshed = await _onRefresh();
+            final refreshed = await _refreshOnce();
             if (refreshed) {
               try {
+                // `fetch` runs the request interceptor again, so the replay
+                // picks up the token the refresh just stored. Setting the
+                // header here as well was tried and removed: it looked like
+                // it was guarding something and was guarding nothing.
                 final retried = await dio.fetch(error.requestOptions);
                 return handler.resolve(retried);
               } on DioException catch (e) {
@@ -52,6 +57,28 @@ class DioClient {
   late final Dio dio;
   final SecureTokenStore _tokenStore;
   final Future<bool> Function()? _onRefresh;
+
+  /// The refresh currently in flight, if there is one.
+  Future<bool>? _refreshing;
+
+  /// Refreshes the session at most once at a time.
+  ///
+  /// Without this the app signs itself out. Refresh tokens rotate and the
+  /// server treats a second use of one as theft — reasonably, since that is
+  /// what theft looks like — and revokes the whole chain. But an access token
+  /// expires for every request at once: the map asks for Giftboxes and friend
+  /// requests together, both come back 401 together, and two refreshes go out
+  /// carrying the same token. The first rotates it, the second is refused as
+  /// reuse, and every session for that account dies — including the one the
+  /// first refresh had just minted.
+  ///
+  /// It presents as "it worked once and now nothing saves", which is a long
+  /// way from where the fault is.
+  Future<bool> _refreshOnce() {
+    return _refreshing ??= _onRefresh!().whenComplete(() {
+      _refreshing = null;
+    });
+  }
 
   /// Translates a [DioException] into the app-level error type.
   static AppException mapError(Object error) {

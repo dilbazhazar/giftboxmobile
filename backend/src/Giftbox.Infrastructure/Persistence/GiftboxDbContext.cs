@@ -23,6 +23,21 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<PostMedia> PostMedia => Set<PostMedia>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
 
+    public async Task ExecuteInTransactionAsync(
+        Func<Task> work,
+        CancellationToken ct)
+    {
+        // Through the execution strategy, so a retry replays the whole block
+        // rather than resuming inside a transaction that no longer exists.
+        var strategy = Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await Database.BeginTransactionAsync(ct);
+            await work();
+            await transaction.CommitAsync(ct);
+        });
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         // PostGIS is required by the map queries that follow; creating the
