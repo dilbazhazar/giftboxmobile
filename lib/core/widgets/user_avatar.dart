@@ -52,24 +52,32 @@ class UserAvatar extends StatelessWidget {
       locale: Localizations.maybeLocaleOf(context),
     );
 
-    // The premium ring outranks whatever border was asked for. A caller that
-    // wanted a plain outline is not wrong; it just did not know, and premium
-    // is the more specific fact about this person.
-    final ringWidth = isPremium
-        ? (size * 0.055).clamp(1.6, 3.2)
-        : borderWidth;
-    final ringColour = isPremium ? AppColors.premium : borderColor;
+    // A border in a BoxDecoration is painted inside the box, and the picture
+    // fills that same box — so an outline drawn this way sits *on* the photo,
+    // eating its edge, rather than around it. That is fine for a hairline
+    // nobody is meant to notice. It is not fine for a ring that is the point.
+    //
+    // So premium gets a ring of its own on the outside, and the photo shrinks
+    // to sit inside it with a gap of page between the two. The whole thing
+    // still measures `size`, because a dozen layouts have already been built
+    // on the assumption that an avatar is as wide as it says it is.
+    final ringWidth = isPremium ? (size * 0.055).clamp(2.0, 4.0) : 0.0;
+    final gap = isPremium ? (size * 0.05).clamp(1.5, 4.5) : 0.0;
+    final photoSize = size - 2 * (ringWidth + gap);
 
-    Widget avatar = Container(
-      width: size,
-      height: size,
+    Widget photo = Container(
+      width: photoSize,
+      height: photoSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: palette.surface2,
-        border: ringWidth > 0
+        // The caller's hairline still applies when there is no ring. When
+        // there is, the ring is the more specific statement and this would
+        // only add a second edge to an already busy one.
+        border: !isPremium && borderWidth > 0
             ? Border.all(
-                color: ringColour ?? palette.border,
-                width: ringWidth.toDouble(),
+                color: borderColor ?? palette.border,
+                width: borderWidth,
               )
             : null,
       ),
@@ -81,7 +89,7 @@ class UserAvatar extends StatelessWidget {
                 style: TextStyle(
                   color: palette.mutedText,
                   fontWeight: FontWeight.w600,
-                  fontSize: size * 0.38,
+                  fontSize: photoSize * 0.38,
                 ),
               ),
             )
@@ -98,11 +106,27 @@ class UserAvatar extends StatelessWidget {
                 style: TextStyle(
                   color: palette.mutedText,
                   fontWeight: FontWeight.w600,
-                  fontSize: size * 0.38,
+                  fontSize: photoSize * 0.38,
                 ),
               ),
             ),
     );
+
+    Widget avatar = isPremium
+        ? Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.premium,
+                width: ringWidth.toDouble(),
+              ),
+            ),
+            child: photo,
+          )
+        : photo;
 
     final tick = isPremium && showPremiumTick && !showOnlineDot;
     if (!showOnlineDot && !tick) return avatar;
