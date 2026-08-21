@@ -84,8 +84,24 @@ hataların tamamı orada.
 
 ## 2. Codemagic kurulumu
 
-8. **Team → Integrations → App Store Connect**: Issuer ID + Key ID + `.p8`,
-   adı **`giftbox_asc_key`** *(iş akışı bu adı arıyor — birebir)*.
+8. **Team/User settings → Integrations → Developer Portal → Manage keys →
+   Add key**: Issuer ID + Key ID + `.p8` dosyası, adı **`giftbox_asc_key`**
+   *(iş akışı bu adı arıyor — birebir)*.
+
+   > Arayüzde **"Developer Portal"** yazıyor, `codemagic.yaml`'da
+   > `app_store_connect`. Aynı şey: App Store Connect API anahtarı hem
+   > imzalama için sertifika/profil çekmeye hem de TestFlight'a yüklemeye
+   > yarıyor.
+   >
+   > Aynı ekranda başka projelerin anahtarları da durabilir. Bir anahtar
+   > **uygulamaya değil Apple takımına** aittir, yani teknik olarak aynı
+   > takımdaki iki uygulama tek anahtarı paylaşabilir. Yine de her projeye
+   > kendi anahtarı iyi bir fikir: birini iptal etmek diğerini durdurmasın,
+   > ve bir gün uygulamalar farklı takımlara ayrılırsa hiçbir şey değişmesin.
+   >
+   > "You have to enable code signing separately for each workflow" uyarısı
+   > arayüzden kurulan iş akışları içindir; `codemagic.yaml` kullanırken
+   > `integrations:` satırı bunu zaten yapıyor.
 
 9. Ortam değişkeni grubu **`appstore_credentials`** (hepsi secure):
 
