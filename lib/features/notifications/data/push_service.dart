@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,7 +62,7 @@ class PushService {
     // Asked once. A permission prompt on first launch, before the person
     // knows what the app is, is the one most reliably refused — so this runs
     // after sign-in rather than at startup.
-    await messaging.requestPermission();
+    final permission = await messaging.requestPermission();
 
     // No banner over an app that is already showing the same thing. The
     // socket has refreshed the list and made its own sound by then.
@@ -81,8 +83,54 @@ class PushService {
     if (initial != null) _openFrom(initial);
 
     _onTokenRefresh = messaging.onTokenRefresh.listen(_register);
-    await _register(await messaging.getToken());
+
+    if (permission.authorizationStatus == AuthorizationStatus.denied) {
+      // Nothing to register against: iOS issues no APNs token to an app that
+      // was refused, so asking for one would only stall. If they change their
+      // mind in Settings, the next launch picks it up.
+      debugPrint('Push: notifications were refused');
+      return;
+    }
+
+    try {
+      await _register(await _readToken(messaging));
+    } catch (e) {
+      // Push stays off until the next launch or the next token rotation.
+      // Nothing else about the app depends on it, so this is not fatal.
+      debugPrint('Push: could not read the token — $e');
+    }
   }
+
+  /// This device's address, once it has one.
+  ///
+  /// On iOS the FCM token is derived from an APNs token, and iOS delivers that
+  /// asynchronously some time after the permission prompt is answered. Asking
+  /// too early does not return null — `firebase_messaging` throws
+  /// `apns-token-not-set`, and it throws on the one launch where the person has
+  /// just said yes, which is the launch that matters. So the APNs token is
+  /// waited for first, briefly and with a limit: a device that has not produced
+  /// one within a few seconds is not going to.
+  Future<String?> _readToken(FirebaseMessaging messaging) async {
+    final needsApns = defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS;
+
+    if (needsApns) {
+      var apns = await messaging.getAPNSToken();
+      for (var attempt = 0; apns == null && attempt < _apnsAttempts; attempt++) {
+        await Future<void>.delayed(_apnsInterval);
+        apns = await messaging.getAPNSToken();
+      }
+      if (apns == null) {
+        debugPrint('Push: iOS produced no APNs token — nothing to register');
+        return null;
+      }
+    }
+
+    return messaging.getToken();
+  }
+
+  static const _apnsAttempts = 10;
+  static const _apnsInterval = Duration(milliseconds: 500);
 
   void _openFrom(RemoteMessage message) {
     final route = routeFor(message.data);
@@ -163,7 +211,7 @@ class PushService {
 
     if (!_available) return;
     try {
-      await _register(await FirebaseMessaging.instance.getToken());
+      await _register(await _readToken(FirebaseMessaging.instance));
     } catch (e) {
       debugPrint('Push: could not read the token — $e');
     }

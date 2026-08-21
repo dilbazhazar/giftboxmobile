@@ -34,6 +34,71 @@ void main() {
     });
   });
 
+  group('Firebase', () {
+    // A file can sit in ios/Runner/ for months, tracked in git, opened by
+    // anyone who looks — and still never reach the phone, because Xcode only
+    // ships what the project file lists. That is what happened here: the plist
+    // was present and unreferenced, so `Firebase.initializeApp()` threw on
+    // every iOS launch, push_service returned early, and the app never even
+    // asked for notification permission. Nothing crashed. It just never
+    // worked, and there was no way to see that from Windows.
+    late String project;
+    late String plist;
+
+    setUp(() {
+      project = read('ios/Runner.xcodeproj/project.pbxproj');
+      plist = read('ios/Runner/GoogleService-Info.plist');
+    });
+
+    test('GoogleService-Info.plist exists', () {
+      expect(File('ios/Runner/GoogleService-Info.plist').existsSync(), isTrue);
+    });
+
+    test('the Runner target actually copies it into the bundle', () {
+      final buildFile = RegExp(
+        r'([0-9A-F]{24}) /\* GoogleService-Info\.plist in Resources \*/ = '
+        r'\{isa = PBXBuildFile;',
+      ).firstMatch(project);
+
+      expect(
+        buildFile,
+        isNotNull,
+        reason: 'no PBXBuildFile — the plist is not part of any target',
+      );
+
+      final resources = RegExp(
+        r'97C146EC1CF9000F007C117D /\* Resources \*/ = \{(.*?)\};',
+        dotAll: true,
+      ).firstMatch(project);
+
+      expect(resources, isNotNull, reason: "the Runner target's Resources "
+          'phase moved; this test needs its new id');
+      expect(
+        resources!.group(1),
+        contains(buildFile!.group(1)!),
+        reason: 'the plist is in the project but not in the Resources build '
+            'phase, so it never reaches the app bundle and Firebase cannot '
+            'configure itself',
+      );
+    });
+
+    test('it is configured for the app being built', () {
+      expect(plist, contains('com.dropgiftbox'));
+      expect(plist, contains('giftbox-8c960'));
+    });
+
+    test('push is enabled in it', () {
+      // IS_GCM_ENABLED false would disable messaging while leaving every
+      // other part of the setup looking correct.
+      // Firebase writes `<true></true>`, not the canonical `<true/>`. Both
+      // parse; only one of them matches a naive pattern.
+      final gcm = RegExp(
+        r'<key>IS_GCM_ENABLED</key>\s*<(true|false)\s*(?:/>|></\1>)',
+      ).firstMatch(plist);
+      expect(gcm?.group(1), 'true');
+    });
+  });
+
   group('Info.plist', () {
     late String plist;
 

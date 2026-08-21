@@ -65,6 +65,23 @@ Uygulama `aps-environment = production` ile imzalandığı için **üretim yuvas
 boşsa** FCM Apple'a ulaşamaz. Sunucu logunda 200 görürsün, telefona hiçbir şey
 gelmez: 200 "FCM kabul etti" demektir, "telefona ulaştı" demek değil.
 
+### `GoogleService-Info.plist` projeye kayıtlı olmak zorunda
+
+Dosyanın `ios/Runner/` içinde durması **yetmez.** Xcode yalnızca
+`project.pbxproj`'un listelediğini paketler; listede değilse uygulama paketine
+girmez, `Firebase.initializeApp()` her açılışta fırlatır ve `push_service`
+erkenden döner — yani **bildirim izni bile istenmez.** Hiçbir şey çökmez,
+push sadece hiç çalışmaz.
+
+Bu tam olarak başımıza geldi: dosya aylardır oradaydı, git'te kayıtlıydı,
+bakan herkes görüyordu, ve hiçbir zaman telefona ulaşmadı.
+
+Dört yere birden yazılması gerekiyor: `PBXFileReference`, `PBXBuildFile`,
+Runner grubunun `children` listesi ve **Runner hedefinin Resources build
+phase'i** — asıl iş yapan sonuncusu. `ios_release_config_test.dart` bu
+bağlantıyı doğruluyor, çünkü Windows'tan bakınca dosyanın orada durması ile
+pakete girmesi birbirinden ayırt edilemez.
+
 ### Yetenek eklerken profili de yenile
 
 Bir provisioning profile, **üretildiği andaki** yeteneklerle mühürlenir ve bir
@@ -130,6 +147,13 @@ kare çizerdi.
 
 `android_push_config_test.dart` üçünü karşılaştırıyor; tek harflik bir fark
 bile testi düşürüyor.
+
+**iOS APNs jetonunu gecikmeli verir.** FCM jetonu APNs jetonundan
+türetiliyor ve iOS onu izin istemine cevap verildikten *bir süre sonra*
+teslim ediyor. Erken sorulursa `getToken()` null dönmez — `apns-token-not-set`
+fırlatır, hem de tam olarak kişinin "İzin Ver" dediği o tek açılışta. Bu yüzden
+önce APNs jetonu bekleniyor: kısa aralıklarla ve sınırlı sayıda, çünkü birkaç
+saniyede üretmeyen cihaz zaten üretmeyecek.
 
 **İzin ilk açılışta değil, girişten sonra isteniyor.** Uygulamanın ne olduğunu
 bilmeyen birine gösterilen izin istemi, en güvenilir şekilde reddedilen
