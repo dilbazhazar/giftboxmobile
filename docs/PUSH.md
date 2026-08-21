@@ -48,8 +48,36 @@ ssh giftbox 'docker logs giftbox-api-1 --since 2m 2>&1 | grep -i fcm'
 
 ## 2. ✅ Apple
 
-APNs anahtarı üretildi, Firebase'e yüklendi, App ID'de Push Notifications
-yeteneği açıldı.
+APNs anahtarı üretildi ve Firebase'e yüklendi. App ID'de **Push
+Notifications** yeteneği açıldı (2026-08-21).
+
+### Yetenek eklerken profili de yenile
+
+Bir provisioning profile, **üretildiği andaki** yeteneklerle mühürlenir ve bir
+yıl boyunca öyle kalır. Codemagic var olan bir profili yeniden kullanır —
+yenisini ancak bulamadığında üretir. Yani sonradan bir yetenek açmak tek başına
+yetmez; derleme şu hatayla durur:
+
+```
+Provisioning profile "giftbox ios_app_store ..." doesn't include
+the Push Notifications capability.
+```
+
+Mesaj profilden şikâyet ediyor ama kusur App ID'de. Çözüm eski profili silmek;
+bir sonraki derleme yenisini güncel yeteneklerle üretir:
+
+```bash
+# Yetenekleri gör
+app-store-connect bundle-ids list --bundle-id-identifier com.dropgiftbox --json
+
+# Eskiyen profili sil (id'yi listeden al)
+app-store-connect profiles list --type IOS_APP_STORE
+app-store-connect profiles delete <PROFILE_ID>
+```
+
+`ios-release` iş akışı artık imzalamadan önce hem App ID'nin yeteneklerini hem
+`Runner.entitlements`'ın istediklerini yazdırıyor, böylece uyuşmazlık Xcode
+hatasında değil kendi logunda görünüyor.
 
 ---
 

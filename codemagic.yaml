@@ -156,6 +156,18 @@ workflows:
           echo "--- bundle ids this API key can see ---"
           app-store-connect bundle-ids list \
             --bundle-id-identifier com.dropgiftbox || true
+
+          # What the App ID can actually do. A profile is issued for whatever
+          # is switched on at the moment it is created and is then reused for
+          # a year, so an entitlement added later fails at the signing step
+          # with a message about the profile rather than about the App ID —
+          # which is where the fault is. Printing both makes the mismatch
+          # visible here instead of in an Xcode error.
+          echo "--- capabilities this App ID has ---"
+          app-store-connect bundle-ids list --bundle-id-identifier com.dropgiftbox --json 2>/dev/null | grep -iE 'capabilityType|identifier' || true
+
+          echo "--- what the app is asking for ---"
+          grep -oE "<key>[a-z.-]+</key>" ios/Runner/Runner.entitlements || true
           echo "--- existing distribution certificates ---"
           app-store-connect certificates list --type IOS_DISTRIBUTION || true
           echo "--- existing app store profiles ---"
