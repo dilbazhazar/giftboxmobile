@@ -10,7 +10,6 @@ import '../../../core/widgets/app_refresh.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/responsive.dart';
-import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../friends/data/friendship_repository.dart';
 import '../../friends/domain/friend_models.dart';
@@ -21,7 +20,7 @@ import '../../moderation/presentation/report_sheet.dart';
 import 'avatar_viewer.dart';
 import '../domain/public_profile.dart';
 import '../../friends/presentation/friends_screen.dart' show openChatWith;
-import 'profile_stats.dart';
+import 'profile_header.dart';
 
 /// Someone else's profile.
 final publicProfileProvider = FutureProvider.family<PublicProfile, String>(
@@ -68,9 +67,16 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.pop(),
         ),
-        title: Text(profile.valueOrNull?.displayName ?? ''),
+        // The handle, the same way your own profile titles itself. A person
+        // is the same person on both screens.
+        title: Text(
+          profile.valueOrNull == null ? '' : '@${profile.value!.username}',
+        ),
         centerTitle: false,
         titleSpacing: 0,
+        titleTextStyle: Theme.of(
+          context,
+        ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         actions: [
           if (profile.valueOrNull != null)
             IconButton(
@@ -104,82 +110,24 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
               children: [
-                const SizedBox(height: AppSpacing.lg),
-                Center(
-                  child: GestureDetector(
-                    onTap: () => showAvatarViewer(
-                      context,
-                      media: person.avatar,
-                      heroPrefix: avatarHeroPrefix('person-${person.id}'),
-                    ),
-                    child: Hero(
-                      tag: '${avatarHeroPrefix('person-${person.id}')}-0',
-                      child: UserAvatar(
-                        media: person.avatar,
-                        fallbackLabel: person.displayName,
-                        size: 96,
-                        borderColor: palette.border,
-                        borderWidth: 1,
-                      ),
-                    ),
+                ProfileHeader(
+                  avatar: person.avatar,
+                  displayName: person.displayName,
+                  bio: person.bio,
+                  isPremium: person.isPremium,
+                  postCount: person.postCount,
+                  friendCount: person.friendCount,
+                  giftboxCount: person.giftboxCount,
+                  avatarHeroTag:
+                      '${avatarHeroPrefix('person-${person.id}')}-0',
+                  onAvatarTap: () => showAvatarViewer(
+                    context,
+                    media: person.avatar,
+                    heroPrefix: avatarHeroPrefix('person-${person.id}'),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '@${person.username}',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    if (person.isPremium) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.workspace_premium,
-                        size: 18,
-                        color: palette.primary,
-                      ),
-                    ],
-                  ],
-                ),
-                if (person.bio != null && person.bio!.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xxxl,
-                    ),
-                    child: Text(
-                      person.bio!,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: palette.mutedText),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.xl),
-                // The same three numbers as your own profile, in the same
-                // order. A person's counts should read the same wherever you
-                // meet them.
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ProfileStat(value: person.postCount, label: l10n.posts),
-                    const ProfileStatDivider(),
-                    ProfileStat(value: person.friendCount, label: l10n.friends),
-                    const ProfileStatDivider(),
-                    ProfileStat(
-                      value: person.giftboxCount,
-                      label: l10n.giftboxes,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.page,
-                  ),
-                  child: _Actions(person: person),
+                  // No friend-list link here: whose friends they are is
+                  // theirs to show, not ours to open.
+                  trailing: _Actions(person: person),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 _Content(person: person),

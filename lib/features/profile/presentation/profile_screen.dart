@@ -9,7 +9,6 @@ import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/app_image.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/gift_glyph.dart';
-import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../core/utils/formatters.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -21,7 +20,7 @@ import '../../giftbox/domain/giftbox.dart';
 import '../../posts/data/post_repository.dart';
 import '../../posts/presentation/post_grid.dart';
 import '../../../core/widgets/app_refresh.dart';
-import 'profile_stats.dart';
+import 'profile_header.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -40,17 +39,28 @@ class ProfileScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.profile),
+          // The handle, not the word "profile". You know whose profile this
+          // is; what you might not remember is which name you chose.
+          title: Text('@${user.username}'),
           centerTitle: false,
-          titleTextStyle: Theme.of(context).textTheme.headlineSmall,
+          titleSpacing: 0,
+          titleTextStyle: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          leading: IconButton(
+            icon: Icon(Icons.add_box_outlined, color: palette.text),
+            tooltip: l10n.newPost,
+            onPressed: () => context.push(AppRoutes.createPost),
+          ),
           actions: [
             IconButton(
-              icon: Icon(Icons.add_box_outlined, color: palette.text),
-              tooltip: l10n.newPost,
-              onPressed: () => context.push(AppRoutes.createPost),
+              icon: Icon(Icons.qr_code_2, color: palette.text),
+              tooltip: l10n.friendCode,
+              onPressed: () => context.push(AppRoutes.friendCode),
             ),
             IconButton(
               icon: Icon(Icons.settings_outlined, color: palette.text),
+              tooltip: l10n.settings,
               onPressed: () => context.push(AppRoutes.settings),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -59,112 +69,27 @@ class ProfileScreen extends ConsumerWidget {
         body: NestedScrollView(
           headerSliverBuilder: (context, _) => [
             SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  const SizedBox(height: AppSpacing.sm),
-                  Semantics(
-                    label: user.avatar == null
-                        ? l10n.editAvatarSemantics
-                        : l10n.viewAvatarSemantics,
-                    button: true,
-                    child: GestureDetector(
-                      // Tap enlarges, long press goes straight to the menu.
-                      // Editing is reachable from inside the viewer too, so
-                      // the shortcut is a convenience, not the only way in.
-                      onTap: () => showAvatarViewer(
-                        context,
-                        ref: ref,
-                        media: user.avatar,
-                        heroPrefix: avatarHeroPrefix('me'),
-                        isMine: true,
-                      ),
-                      onLongPress: () => showAvatarActions(context, ref),
-                      child: Hero(
-                        tag: '${avatarHeroPrefix('me')}-0',
-                        child: UserAvatar(
-                          media: user.avatar,
-                          fallbackLabel: user.displayName,
-                          size: 96,
-                          // A hairline in the page's own border colour. The
-                          // brand ring that used to sit here read as a status
-                          // badge on a photo that carries no status.
-                          borderColor: palette.border,
-                          borderWidth: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '@${user.username}',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      InkWell(
-                        onTap: () => context.push(AppRoutes.friendCode),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: Icon(
-                            Icons.qr_code_2,
-                            size: 20,
-                            color: palette.mutedText,
-                          ),
-                        ),
-                      ),
-                      if (user.isPremium) ...[
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.workspace_premium,
-                          size: 18,
-                          color: palette.primary,
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (user.bio != null && user.bio!.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xxxl,
-                      ),
-                      child: Text(
-                        user.bio!,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: palette.mutedText,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.xl),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ProfileStat(value: user.postCount, label: l10n.posts),
-                      const ProfileStatDivider(),
-                      ProfileStat(
-                        value: user.friendCount,
-                        label: l10n.friends,
-                        // The number is the obvious place to reach for when
-                        // you want the list behind it.
-                        onTap: () => context.push(AppRoutes.friends),
-                      ),
-                      const ProfileStatDivider(),
-                      ProfileStat(
-                        value: user.giftboxCount,
-                        label: l10n.giftboxes,
-                      ),
-                    ],
-                  ),
-                  // No "add friend" button here. Adding people is something
-                  // you do from the map, where the people are — see the icon
-                  // beside the bell.
-                  const SizedBox(height: AppSpacing.lg),
-                ],
+              child: ProfileHeader(
+                avatar: user.avatar,
+                displayName: user.displayName,
+                bio: user.bio,
+                isPremium: user.isPremium,
+                postCount: user.postCount,
+                friendCount: user.friendCount,
+                giftboxCount: user.giftboxCount,
+                avatarHeroTag: '${avatarHeroPrefix('me')}-0',
+                // Tap enlarges, long press goes straight to the menu.
+                // Editing is reachable from inside the viewer too, so the
+                // shortcut is a convenience, not the only way in.
+                onAvatarTap: () => showAvatarViewer(
+                  context,
+                  ref: ref,
+                  media: user.avatar,
+                  heroPrefix: avatarHeroPrefix('me'),
+                  isMine: true,
+                ),
+                onAvatarLongPress: () => showAvatarActions(context, ref),
+                onFriendsTap: () => context.push(AppRoutes.friends),
               ),
             ),
             SliverPersistentHeader(

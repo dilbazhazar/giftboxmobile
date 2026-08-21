@@ -13,6 +13,7 @@ public static class ErrorCodes
     public const string UsernameInvalid = "USERNAME_INVALID";
     public const string PhoneInvalid = "PHONE_INVALID";
     public const string DisplayNameInvalid = "DISPLAY_NAME_INVALID";
+    public const string BioTooLong = "BIO_TOO_LONG";
     public const string AccountAlreadyExists = "ACCOUNT_ALREADY_EXISTS";
     public const string InvalidRefreshToken = "INVALID_REFRESH_TOKEN";
     public const string Unauthorized = "UNAUTHORIZED";

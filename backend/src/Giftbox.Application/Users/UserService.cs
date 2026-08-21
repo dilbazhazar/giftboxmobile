@@ -1,3 +1,4 @@
+using System.Globalization;
 using Giftbox.Application.Abstractions;
 using Giftbox.Application.Auth;
 using Giftbox.Application.Errors;
@@ -72,6 +73,20 @@ public sealed class UserService(
             throw AppException.BadRequest(ErrorCodes.DisplayNameInvalid);
         }
 
+        // Null means "leave it alone", empty means "clear it". A client that
+        // does not know the field exists must not wipe what is there.
+        var bio = request.Bio?.Trim();
+        if (bio is not null &&
+            new StringInfo(bio).LengthInTextElements >
+                Domain.Entities.User.MaxBioLength)
+        {
+            // Counted in what a person sees, not in what UTF-16 stores. One
+            // emoji is two code units and a flag is four; counting those would
+            // reject a bio the app itself allowed the user to type, which is
+            // the worst kind of limit — invisible until it fires.
+            throw AppException.BadRequest(ErrorCodes.BioTooLong);
+        }
+
         if (username != user.Username &&
             await users.UsernameExistsAsync(username, userId, ct))
         {
@@ -80,6 +95,10 @@ public sealed class UserService(
 
         user.Username = username;
         user.DisplayName = displayName;
+        if (bio is not null)
+        {
+            user.Bio = bio.Length == 0 ? null : bio;
+        }
         user.UpdatedAt = DateTimeOffset.UtcNow;
         await unitOfWork.SaveChangesAsync(ct);
 

@@ -10,6 +10,7 @@ import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/responsive.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../auth/domain/app_user.dart';
 import '../../auth/data/username_service.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../auth/presentation/username_field.dart';
@@ -30,10 +31,12 @@ class ProfileSettingsScreen extends ConsumerStatefulWidget {
 class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
   final _nameController = TextEditingController();
   final _usernameController = TextEditingController();
+  final _bioController = TextEditingController();
 
   UsernameStatus _usernameStatus = UsernameStatus.idle;
   String _initialName = '';
   String _initialUsername = '';
+  String _initialBio = '';
   bool _prefilled = false;
   bool _saving = false;
 
@@ -41,23 +44,27 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
   void dispose() {
     _nameController.dispose();
     _usernameController.dispose();
+    _bioController.dispose();
     super.dispose();
   }
 
-  void _prefill(String fullName, String username) {
+  void _prefill(String fullName, String username, String bio) {
     if (_prefilled) return;
     _prefilled = true;
     _initialName = fullName;
     _initialUsername = username;
+    _initialBio = bio;
     _nameController.text = fullName;
     _usernameController.text = username;
+    _bioController.text = bio;
   }
 
   bool get _isNameValid => _nameController.text.trim().length >= 2;
 
   bool get _hasChanges =>
       _nameController.text.trim() != _initialName ||
-      _usernameController.text != _initialUsername;
+      _usernameController.text != _initialUsername ||
+      _bioController.text.trim() != _initialBio;
 
   bool get _canSave =>
       _hasChanges &&
@@ -77,12 +84,14 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
           .updateProfile(
             fullName: _nameController.text.trim(),
             username: _usernameController.text,
+            bio: _bioController.text.trim(),
           );
       if (!mounted) return;
       setState(() {
         _saving = false;
         _initialName = _nameController.text.trim();
         _initialUsername = _usernameController.text;
+        _initialBio = _bioController.text.trim();
       });
       AppFeedback.success(context, l10n.saved);
     } on AppException catch (e) {
@@ -106,7 +115,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
     if (user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    _prefill(user.displayName, user.username);
+    _prefill(user.displayName, user.username, user.bio ?? '');
 
     return Scaffold(
       appBar: AppBar(
@@ -191,6 +200,24 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                     initialTakenAsAvailable: _initialUsername,
                     onStatusChanged: (status) =>
                         setState(() => _usernameStatus = status),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+
+                  _Label(l10n.bio),
+                  TextField(
+                    controller: _bioController,
+                    enabled: !_saving,
+                    maxLength: AppUser.maxBioLength,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: l10n.bioHint,
+                      // Twenty characters is short enough that the counter is
+                      // information rather than clutter — you can run out.
+                      counterText:
+                          '${_bioController.text.characters.length}'
+                          '/${AppUser.maxBioLength}',
+                    ),
                   ),
                 ],
               ),

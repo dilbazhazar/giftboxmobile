@@ -51,6 +51,22 @@ public class User
     /// <summary>Public, typeable, and deliberately not the database id.</summary>
     public required string FriendCode { get; set; }
 
+    /// <summary>
+    /// A line under the name. Twenty characters.
+    /// </summary>
+    /// <remarks>
+    /// Short on purpose. The bio sits beside a photo and above a grid, and a
+    /// paragraph there pushes the person's actual work off the screen. Twenty
+    /// characters is a handle, a city, an emoji or two — enough to say who
+    /// you are and not enough to write instead of posting.
+    /// <para>
+    /// The column stays wider than the rule: bios written before it existed
+    /// are left alone rather than truncated behind their author's back. The
+    /// limit applies to what is written from now on.
+    /// </para>
+    /// </remarks>
+    public const int MaxBioLength = 20;
+
     public string? Bio { get; set; }
 
     /// <summary>Points at a row in <c>media</c> once avatars are uploaded.</summary>

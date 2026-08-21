@@ -61,7 +61,10 @@ public record MediaResponse(
     int? Width,
     int? Height);
 
-public record UpdateProfileRequest(string DisplayName, string Username);
+public record UpdateProfileRequest(
+    string DisplayName,
+    string Username,
+    string? Bio = null);
 
 public record UsernameAvailabilityResponse(string Username, bool Available);
 

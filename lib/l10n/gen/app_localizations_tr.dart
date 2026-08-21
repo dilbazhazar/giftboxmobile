@@ -996,13 +996,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tapSound => 'Dokunma sesi';
 
   @override
-  String get tapSoundBody =>
-      'Android\'de cihazın kendi dokunma sesi ayarı geçerlidir.';
+  String get tapSoundBody => 'Dokunduğunda kısa bir ses çalar.';
 
   @override
   String giftboxRingHint(int count) {
     return '$count giftbox burada. Birine dokun ya da halkada parmağını gezdirip bırak.';
   }
+
+  @override
+  String get bio => 'Biyografi';
+
+  @override
+  String get bioHint => 'Kısa bir şey yaz';
 
   @override
   String get retry => 'Tekrar dene';

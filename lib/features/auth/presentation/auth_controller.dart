@@ -149,10 +149,12 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> updateProfile({
     required String fullName,
     required String username,
+    String? bio,
   }) async {
     final user = await _repository.updateProfile(
       fullName: fullName,
       username: username,
+      bio: bio,
     );
     state = AuthState(status: AuthStatus.authenticated, user: user);
   }

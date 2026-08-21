@@ -327,9 +327,11 @@
   "hapticFeedback": "Titreşimli geri bildirim",
   "hapticFeedbackBody": "Dokunduğunda telefon hafifçe karşılık verir.",
   "tapSound": "Dokunma sesi",
-  "tapSoundBody": "Android'de cihazın kendi dokunma sesi ayarı geçerlidir.",
+  "tapSoundBody": "Dokunduğunda kısa bir ses çalar.",
   "giftboxRingHint": "{count} giftbox burada. Birine dokun ya da halkada parmağını gezdirip bırak.",
   "@giftboxRingHint": { "placeholders": { "count": { "type": "int" } } },
+  "bio": "Biyografi",
+  "bioHint": "Kısa bir şey yaz",
   "retry": "Tekrar dene",
   "errorGeneric": "Bir şeyler ters gitti",
   "notifications": "Bildirimler"

@@ -33,7 +33,13 @@ class AppUser {
   /// The profile photo, whatever it is currently backed by.
   final Media? avatar;
 
+  /// A line under the name, at most [maxBioLength] characters.
   final String? bio;
+
+  /// Short on purpose: the bio sits beside the photo and above the grid, and
+  /// a paragraph there pushes the person's actual work off the screen. The
+  /// server enforces the same number.
+  static const int maxBioLength = 20;
 
   /// Server-derived entitlement. The client only renders it — it never sends
   /// this value back as authority for radius or icon access.

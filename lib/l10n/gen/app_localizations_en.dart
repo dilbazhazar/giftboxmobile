@@ -994,13 +994,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapSound => 'Tap sound';
 
   @override
-  String get tapSoundBody =>
-      'On Android the device\'s own touch-sound setting applies.';
+  String get tapSoundBody => 'A short sound plays when you touch something.';
 
   @override
   String giftboxRingHint(int count) {
     return '$count Giftboxes here. Tap one, or drag around the ring and let go.';
   }
+
+  @override
+  String get bio => 'Bio';
+
+  @override
+  String get bioHint => 'Say something short';
 
   @override
   String get retry => 'Retry';

@@ -1919,7 +1919,7 @@ abstract class AppLocalizations {
   /// No description provided for @tapSoundBody.
   ///
   /// In tr, this message translates to:
-  /// **'Android\'de cihazın kendi dokunma sesi ayarı geçerlidir.'**
+  /// **'Dokunduğunda kısa bir ses çalar.'**
   String get tapSoundBody;
 
   /// No description provided for @giftboxRingHint.
@@ -1927,6 +1927,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{count} giftbox burada. Birine dokun ya da halkada parmağını gezdirip bırak.'**
   String giftboxRingHint(int count);
+
+  /// No description provided for @bio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyografi'**
+  String get bio;
+
+  /// No description provided for @bioHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısa bir şey yaz'**
+  String get bioHint;
 
   /// No description provided for @retry.
   ///

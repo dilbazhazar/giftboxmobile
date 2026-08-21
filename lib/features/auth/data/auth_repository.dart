@@ -66,6 +66,7 @@ abstract interface class AuthRepository {
   Future<AppUser> updateProfile({
     required String fullName,
     required String username,
+    String? bio,
   });
 
   /// Permanent, and required by both stores to be reachable from inside the
@@ -177,6 +178,7 @@ class MockAuthRepository implements AuthRepository {
   Future<AppUser> updateProfile({
     required String fullName,
     required String username,
+    String? bio,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     final current = _prefs.profileUsername;
@@ -340,11 +342,19 @@ class ApiAuthRepository implements AuthRepository {
   Future<AppUser> updateProfile({
     required String fullName,
     required String username,
+    String? bio,
   }) async {
     try {
       final response = await _dio.patch<Map<String, dynamic>>(
         '/users/me',
-        data: {'displayName': fullName, 'username': username},
+        data: {
+          'displayName': fullName,
+          'username': username,
+          // Omitted rather than nulled when the caller has nothing to say:
+          // null on the wire means "leave it", and sending it unasked would
+          // let one screen quietly clear what another screen wrote.
+          if (bio != null) 'bio': bio,
+        },
       );
       return AppUser.fromJson(response.data!);
     } catch (e) {

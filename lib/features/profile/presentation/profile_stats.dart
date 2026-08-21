@@ -8,6 +8,11 @@ import '../../../core/theme/app_spacing.dart';
 /// Shared by your own profile and everyone else's: the two screens do
 /// different jobs, but a person's counts should look the same wherever they
 /// are read, and a second copy of this is how the two quietly drift apart.
+///
+/// Left-aligned rather than centred, so the number sits directly above the
+/// first letter of its label. Centring each column makes the numbers wander
+/// as their widths change — a jump from 9 to 10 shifts the digit sideways,
+/// which is noticeable on a screen you open every day.
 class ProfileStat extends StatelessWidget {
   const ProfileStat({
     super.key,
@@ -30,46 +35,35 @@ class ProfileStat extends StatelessWidget {
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$value', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 2),
+        Text(
+          '$value',
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
         Text(
           label,
-          textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(
             context,
-          ).textTheme.labelSmall?.copyWith(color: palette.mutedText),
+          ).textTheme.bodyMedium?.copyWith(color: palette.mutedText),
         ),
       ],
     );
 
-    return SizedBox(
-      width: 96,
-      child: onTap == null
-          ? content
-          : Semantics(
-              button: true,
-              label: label,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: content,
-                ),
-              ),
-            ),
+    if (onTap == null) return content;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: content,
+      ),
     );
   }
-}
-
-/// The hairline between two [ProfileStat]s.
-class ProfileStatDivider extends StatelessWidget {
-  const ProfileStatDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      Container(width: 1, height: 28, color: context.palette.border);
 }

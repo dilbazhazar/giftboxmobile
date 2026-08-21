@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart'
+    show AppleLogoPainter;
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
@@ -84,9 +85,10 @@ class WelcomeScreen extends ConsumerWidget {
                 ),
                 if (_isApplePlatform) ...[
                   const SizedBox(height: AppSpacing.md),
-                  _AppleButton(
-                    loading:
-                        busy && auth.pendingProvider == AuthProvider.apple,
+                  _ProviderButton(
+                    label: l10n.continueWithApple,
+                    icon: const _AppleMark(),
+                    loading: busy && auth.pendingProvider == AuthProvider.apple,
                     enabled: !busy,
                     onPressed: () => ref
                         .read(authControllerProvider.notifier)
@@ -108,20 +110,6 @@ class WelcomeScreen extends ConsumerWidget {
                     ).textTheme.bodySmall?.copyWith(color: palette.error),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.md),
-                TextButton(
-                  onPressed: busy
-                      ? null
-                      : () => ref
-                            .read(authControllerProvider.notifier)
-                            .signIn(AuthProvider.email),
-                  child: Text(
-                    l10n.continueWithEmail,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelLarge?.copyWith(color: palette.mutedText),
-                  ),
-                ),
                 const SizedBox(height: AppSpacing.xl),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -208,60 +196,24 @@ class _GoogleMark extends StatelessWidget {
   );
 }
 
-/// Apple's own button, in the black style.
+/// Apple's mark, painted from the path they publish.
 ///
-/// Deliberately theirs rather than one of ours wearing their logo. Apple's
-/// guidelines fix the mark, the corner radius, the minimum size and the
-/// wording per language, and the plugin ships all of it — including the
-/// translated label, which a hand-built button would have to carry itself and
-/// would get wrong in some locale.
+/// The painter comes from Apple's own plugin rather than being traced here:
+/// their guidelines forbid redrawing the mark, and a hand-made approximation
+/// is a redrawing however close it lands.
 ///
-/// It looks different from the Google button above, and that is correct: this
-/// is the shape people already recognise as Sign in with Apple.
-class _AppleButton extends StatelessWidget {
-  const _AppleButton({
-    required this.onPressed,
-    required this.loading,
-    required this.enabled,
-  });
-
-  final VoidCallback onPressed;
-  final bool loading;
-  final bool enabled;
+/// The button around it is ours, so the two providers sit at the same height,
+/// in the same font, reading the same sentence in the same language. Apple's
+/// ready-made button was correct in isolation and wrong in a row of two —
+/// it arrived in English, at its own size, in its own typeface.
+class _AppleMark extends StatelessWidget {
+  const _AppleMark();
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
-      // The button's own label cannot show progress, so the whole thing is
-      // replaced rather than left looking idle mid-sheet.
-      return Container(
-        height: WelcomeScreen._buttonHeight,
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        alignment: Alignment.center,
-        child: const SizedBox.square(
-          dimension: 22,
-          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-        ),
-      );
-    }
-
-    return SizedBox(
-      height: WelcomeScreen._buttonHeight,
-      child: IgnorePointer(
-        ignoring: !enabled,
-        child: Opacity(
-          opacity: enabled ? 1 : 0.5,
-          child: SignInWithAppleButton(
-            onPressed: onPressed,
-            style: SignInWithAppleButtonStyle.black,
-            height: WelcomeScreen._buttonHeight,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-        ),
-      ),
+    return CustomPaint(
+      size: const Size(18, 22),
+      painter: AppleLogoPainter(color: context.palette.text),
     );
   }
 }

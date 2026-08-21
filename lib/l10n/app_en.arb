@@ -327,9 +327,11 @@
   "hapticFeedback": "Haptic feedback",
   "hapticFeedbackBody": "The phone answers lightly when you touch something.",
   "tapSound": "Tap sound",
-  "tapSoundBody": "On Android the device's own touch-sound setting applies.",
+  "tapSoundBody": "A short sound plays when you touch something.",
   "giftboxRingHint": "{count} Giftboxes here. Tap one, or drag around the ring and let go.",
   "@giftboxRingHint": { "placeholders": { "count": { "type": "int" } } },
+  "bio": "Bio",
+  "bioHint": "Say something short",
   "retry": "Retry",
   "errorGeneric": "Something went wrong",
   "notifications": "Notifications"
