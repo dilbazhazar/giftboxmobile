@@ -122,8 +122,15 @@ class MarkerIconFactory {
 
   /// Group pins are drawn a little larger than a single one: they stand for
   /// more, and they have a number to fit.
-  static const double _clusterLogicalSize = 54;
-  static const double _clusterDotLogicalSize = 30;
+  ///
+  /// Public because the flame overlay is positioned against them — it has to
+  /// know how tall a pin is in order to rise from behind one.
+  static const double clusterLogicalSize = 54;
+  static const double clusterDotLogicalSize = 30;
+
+  /// How tall a group pin is at this zoom.
+  static double clusterSizeFor(MarkerDetail detail) =>
+      detail == MarkerDetail.dot ? clusterDotLogicalSize : clusterLogicalSize;
 
   final Map<_MarkerKey, BitmapDescriptor> _bitmaps = {};
   final Map<_ClusterKey, BitmapDescriptor> _clusters = {};
@@ -433,9 +440,7 @@ class MarkerIconFactory {
     required AppPalette palette,
     required double devicePixelRatio,
   }) async {
-    final logical = detail == MarkerDetail.dot
-        ? _clusterDotLogicalSize
-        : _clusterLogicalSize;
+    final logical = clusterSizeFor(detail);
     final px = logical * devicePixelRatio;
 
     final recorder = ui.PictureRecorder();

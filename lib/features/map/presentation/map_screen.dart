@@ -466,10 +466,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       viewport,
                     );
                     if (anchor == null) return const SizedBox.shrink();
-                    const size = 108.0;
+                    // Sized against the pin rather than fixed, so it
+                    // shrinks with the pins when the map zooms out.
+                    final pin = MarkerIconFactory.clusterSizeFor(
+                      MarkerDetail.forZoom(_zoom),
+                    );
+                    final size = pin * 1.15;
+
+                    // The overlay sits above the map and the pins live
+                    // inside it, so the flame cannot be layered underneath
+                    // them. It is placed instead: the base rests just under
+                    // the pin's crown and the rest rises past it, which
+                    // reads as burning behind rather than covering.
+                    const overlap = 6.0;
                     return Positioned(
                       left: anchor.dx - size / 2,
-                      top: anchor.dy - size * 0.62,
+                      top: anchor.dy - pin / 2 - size + overlap,
                       child: HotspotFlame(
                         size: size,
                         seed: cluster.id.hashCode,
