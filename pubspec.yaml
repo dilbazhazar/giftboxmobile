@@ -103,29 +103,28 @@ flutter:
 
 # App icon generation: `dart run flutter_launcher_icons`
 #
-# Sources live in `giftboxicon/` and are prepared once rather than left to the
-# generator: the artwork arrived at 512 and the App Store wants 1024, and
-# Android crops an adaptive icon hard enough that edge-to-edge artwork loses
-# its edges.
+# One source per platform, both in `giftboxicon/`. They are the same drawing
+# but they are separate exports, not the same file at two sizes — so each
+# platform is pointed at its own rather than at whichever happened to be
+# bigger.
 flutter_launcher_icons:
   # Edge to edge. iOS applies its own rounded mask, so a full-bleed square is
-  # what it wants.
-  image_path: "giftboxicon/appicon_1024.png"
-
+  # what it wants, and it wants it at 1024.
+  image_path_ios: "giftboxicon/iosappicon.png"
   ios: true
   # Apple refuses an icon with an alpha channel, and refuses it at upload
   # time — after the whole build has run.
   remove_alpha_ios: true
 
+  # The legacy square icon, used below Android 8 and as the round icon's
+  # source. 512 is enough: the largest it is written at is 192.
+  image_path_android: "giftboxicon/androidappicon.png"
   android: "ic_launcher"
-  # The same picture at 88%, over a plate in the artwork's own background
-  # colour. Both layers share that colour, so the join cannot be seen.
-  #
-  # 88 rather than 100 because the generated ic_launcher.xml insets the
-  # foreground another 16% a side: the art ends up at ~60% of the adaptive
-  # canvas, filling most of Android's 66% safe zone without reaching its edge.
-  # Handing it full-bleed artwork instead would put the box corners exactly on
-  # the line the circular mask cuts.
-  adaptive_icon_background: "#222121"
+
+  # The adaptive icon is two layers, and neither is the artwork as drawn.
+  # The plate is the colour the artwork sits on, read off the artwork itself
+  # by tool/make_adaptive_foreground.py, which also builds the layer above it.
+  # Run that script whenever androidappicon.png changes.
+  adaptive_icon_background: "#181717"
   adaptive_icon_foreground: "giftboxicon/adaptive_foreground.png"
   min_sdk_android: 23

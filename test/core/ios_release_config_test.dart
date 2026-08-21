@@ -247,6 +247,49 @@ void main() {
       expect(xml, contains('ic_launcher_background'));
       expect(xml, contains('ic_launcher_foreground'));
     });
+
+    test('the two adaptive layers agree on the colour they share', () {
+      // The foreground carries a block of the artwork's own background, and
+      // the plate behind it is meant to be that same colour so the block's
+      // edges cannot be seen. If one is changed and the other is not, a square
+      // appears around the icon — on the phone, not here.
+      final colours = File(
+        'android/app/src/main/res/values/colors.xml',
+      ).readAsStringSync();
+      final plate = RegExp(
+        r'name="ic_launcher_background">\s*(#[0-9A-Fa-f]{6})',
+      ).firstMatch(colours)?.group(1)?.toUpperCase();
+
+      final pubspec = read('pubspec.yaml');
+      final configured = RegExp(
+        r'adaptive_icon_background:\s*"(#[0-9A-Fa-f]{6})"',
+      ).firstMatch(pubspec)?.group(1)?.toUpperCase();
+
+      expect(plate, isNotNull);
+      expect(plate, configured);
+    });
+
+    test('the foreground fades to the artwork, not to black', () {
+      // Where the foreground layer is transparent, its colour channels still
+      // matter: every scaler between the file and a launcher interpolates them
+      // alongside the alpha. Transparent *black* around the artwork drags the
+      // edge pixels dark and rings the icon with a fringe — one that appears
+      // only after resizing, which is to say never on a desktop and always on
+      // a phone.
+      final bytes = File(
+        'android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png',
+      ).readAsBytesSync();
+      final pixels = _decodeRgba(bytes);
+
+      final corner = pixels(0, 0);
+      expect(corner.a, 0, reason: 'the corner should be transparent');
+      expect(
+        corner.r + corner.g + corner.b,
+        greaterThan(0),
+        reason: 'transparent black here becomes a dark halo once scaled; the '
+            'invisible pixels must carry the artwork background colour',
+      );
+    });
   });
 
   group('secrets stay out of the repository', () {
@@ -343,4 +386,73 @@ void main() {
       expect(config, isNot(contains('BEGIN PRIVATE KEY')));
     });
   });
+}
+
+/// One pixel out of a PNG, without a package to do it.
+///
+/// Only what this file needs: the icons are written by flutter_launcher_icons
+/// as non-interlaced 8-bit RGBA, and reading one corner is not worth a
+/// dependency the app itself would then ship.
+_Rgba Function(int x, int y) _decodeRgba(Uint8List bytes) {
+  final width = ByteData.sublistView(bytes, 16, 20).getUint32(0);
+  final colourType = bytes[25];
+  if (colourType != 6) {
+    throw StateError('expected RGBA, got colour type $colourType');
+  }
+
+  final data = <int>[];
+  var offset = 8;
+  while (offset + 8 <= bytes.length) {
+    final length = ByteData.sublistView(bytes, offset, offset + 4).getUint32(0);
+    final name = String.fromCharCodes(bytes.sublist(offset + 4, offset + 8));
+    if (name == 'IDAT') {
+      data.addAll(bytes.sublist(offset + 8, offset + 8 + length));
+    }
+    offset += 12 + length;
+  }
+
+  final raw = ZLibDecoder().convert(data);
+  const channels = 4;
+  final stride = width * channels + 1;
+
+  // Undo the per-row filters. Only the rows up to the one asked for would be
+  // needed, but the corner is row zero and unfiltering everything keeps this
+  // short enough to read.
+  final out = Uint8List(raw.length);
+  out.setAll(0, raw);
+  for (var row = 0; row * stride < raw.length; row++) {
+    final start = row * stride;
+    final filter = out[start];
+    for (var i = 0; i < width * channels; i++) {
+      final index = start + 1 + i;
+      final left = i >= channels ? out[index - channels] : 0;
+      final up = row > 0 ? out[index - stride] : 0;
+      final upLeft = (row > 0 && i >= channels) ? out[index - stride - channels] : 0;
+      out[index] = switch (filter) {
+        1 => (out[index] + left) & 0xFF,
+        2 => (out[index] + up) & 0xFF,
+        3 => (out[index] + (left + up) ~/ 2) & 0xFF,
+        4 => (out[index] + _paeth(left, up, upLeft)) & 0xFF,
+        _ => out[index],
+      };
+    }
+    out[start] = 0;
+  }
+
+  return (int x, int y) {
+    final at = y * stride + 1 + x * channels;
+    return _Rgba(out[at], out[at + 1], out[at + 2], out[at + 3]);
+  };
+}
+
+int _paeth(int a, int b, int c) {
+  final p = a + b - c;
+  final pa = (p - a).abs(), pb = (p - b).abs(), pc = (p - c).abs();
+  if (pa <= pb && pa <= pc) return a;
+  return pb <= pc ? b : c;
+}
+
+class _Rgba {
+  const _Rgba(this.r, this.g, this.b, this.a);
+  final int r, g, b, a;
 }

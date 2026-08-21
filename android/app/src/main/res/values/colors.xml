@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#222121</color>
+    <!-- The plate behind the adaptive icon. Read off the artwork by
+         tool/make_adaptive_foreground.py; the foreground layer keeps
+         its own copy of this colour, so the two must agree or the
+         square block shows against the plate. -->
+    <color name="ic_launcher_background">#181717</color>
     <!-- Tints the small icon and the app name in the notification shade.
          Matches AppColors.lightPrimary. -->
     <color name="notification_accent">#8F2C2C</color>
