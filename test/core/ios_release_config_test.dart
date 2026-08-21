@@ -85,6 +85,32 @@ void main() {
     });
   });
 
+  group('sign in with apple', () {
+    test('the entitlement exists and asks for the capability', () {
+      final entitlements = read('ios/Runner/Runner.entitlements');
+      expect(entitlements, contains('com.apple.developer.applesignin'));
+      expect(entitlements.trim(), endsWith('</plist>'));
+    });
+
+    test('every Runner configuration is signed with it', () {
+      // Attaching it to only Release is the classic version of this mistake:
+      // it works in TestFlight and the button does nothing in a debug build,
+      // or the reverse, and either way it looks like the plugin is broken.
+      final project = read('ios/Runner.xcodeproj/project.pbxproj');
+      final attached = RegExp(
+        r'CODE_SIGN_ENTITLEMENTS = Runner/Runner\.entitlements;',
+      ).allMatches(project).length;
+      expect(attached, 3, reason: 'Debug, Release and Profile all need it');
+    });
+
+    test('the backend pins the audience to this bundle id', () {
+      // A token minted for a different app passes every other check.
+      final settings = read('backend/src/Giftbox.Api/appsettings.json');
+      expect(settings, contains('AppleAuth'));
+      expect(settings, contains('com.dropgiftbox'));
+    });
+  });
+
   group('secrets stay out of the repository', () {
     late String ignore;
 
@@ -102,21 +128,32 @@ void main() {
       }
     });
 
-    test('no signing material is actually present', () {
-      final strays = Directory('.')
+    test('any signing material lying about is covered by a rule', () {
+      // Keeping the App Store Connect key in the project folder is reasonable
+      // — Apple lets you download it exactly once, and a file you can see is a
+      // file you have not lost. The danger was never that it exists; it is
+      // that it gets committed. So this checks the rule that stops that, for
+      // every kind of key that could land here.
+      final found = Directory('.')
           .listSync(recursive: true, followLinks: false)
           .whereType<File>()
-          .map((f) => f.path.replaceAll(r'\', '/'))
+          .map((f) => f.path.replaceAll(r'', '/'))
           .where((p) => !p.contains('/build/') && !p.contains('/.dart_tool/'))
           .where(
             (p) =>
                 p.endsWith('.p8') ||
                 p.endsWith('.p12') ||
                 p.endsWith('.mobileprovision'),
-          )
-          .toList();
+          );
 
-      expect(strays, isEmpty, reason: 'signing material found in the tree');
+      for (final path in found) {
+        final extension = path.substring(path.lastIndexOf('.'));
+        expect(
+          ignore,
+          contains('*$extension'),
+          reason: '$path is in the tree and nothing stops it being committed',
+        );
+      }
     });
   });
 

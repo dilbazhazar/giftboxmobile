@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
@@ -17,6 +19,10 @@ class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
   bool get _isApplePlatform => !kIsWeb && Platform.isIOS;
+
+  /// The height both buttons share, so the two providers read as equals
+  /// rather than as a main choice and an afterthought.
+  static const double _buttonHeight = 52;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,10 +84,9 @@ class WelcomeScreen extends ConsumerWidget {
                 ),
                 if (_isApplePlatform) ...[
                   const SizedBox(height: AppSpacing.md),
-                  _ProviderButton(
-                    label: l10n.continueWithApple,
-                    icon: Icon(Icons.apple, size: 22, color: palette.text),
-                    loading: busy && auth.pendingProvider == AuthProvider.apple,
+                  _AppleButton(
+                    loading:
+                        busy && auth.pendingProvider == AuthProvider.apple,
                     enabled: !busy,
                     onPressed: () => ref
                         .read(authControllerProvider.notifier)
@@ -163,6 +168,7 @@ class _ProviderButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         backgroundColor: palette.surface,
         side: BorderSide(color: palette.border),
+        minimumSize: const Size.fromHeight(WelcomeScreen._buttonHeight),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -184,28 +190,76 @@ class _ProviderButton extends StatelessWidget {
   }
 }
 
-/// Placeholder mark. Replace with the official Google branding asset when
-/// `google_sign_in` is wired up — Google's guidelines require their artwork.
+/// Google's own mark, rendered from the file they publish.
+///
+/// Not drawn here and not recoloured: Google's branding terms forbid altering
+/// the mark, and a hand-made approximation is an alteration however close it
+/// looks. The four-colour G is the same in light and dark themes because that
+/// is how they ship it.
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
 
   @override
+  Widget build(BuildContext context) => SvgPicture.asset(
+    'assets/brand/google_g.svg',
+    width: 20,
+    height: 20,
+    semanticsLabel: 'Google',
+  );
+}
+
+/// Apple's own button, in the black style.
+///
+/// Deliberately theirs rather than one of ours wearing their logo. Apple's
+/// guidelines fix the mark, the corner radius, the minimum size and the
+/// wording per language, and the plugin ships all of it — including the
+/// translated label, which a hand-built button would have to carry itself and
+/// would get wrong in some locale.
+///
+/// It looks different from the Google button above, and that is correct: this
+/// is the shape people already recognise as Sign in with Apple.
+class _AppleButton extends StatelessWidget {
+  const _AppleButton({
+    required this.onPressed,
+    required this.loading,
+    required this.enabled,
+  });
+
+  final VoidCallback onPressed;
+  final bool loading;
+  final bool enabled;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white,
-      ),
-      child: const Text(
-        'G',
-        style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          color: Color(0xFF4285F4),
-          height: 1.1,
+    if (loading) {
+      // The button's own label cannot show progress, so the whole thing is
+      // replaced rather than left looking idle mid-sheet.
+      return Container(
+        height: WelcomeScreen._buttonHeight,
+        decoration: BoxDecoration(
+          color: Colors.black,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        alignment: Alignment.center,
+        child: const SizedBox.square(
+          dimension: 22,
+          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: WelcomeScreen._buttonHeight,
+      child: IgnorePointer(
+        ignoring: !enabled,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.5,
+          child: SignInWithAppleButton(
+            onPressed: onPressed,
+            style: SignInWithAppleButtonStyle.black,
+            height: WelcomeScreen._buttonHeight,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
         ),
       ),
     );

@@ -34,7 +34,8 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.ToTable("users");
             entity.HasKey(u => u.Id);
 
-            entity.Property(u => u.GoogleSubject).HasMaxLength(128).IsRequired();
+            entity.Property(u => u.GoogleSubject).HasMaxLength(128);
+            entity.Property(u => u.AppleSubject).HasMaxLength(128);
             entity.Property(u => u.Email).HasMaxLength(320).IsRequired();
             entity.Property(u => u.Username).HasMaxLength(20).IsRequired();
             entity.Property(u => u.DisplayName).HasMaxLength(60).IsRequired();
@@ -46,7 +47,11 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
 
             // The uniqueness rules of the product, enforced where a race
             // cannot get around them.
+            // Unique where present. Postgres allows any number of NULLs in a
+            // unique index, which is exactly the rule wanted here: one account
+            // per provider subject, and an account may have only one of them.
             entity.HasIndex(u => u.GoogleSubject).IsUnique();
+            entity.HasIndex(u => u.AppleSubject).IsUnique();
             entity.HasIndex(u => u.Username).IsUnique();
             entity.HasIndex(u => u.PhoneNumber).IsUnique();
             entity.HasIndex(u => u.FriendCode).IsUnique();

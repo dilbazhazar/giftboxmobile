@@ -33,7 +33,7 @@ public sealed class GoogleTokenValidator(
 {
     private readonly GoogleAuthOptions _options = options.Value;
 
-    public async Task<GoogleIdentity> ValidateAsync(string idToken, CancellationToken ct)
+    public async Task<ExternalIdentity> ValidateAsync(string idToken, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(idToken))
         {
@@ -76,7 +76,8 @@ public sealed class GoogleTokenValidator(
             throw AppException.Unauthorized(ErrorCodes.InvalidIdToken, "Email is not verified.");
         }
 
-        return new GoogleIdentity(
+        return new ExternalIdentity(
+            IdentityProvider.Google,
             payload.Subject,
             payload.Email,
             payload.Name,

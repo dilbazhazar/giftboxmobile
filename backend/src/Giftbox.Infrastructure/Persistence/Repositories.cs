@@ -9,6 +9,11 @@ public sealed class UserRepository(GiftboxDbContext db) : IUserRepository
     // The avatar comes along on every single-user read: it is part of what a
     // user *is* to the client, and fetching it separately would mean an extra
     // round trip on the hottest path in the app.
+    public Task<User?> FindByAppleSubjectAsync(string subject, CancellationToken ct) =>
+        db.Users
+            .Include(u => u.Avatar)
+            .FirstOrDefaultAsync(u => u.AppleSubject == subject, ct);
+
     public Task<User?> FindByGoogleSubjectAsync(string subject, CancellationToken ct) =>
         db.Users
             .Include(u => u.Avatar)

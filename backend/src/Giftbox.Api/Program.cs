@@ -40,6 +40,8 @@ builder.Services.Configure<JwtOptions>(
     builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.Configure<GoogleAuthOptions>(
     builder.Configuration.GetSection(GoogleAuthOptions.SectionName));
+builder.Services.Configure<AppleAuthOptions>(
+    builder.Configuration.GetSection(AppleAuthOptions.SectionName));
 
 var jwtOptions = builder.Configuration
     .GetSection(JwtOptions.SectionName)
@@ -66,6 +68,10 @@ builder.Services.AddScoped<IPostRepository, PostRepository>();
 // ----------------------------------------------------------------- domain ---
 builder.Services.AddSingleton<IJwtService, JwtService>();
 builder.Services.AddScoped<IGoogleTokenValidator, GoogleTokenValidator>();
+// Apple publishes no server SDK, only a JWKS endpoint — so this one needs an
+// HTTP client of its own to go and read the keys.
+builder.Services.AddHttpClient(nameof(AppleTokenValidator));
+builder.Services.AddSingleton<IAppleTokenValidator, AppleTokenValidator>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<GiftboxService>();

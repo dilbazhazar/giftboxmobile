@@ -12,16 +12,31 @@ public enum UserStatus
 /// A Giftbox account.
 /// </summary>
 /// <remarks>
-/// The account is keyed on the provider subject, not the email: a Google
+/// The account is keyed on the provider subject, not the email: a provider
 /// account can change its email address, and matching on email would let a
-/// recycled address take over somebody else's profile.
+/// recycled address take over somebody else's profile. Apple makes that
+/// doubly true — it hands out relay addresses that the user can turn off.
+/// <para>
+/// Both subjects are nullable because an account arrives through one provider
+/// or the other. At least one is always set; which one is whichever door the
+/// person came through.
+/// </para>
 /// </remarks>
 public class User
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();
 
-    /// <summary>Google's stable <c>sub</c> claim. Unique.</summary>
-    public required string GoogleSubject { get; set; }
+    /// <summary>Google's stable <c>sub</c> claim. Unique when present.</summary>
+    public string? GoogleSubject { get; set; }
+
+    /// <summary>
+    /// Apple's stable <c>sub</c> claim. Unique when present.
+    /// </summary>
+    /// <remarks>
+    /// Scoped to our developer team, so it is stable for this app and useless
+    /// anywhere else — which is the property that makes it safe to key on.
+    /// </remarks>
+    public string? AppleSubject { get; set; }
 
     public required string Email { get; set; }
 

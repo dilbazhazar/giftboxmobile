@@ -29,6 +29,17 @@ public sealed class AuthController(AuthService auth) : ControllerBase
         Ok(await auth.SignInWithGoogleAsync(request.IdToken, ClientIp, ct));
 
     /// <summary>The only endpoint that creates an account.</summary>
+    /// <summary>
+    /// Sign in with Apple. Required by Guideline 4.8 wherever a third-party
+    /// sign-in is offered, and offered here for its own sake.
+    /// </summary>
+    [HttpPost("apple")]
+    [EnableRateLimiting(RateLimiterExtensions.SignIn)]
+    public async Task<ActionResult<AuthResponse>> Apple(
+        AppleSignInRequest request,
+        CancellationToken ct) =>
+        Ok(await auth.SignInWithAppleAsync(request.IdToken, ClientIp, ct));
+
     [HttpPost("register")]
     [EnableRateLimiting(RateLimiterExtensions.Registration)]
     public async Task<ActionResult<AuthResponse>> Register(

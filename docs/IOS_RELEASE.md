@@ -25,12 +25,18 @@ hataların tamamı orada.
 1. **App ID** oluştur.
    - Bundle ID: **`com.dropgiftbox`** — birebir bu. Harf farkı ilk imzalama
      hatasının bir numaralı sebebidir.
-   - Yetenek gerekmiyor: uygulama push, Sign in with Apple, associated domains
-     ya da IAP kullanmıyor. *(Push eklendiğinde App ID'de yeteneği açmak ve
-     profili yeniden ürettirmek gerekir — profil yeteneği taşımazsa derleme
-     geçer ama cihaza bildirim hiç gelmez.)*
-2. Sağ üstteki **Team ID**'yi (10 karakter) not al. Codemagic değişkenine
-   girecek; depoya asla.
+   - **Yetenek: "Sign In with Apple" işaretli olmalı.** Bu adımı atlamak
+     sessiz bir hataya yol açar: Codemagic profili üretir, derleme geçer,
+     ama düğmeye basınca sheet hiç açılmaz. Depodaki
+     `ios/Runner/Runner.entitlements` yetkiyi istiyor; App ID vermiyorsa
+     profil onu taşımaz.
+   - Diğerleri gerekmiyor: push, associated domains, IAP kullanılmıyor.
+     *(Push eklendiğinde aynı şey geçerli — App ID'de aç, profili yeniden
+     ürettir.)*
+2. Sağ üstteki **Team ID**'yi (10 karakter) not al. Codemagic'te
+   `appstore_credentials` grubuna `DEVELOPMENT_TEAM` olarak girecek; depoya
+   asla. Sır değil — imzalı her uygulamanın içinde okunabilir hâlde durur —
+   ama hesaba ait bir kimliktir ve depoda işi yoktur.
 
 > **Minimum iOS 15.0** (`ios/Podfile`). Cihaz kaybı yok.
 
@@ -40,10 +46,28 @@ hataların tamamı orada.
    - Erişim: **App Manager**
    - `.p8` dosyası **yalnızca bir kez** indirilebilir. **Issuer ID** (UUID) ve
      **Key ID** (10 karakter) ile birlikte sakla.
-4. **Apps → + → New App**: iOS, isim `Giftbox`, birincil dil, bundle ID
-   `com.dropgiftbox`, SKU. Oluşunca **Apple ID** (sayısal) numarasını not al.
-5. **App Information → Content Rights**: uygulama kullanıcı içeriği barındırır
-   (fotoğraflar) — üçüncü taraf içerik yok.
+4. **Apps → + → New App**: iOS, isim, birincil dil, bundle ID
+   `com.dropgiftbox`, **SKU: `com.dropgiftbox`**. Oluşunca **Apple ID**
+   (sayısal) numarasını not al.
+
+   > SKU yalnızca senin görebildiğin bir iç kimliktir — mağazada, uygulamada,
+   > faturada hiçbir yerde görünmez. Apple'ın tek şartı harf/rakam olması ve
+   > tire, alt çizgi veya nokta ile **başlamaması**. Bundle ID ile aynı yazmak
+   > en yaygın seçim: bir gün iki uygulaman olduğunda hangisinin hangisi
+   > olduğunu düşünmen gerekmez. **Sonradan değiştirilemez.**
+5. **App Information → Content Rights → "Yes, it contains, shows, or accesses
+   third-party content, and I have the necessary rights"**.
+
+   İki sebepten "Evet": haritayı **Google** çiziyor (Maps Platform lisansı
+   altında, anahtarla kullanım hakkın var) ve gösterilen fotoğrafların tamamı
+   **kullanıcılara** ait. İkisi de senin olmayan içerik.
+
+   Bu cevap bir taahhüt: kullanıcı içeriğini barındırma ve gösterme hakkını
+   **Kullanım Koşulları'nda** kullanıcıdan almış olman gerekir. Şu an
+   karşılama ekranında "Kullanım Koşulları ve Gizlilik Politikası'nı kabul
+   etmiş olursun" yazıyor ama **hiçbir yere link vermiyor** — inceleme öncesi
+   ikisinin de yayında ve uygulamadan tıklanabilir olması gerekiyor
+   (§6, Guideline 1.2).
 6. **Age Rating**: kullanıcı üretimi içerik ve konum paylaşımı var; anketi
    dürüst doldur, 12+ ya da 17+ bekle.
 7. **TestFlight → Internal Testing**: `Internal` grubu oluştur, kendini ekle.
@@ -135,11 +159,10 @@ birleştirir.
 
 ## 6. Bilinen engeller
 
-**Sign in with Apple.** Uygulama üçüncü taraf giriş (Google) sunuyor ve başka
-seçenek yok. Apple, Guideline 4.8 gereği bu durumda eşdeğer bir gizlilik
-seçeneği ister ve pratikte bu Sign in with Apple demektir. **İnceleme öncesi
-eklenmesi gerekir**; TestFlight iç testi için engel değil, mağaza gönderimi
-için büyük ihtimalle red sebebi.
+**Sign in with Apple — eklendi (2026-08-21).** Guideline 4.8'in istediği
+eşdeğer gizlilik seçeneği artık var: iOS'ta siyah Apple düğmesi, sunucuda
+Apple'ın kendi anahtarlarıyla doğrulanan kimlik jetonu, veritabanında ayrı bir
+`AppleSubject` sütunu. Kalan tek şart App ID'de yeteneğin açık olması (§1).
 
 **Konum.** Uygulama sürekli konum kullanmıyor (yalnızca "when in use"), bu
 tarafta risk yok. İnceleme notlarına haritanın ürünün kendisi olduğunu yazmak
@@ -147,6 +170,21 @@ faydalı.
 
 **Hesap silme.** Guideline 5.1.1(v) uygulama içinde hesap silmeyi zorunlu
 kılıyor — mevcut: Ayarlar → Hesabı sil. İnceleme notlarına yolu yaz.
+
+**Kullanıcı içeriği (Guideline 1.2).** Bu maddede reddedilen uygulamaların
+çoğu, listenin bir kalemini eksik bırakıyor. Giftbox'ta durum:
+
+| Gereken | Durum |
+|---|---|
+| Uygunsuz içeriği bildirme | ✅ Giftbox, gönderi, mesaj, kullanıcı |
+| Bildirilene 24 saat içinde işlem | ✅ 3 bağımsız bildirimde otomatik kaldırma |
+| Kullanıcı engelleme | ✅ Engelle + eşleşmeyi kaldır |
+| Eşdeğer gizlilik seçeneği (4.8) | ✅ Sign in with Apple |
+| Yayınlanmış iletişim bilgisi | ⚠️ App Store Connect'te destek URL'i gerekiyor |
+| **EULA / Kullanım Koşulları** | ❌ **Metin var, link yok — yazılıp yayınlanmalı** |
+| **Gizlilik Politikası** | ❌ **App Store Connect zorunlu kılıyor** |
+
+Son iki satır gönderim için **zorunlu**. TestFlight iç testi için engel değil.
 
 **Android release imzası.** `android/app/build.gradle.kts` şu an release'i
 **hata ayıklama anahtarıyla** imzalıyor. Play'e yüklemeden önce gerçek bir

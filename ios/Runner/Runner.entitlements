@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Without this the Sign in with Apple sheet never opens: the request
+	     fails with an unhelpful "not handled" and looks like a bug in the
+	     app. The capability has to be switched on for the App ID in Apple's
+	     portal too, or the provisioning profile is issued without it and the
+	     build succeeds while the button does nothing. -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+</dict>
+</plist>

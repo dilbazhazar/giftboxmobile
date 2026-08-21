@@ -296,16 +296,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.call_outlined, size: 21, color: palette.text),
-            onPressed: null,
-          ),
-          IconButton(
-            icon: Icon(Icons.videocam_outlined, size: 22, color: palette.text),
-            onPressed: null,
-          ),
-        ],
+        // No call buttons. There were two, greyed out, standing for features
+        // that do not exist — and a control that never does anything teaches
+        // the user that controls here might not work. When calling arrives it
+        // can bring its own icon.
       ),
       body: PageWidth(
         maxWidth: PageWidth.wideMaxWidth,

@@ -6,12 +6,24 @@ namespace Giftbox.Contracts;
 /// </summary>
 public record GoogleSignInRequest(string IdToken);
 
+/// <summary>The identity token Apple handed the device.</summary>
+public record AppleSignInRequest(string IdToken);
+
+/// <summary>
+/// Everything needed to create an account, whichever door the person came
+/// through.
+/// </summary>
+/// <remarks>
+/// <paramref name="Provider"/> defaults to Google so that an older client,
+/// which does not know the field exists, keeps working unchanged.
+/// </remarks>
 public record RegisterRequest(
     string IdToken,
     string DisplayName,
     string Username,
     string PhoneNumber,
-    string? AvatarBase64);
+    string? AvatarBase64,
+    string? Provider = null);
 
 public record RefreshRequest(string RefreshToken);
 

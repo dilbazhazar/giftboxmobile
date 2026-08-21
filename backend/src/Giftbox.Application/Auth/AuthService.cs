@@ -17,11 +17,50 @@ namespace Giftbox.Application.Auth;
 /// </remarks>
 public sealed partial class AuthService(
     IGoogleTokenValidator google,
+    IAppleTokenValidator apple,
     IUserRepository users,
     IRefreshTokenRepository refreshTokens,
     IJwtService jwt,
     IUnitOfWork unitOfWork)
 {
+    /// <summary>
+    /// Exchanges an Apple identity token for a session.
+    /// </summary>
+    /// <remarks>
+    /// Same two steps as Google, and the same failure: a valid identity with
+    /// no account behind it is <c>REGISTRATION_REQUIRED</c>, not an error.
+    /// </remarks>
+    public async Task<AuthResponse> SignInWithAppleAsync(
+        string identityToken,
+        string? ip,
+        CancellationToken ct)
+    {
+        var identity = await apple.ValidateAsync(identityToken, ct);
+        var user = await users.FindByAppleSubjectAsync(identity.Subject, ct);
+
+        if (user is null || user.IsDeleted)
+        {
+            throw AppException.NotFound(ErrorCodes.RegistrationRequired);
+        }
+
+        if (!user.CanSignIn)
+        {
+            throw AppException.Unauthorized(ErrorCodes.UserSuspended);
+        }
+
+        // No avatar refresh here, unlike Google: Apple has no photo to give.
+        return await IssueSessionAsync(user, ip, ct);
+    }
+
+    /// <summary>Validates whichever token the caller brought.</summary>
+    private Task<ExternalIdentity> ValidateAsync(
+        string? provider,
+        string idToken,
+        CancellationToken ct) =>
+        string.Equals(provider, "apple", StringComparison.OrdinalIgnoreCase)
+            ? apple.ValidateAsync(idToken, ct)
+            : google.ValidateAsync(idToken, ct);
+
     /// <summary>
     /// Exchanges a Google ID token for a session.
     /// </summary>
@@ -71,9 +110,12 @@ public sealed partial class AuthService(
         string? ip,
         CancellationToken ct)
     {
-        var identity = await google.ValidateAsync(request.IdToken, ct);
+        var identity = await ValidateAsync(request.Provider, request.IdToken, ct);
 
-        var existing = await users.FindByGoogleSubjectAsync(identity.Subject, ct);
+        var existing = identity.Provider == IdentityProvider.Apple
+            ? await users.FindByAppleSubjectAsync(identity.Subject, ct)
+            : await users.FindByGoogleSubjectAsync(identity.Subject, ct);
+
         if (existing is not null && !existing.IsDeleted)
         {
             throw AppException.Conflict(ErrorCodes.AccountAlreadyExists);
@@ -112,7 +154,14 @@ public sealed partial class AuthService(
 
         var user = new User
         {
-            GoogleSubject = identity.Subject,
+            // Exactly one of these is set, and which one is simply the door
+            // the person walked through.
+            GoogleSubject = identity.Provider == IdentityProvider.Google
+                ? identity.Subject
+                : null,
+            AppleSubject = identity.Provider == IdentityProvider.Apple
+                ? identity.Subject
+                : null,
             Email = identity.Email,
             Username = username,
             DisplayName = displayName,

@@ -12,6 +12,7 @@ import '../../../core/storage/secure_token_store.dart';
 import '../../media/domain/media.dart';
 import '../domain/app_user.dart';
 import '../domain/pending_registration.dart';
+import 'apple_auth_service.dart';
 import 'google_auth_service.dart';
 
 /// How the user proved their identity. `google` and `apple` exchange a
@@ -81,12 +82,14 @@ class MockAuthRepository implements AuthRepository {
   MockAuthRepository(
     this._tokenStore,
     this._google,
+    this._apple,
     this._avatars,
     this._prefs,
   );
 
   final SecureTokenStore _tokenStore;
   final GoogleAuthService _google;
+  final AppleAuthService _apple;
   final AvatarEncoder _avatars;
   final AppPreferences _prefs;
 
@@ -97,7 +100,8 @@ class MockAuthRepository implements AuthRepository {
   Future<SignInOutcome> signIn(AuthProvider provider) async {
     final pending = switch (provider) {
       AuthProvider.google => await _google.signIn(),
-      // Apple and email are not wired yet; they follow the same two-step shape.
+      AuthProvider.apple => await _apple.signIn(),
+      // Email is not wired yet; it follows the same two-step shape.
       _ => throw const AppException(code: AppErrorCodes.signInFailed),
     };
 
@@ -262,21 +266,31 @@ class MockAuthRepository implements AuthRepository {
 /// Real implementation against `/api/v1/auth`. Wired in once the API host is
 /// live; the surface is identical so nothing above this layer changes.
 class ApiAuthRepository implements AuthRepository {
-  ApiAuthRepository(this._dio, this._tokenStore, this._google, this._avatars);
+  ApiAuthRepository(
+    this._dio,
+    this._tokenStore,
+    this._google,
+    this._apple,
+    this._avatars,
+  );
 
   final Dio _dio;
   final SecureTokenStore _tokenStore;
   final GoogleAuthService _google;
+  final AppleAuthService _apple;
   final AvatarEncoder _avatars;
 
   @override
   Future<SignInOutcome> signIn(AuthProvider provider) async {
     final pending = switch (provider) {
       AuthProvider.google => await _google.signIn(),
+      AuthProvider.apple => await _apple.signIn(),
       _ => throw const AppException(code: AppErrorCodes.signInFailed),
     };
 
     try {
+      // `/auth/google` or `/auth/apple` — the provider names the endpoint, so
+      // adding a third one later changes nothing here.
       final response = await _dio.post<Map<String, dynamic>>(
         '/auth/${pending.provider}',
         data: {'idToken': pending.idToken},
@@ -307,6 +321,9 @@ class ApiAuthRepository implements AuthRepository {
         '/auth/register',
         data: {
           'idToken': pending.idToken,
+          // Which token this is. Without it the server would check an Apple
+          // token against Google's keys and refuse a perfectly good sign-in.
+          'provider': pending.provider,
           'displayName': fullName,
           'username': username,
           'phoneNumber': phoneNumber,
@@ -429,12 +446,14 @@ final avatarEncoderProvider = Provider<AvatarEncoder>(
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final tokenStore = ref.watch(secureTokenStoreProvider);
   final google = ref.watch(googleAuthServiceProvider);
+  final apple = ref.watch(appleAuthServiceProvider);
   final avatars = ref.watch(avatarEncoderProvider);
 
   if (!AppConfig.useLiveAuth) {
     return MockAuthRepository(
       tokenStore,
       google,
+      apple,
       avatars,
       ref.watch(appPreferencesProvider),
     );
@@ -443,6 +462,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     ref.watch(dioClientProvider).dio,
     tokenStore,
     google,
+    apple,
     avatars,
   );
 });

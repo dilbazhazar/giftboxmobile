@@ -2,8 +2,18 @@ using Giftbox.Domain.Entities;
 
 namespace Giftbox.Application.Abstractions;
 
-/// <summary>Identity proven by Google, before any account exists.</summary>
-public record GoogleIdentity(
+/// <summary>Which door someone signed in through.</summary>
+public enum IdentityProvider { Google, Apple }
+
+/// <summary>Identity proven by a provider, before any account exists.</summary>
+/// <remarks>
+/// <paramref name="PictureUrl"/> is always null for Apple: it does not share
+/// a photo, ever. <paramref name="Name"/> is null for Apple too on every sign
+/// -in after the first — which costs us nothing, because registration asks the
+/// person their name rather than taking the provider's word for it.
+/// </remarks>
+public record ExternalIdentity(
+    IdentityProvider Provider,
     string Subject,
     string Email,
     string? Name,
@@ -15,7 +25,15 @@ public interface IGoogleTokenValidator
     /// Verifies the signature, issuer, expiry and audience of an ID token.
     /// Throws <see cref="Errors.AppException"/> when the token is not ours.
     /// </summary>
-    Task<GoogleIdentity> ValidateAsync(string idToken, CancellationToken ct);
+    Task<ExternalIdentity> ValidateAsync(string idToken, CancellationToken ct);
+}
+
+public interface IAppleTokenValidator
+{
+    /// <summary>
+    /// Verifies an Apple identity token against Apple's published keys.
+    /// </summary>
+    Task<ExternalIdentity> ValidateAsync(string identityToken, CancellationToken ct);
 }
 
 public record TokenPair(string AccessToken, string RefreshToken, int ExpiresInSeconds);
@@ -35,6 +53,7 @@ public interface IJwtService
 public interface IUserRepository
 {
     Task<User?> FindByGoogleSubjectAsync(string subject, CancellationToken ct);
+    Task<User?> FindByAppleSubjectAsync(string subject, CancellationToken ct);
     Task<User?> FindByIdAsync(Guid id, CancellationToken ct);
     Task<bool> UsernameExistsAsync(string username, Guid? excludingUserId, CancellationToken ct);
     Task<bool> PhoneExistsAsync(string phoneNumber, CancellationToken ct);

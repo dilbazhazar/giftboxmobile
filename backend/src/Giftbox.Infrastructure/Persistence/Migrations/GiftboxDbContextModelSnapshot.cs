@@ -527,6 +527,10 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AppleSubject")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<Guid?>("AvatarMediaId")
                         .HasColumnType("uuid");
 
@@ -560,7 +564,6 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(24)");
 
                     b.Property<string>("GoogleSubject")
-                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
@@ -594,6 +597,9 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AppleSubject")
+                        .IsUnique();
 
                     b.HasIndex("AvatarMediaId");
 
