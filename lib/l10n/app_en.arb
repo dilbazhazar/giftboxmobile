@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
   "appName": "Giftbox",
-
   "onboardingTitle1": "There's a surprise nearby",
   "onboardingBody1": "Giftbox lives on the map. Discover what people around you left behind.",
   "onboardingTitle2": "Drop it where you stand",
@@ -13,14 +12,12 @@
   "skip": "Skip",
   "next": "Next",
   "start": "Get started",
-
   "welcomeTagline": "Discover surprises around you",
   "continueWithGoogle": "Continue with Google",
   "continueWithApple": "Continue with Apple",
   "continueWithEmail": "Continue with email",
   "termsNotice": "By continuing you accept the Terms of Use and Privacy Policy.",
   "signingIn": "Signing in...",
-
   "completeSignUpTitle": "Complete your sign-up",
   "completeSignUpBody": "One last step. Your phone number keeps your account secure and makes it easier for friends to find you.",
   "phoneNumber": "Phone number",
@@ -36,8 +33,20 @@
   "errorSignInConfiguration": "Google sign-in is not configured yet. Try again shortly.",
   "errorSignInFailed": "Could not sign in with Google",
   "signedInAs": "Signed in as {email}",
-  "@phoneDigitsRequired": { "placeholders": { "count": { "type": "int" } } },
-  "@signedInAs": { "placeholders": { "email": { "type": "String" } } },
+  "@phoneDigitsRequired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@signedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "fullName": "Full name",
   "fullNameHint": "Your first and last name",
   "fullNameRequired": "Enter your first and last name",
@@ -85,7 +94,13 @@
   "openFullScreen": "Open image full screen",
   "closeViewer": "Close",
   "timeLeft": "{time} left",
-  "@timeLeft": { "placeholders": { "time": { "type": "String" } } },
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "blocked": "Blocked",
   "messageRequestsSetting": "Message requests",
   "messagePolicyEveryone": "Everyone",
@@ -109,7 +124,13 @@
   "blockUserTitle": "Block {name}?",
   "blockUserBody": "They cannot message you, send a friend request, or see your Giftboxes. You can undo this any time.",
   "requestNotice": "This is a message request. Accepting turns it into a conversation.",
-  "@blockUserTitle": { "placeholders": { "name": { "type": "String" } } },
+  "@blockUserTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "privacy": "Privacy",
   "editAvatar": "Change photo",
   "removeAvatar": "Remove photo",
@@ -133,20 +154,33 @@
   "navDiscover": "Discover",
   "navMessages": "Messages",
   "navProfile": "Profile",
-
   "nearbyBannerTitle": "There's a Giftbox nearby!",
   "nearbyBannerDistance": "{distance} away",
-  "@nearbyBannerDistance": { "placeholders": { "distance": { "type": "String" } } },
+  "@nearbyBannerDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "tooFar": "Too far",
   "tooFarBody": "This Giftbox is {distance} away. You can open the ones within {radius}.",
   "getCloser": "Move closer to open it",
-  "@tooFarBody": { "placeholders": { "distance": { "type": "String" }, "radius": { "type": "String" } } },
+  "@tooFarBody": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
   "locationPermissionTitle": "Location permission needed",
   "locationPermissionBody": "Giftbox is map-based. We need your location to show boxes around you.",
   "grantPermission": "Grant permission",
   "openSettings": "Open settings",
   "myLocation": "My location",
-
   "locationPermissionPrimary": "Allow location access",
   "locationPermissionPrivacy": "Your location is never shared. It is only used to find Giftboxes near you and to place the one you drop.",
   "locationServiceDisabled": "Location services are turned off on your device.",
@@ -181,25 +215,40 @@
   "friendAdded": "Friend request sent",
   "alreadyFriends": "Friends",
   "icon": "Icon",
-
   "nearbyGiftboxes": "Nearby Giftboxes",
   "droppedAgo": "dropped {time} ago",
-  "@droppedAgo": { "placeholders": { "time": { "type": "String" } } },
+  "@droppedAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "locked": "Locked",
   "outOfRange": "Out of access range",
   "emptyNearby": "No Giftboxes nearby yet",
   "emptyNearbyBody": "Walk around a bit, or drop the first one yourself.",
-
   "giftboxDetail": "Giftbox",
   "viewCount": "{count} views",
-  "@viewCount": { "placeholders": { "count": { "type": "int" } } },
+  "@viewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sendMessage": "Message",
   "addFriend": "Add friend",
   "viewProfile": "Profile",
   "report": "Report",
   "expiresIn": "disappears in {time}",
-  "@expiresIn": { "placeholders": { "time": { "type": "String" } } },
-
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "profile": "Profile",
   "posts": "Posts",
   "friends": "Friends",
@@ -208,7 +257,6 @@
   "shareProfile": "Share profile",
   "editProfile": "Edit profile",
   "settings": "Settings",
-
   "messages": "Messages",
   "search": "Search",
   "typeMessage": "Type a message...",
@@ -216,12 +264,17 @@
   "offline": "Offline",
   "typing": "typing...",
   "lastSeen": "Last seen {time}",
-  "@lastSeen": { "placeholders": { "time": { "type": "String" } } },
+  "@lastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "noMessages": "No messages yet",
   "replyingTo": "Replying to",
   "voiceMessage": "Voice message",
   "photo": "Photo",
-
   "friendsTitle": "Friends",
   "myFriends": "My friends",
   "friendRequests": "Requests",
@@ -230,13 +283,18 @@
   "copyCode": "Copy code",
   "codeCopied": "Friend code copied",
   "shareCodeMessage": "Add me on Giftbox: {code}",
-  "@shareCodeMessage": { "placeholders": { "code": { "type": "String" } } },
+  "@shareCodeMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "shareFailed": "The share sheet could not be opened",
   "addFriendCodeQr": "Add friend (Code / QR)",
   "accept": "Accept",
   "reject": "Reject",
   "message": "Message",
-
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
@@ -245,7 +303,6 @@
   "logout": "Log out",
   "premium": "Premium",
   "premiumSubtitle": "30 KM access, exclusive icons, advanced analytics",
-
   "cancel": "Cancel",
   "friendCodeNotFound": "No account matches that code",
   "friendRequestPending": "The request is already sent",
@@ -321,7 +378,13 @@
   "reorderPhotosHint": "Press and hold a photo to reorder.",
   "captionHint": "Write a caption...",
   "postDailyLimitReached": "You have reached the daily limit of {limit} posts. You can carry on tomorrow.",
-  "@postDailyLimitReached": { "placeholders": { "limit": { "type": "int" } } },
+  "@postDailyLimitReached": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "postAspectInvalid": "That photo is not in the 4:5 frame. Try cropping it again.",
   "postTooFast": "You are posting too fast. Give it a moment.",
   "hapticFeedback": "Haptic feedback",
@@ -329,7 +392,13 @@
   "tapSound": "Tap sound",
   "tapSoundBody": "A short sound plays when you touch something.",
   "giftboxRingHint": "{count} Giftboxes here. Tap one, or drag around the ring and let go.",
-  "@giftboxRingHint": { "placeholders": { "count": { "type": "int" } } },
+  "@giftboxRingHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bio": "Bio",
   "bioHint": "Say something short",
   "notificationsTitle": "Notifications",
@@ -342,19 +411,126 @@
   "notifiedGiftboxOpened": "opened your Giftbox 🎁",
   "notifiedSomething": "did something.",
   "twoPeople": "{first} and {second}",
-  "@twoPeople": { "placeholders": { "first": {}, "second": {} } },
+  "@twoPeople": {
+    "placeholders": {
+      "first": {},
+      "second": {}
+    }
+  },
   "oneAndOthers": "{first} and {count} others",
-  "@oneAndOthers": { "placeholders": { "first": {}, "count": { "type": "int" } } },
+  "@oneAndOthers": {
+    "placeholders": {
+      "first": {},
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twoAndOthers": "{first}, {second} and {count} others",
-  "@twoAndOthers": { "placeholders": { "first": {}, "second": {}, "count": { "type": "int" } } },
+  "@twoAndOthers": {
+    "placeholders": {
+      "first": {},
+      "second": {},
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pendingFriendRequests": "Friend Requests",
   "pendingFriendRequestsBody": "{first} + {count} others",
-  "@pendingFriendRequestsBody": { "placeholders": { "first": {}, "count": { "type": "int" } } },
+  "@pendingFriendRequestsBody": {
+    "placeholders": {
+      "first": {},
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lastSevenDays": "Last 7 days",
   "earlier": "Earlier",
   "inAppSound": "In-app notification sound",
   "inAppSoundBody": "A short sound plays when a notification arrives and when a list refreshes.",
   "retry": "Retry",
   "errorGeneric": "Something went wrong",
-  "notifications": "Notifications"
+  "notifications": "Notifications",
+  "premiumTagline": "Rule the City",
+  "premiumClose": "Close",
+  "premiumFree": "Free",
+  "premiumBenefitRadius": "Rule the city with a {km} km radius",
+  "@premiumBenefitRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumBenefitRadiusBody": "1 km on the free plan. With Premium you reach a Giftbox on the other side of town.",
+  "premiumBenefitBadge": "Add a premium badge to your profile",
+  "premiumBenefitBadgeBody": "Beside your name, everywhere you appear.",
+  "premiumBenefitUnlimited": "Unlimited messages and friend requests",
+  "premiumBenefitUnlimitedBody": "No daily cap.",
+  "premiumBenefitCoins": "{count} GiftCoins a day",
+  "@premiumBenefitCoins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumBenefitCoinsBody": "Topped up automatically, every day.",
+  "premiumBenefitVisitors": "See who viewed your profile and who opened your Giftboxes",
+  "premiumBenefitVisitorsBody": "With names, and with times.",
+  "premiumValueFreeRadius": "1 km",
+  "premiumValuePremiumRadius": "{km} km",
+  "@premiumValuePremiumRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumValueLimited": "Limited",
+  "premiumValueUnlimited": "Unlimited",
+  "premiumValueNone": "No",
+  "premiumPlanWeekly": "Weekly",
+  "premiumPlanMonthly": "Monthly",
+  "premiumPlanYearly": "Yearly",
+  "premiumPopular": "Most popular",
+  "premiumSave": "Save {percent}%",
+  "@premiumSave": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumPerWeek": "{price} a week",
+  "@premiumPerWeek": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "premiumInsteadOf": "instead of {price}",
+  "@premiumInsteadOf": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "premiumCta": "Go Premium",
+  "premiumRenewNote": "Renews automatically at the end of each period. Cancel any time from your store settings.",
+  "premiumRestore": "Restore purchases",
+  "premiumTerms": "Terms of Use",
+  "premiumPrivacy": "Privacy",
+  "premiumRestoreNone": "No purchases to restore.",
+  "premiumWelcome": "You rule the city now",
+  "premiumWelcomeBody": "Premium is on. Your radius is {km} km.",
+  "@premiumWelcomeBody": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumActive": "Premium active",
+  "premiumManage": "Manage subscription"
 }

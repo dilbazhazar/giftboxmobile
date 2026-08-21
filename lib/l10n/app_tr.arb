@@ -1,7 +1,6 @@
 {
   "@@locale": "tr",
   "appName": "Giftbox",
-
   "onboardingTitle1": "Yakınında bir sürpriz var",
   "onboardingBody1": "Giftbox harita üzerinde çalışır. Etrafındaki insanların bıraktığı sürprizleri keşfet.",
   "onboardingTitle2": "Bulunduğun yere bırak",
@@ -13,14 +12,12 @@
   "skip": "Atla",
   "next": "Devam",
   "start": "Başla",
-
   "welcomeTagline": "Yakınındaki sürprizleri keşfet",
   "continueWithGoogle": "Google ile devam et",
   "continueWithApple": "Apple ile devam et",
   "continueWithEmail": "E-posta ile devam et",
   "termsNotice": "Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun.",
   "signingIn": "Giriş yapılıyor...",
-
   "completeSignUpTitle": "Kaydını tamamla",
   "completeSignUpBody": "Son bir adım kaldı. Telefon numaran hesabını güvende tutar ve arkadaşlarının seni bulmasını kolaylaştırır.",
   "phoneNumber": "Telefon numarası",
@@ -36,8 +33,20 @@
   "errorSignInConfiguration": "Google girişi yapılandırılmamış. Biraz sonra tekrar dene.",
   "errorSignInFailed": "Google ile giriş yapılamadı",
   "signedInAs": "{email} ile giriş yapıldı",
-  "@phoneDigitsRequired": { "placeholders": { "count": { "type": "int" } } },
-  "@signedInAs": { "placeholders": { "email": { "type": "String" } } },
+  "@phoneDigitsRequired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@signedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "fullName": "Ad Soyad",
   "fullNameHint": "Adın ve soyadın",
   "fullNameRequired": "Ad ve soyadını gir",
@@ -85,7 +94,13 @@
   "openFullScreen": "Görseli tam ekran aç",
   "closeViewer": "Kapat",
   "timeLeft": "{time} kaldı",
-  "@timeLeft": { "placeholders": { "time": { "type": "String" } } },
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "blocked": "Engellendi",
   "messageRequestsSetting": "Mesaj Alma İstekleri",
   "messagePolicyEveryone": "Herkes",
@@ -109,7 +124,13 @@
   "blockUserTitle": "{name} engellensin mi?",
   "blockUserBody": "Sana mesaj gönderemez, arkadaşlık isteği atamaz ve Giftbox'larını göremez. İstediğin zaman geri alabilirsin.",
   "requestNotice": "Bu bir mesaj isteği. Kabul edersen sohbete dönüşür.",
-  "@blockUserTitle": { "placeholders": { "name": { "type": "String" } } },
+  "@blockUserTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "privacy": "Gizlilik",
   "editAvatar": "Fotoğrafı Değiştir",
   "removeAvatar": "Fotoğrafı Kaldır",
@@ -133,20 +154,33 @@
   "navDiscover": "Keşfet",
   "navMessages": "Mesajlar",
   "navProfile": "Profil",
-
   "nearbyBannerTitle": "Yakınında bir Giftbox var!",
   "nearbyBannerDistance": "{distance} uzakta",
-  "@nearbyBannerDistance": { "placeholders": { "distance": { "type": "String" } } },
+  "@nearbyBannerDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "tooFar": "Çok uzak",
   "tooFarBody": "Bu Giftbox {distance} uzakta. Sen {radius} yarıçapındakileri açabilirsin.",
   "getCloser": "Açmak için yaklaşman gerekiyor",
-  "@tooFarBody": { "placeholders": { "distance": { "type": "String" }, "radius": { "type": "String" } } },
+  "@tooFarBody": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
   "locationPermissionTitle": "Konum izni gerekli",
   "locationPermissionBody": "Giftbox harita tabanlı çalışır. Yakınındaki kutuları görebilmek için konum iznine ihtiyacımız var.",
   "grantPermission": "İzin ver",
   "openSettings": "Ayarları aç",
   "myLocation": "Konumum",
-
   "locationPermissionPrimary": "Konum iznine izin ver",
   "locationPermissionPrivacy": "Konumun kimseyle paylaşılmaz. Yalnızca yakınındaki Giftbox'ları bulmak ve bıraktığın Giftbox'ı yerleştirmek için kullanılır.",
   "locationServiceDisabled": "Cihazının konum servisi kapalı. Açman gerekiyor.",
@@ -181,25 +215,40 @@
   "friendAdded": "Arkadaşlık isteği gönderildi",
   "alreadyFriends": "Arkadaşsınız",
   "icon": "İkon",
-
   "nearbyGiftboxes": "Yakındaki Giftboxlar",
   "droppedAgo": "{time} önce bırakıldı",
-  "@droppedAgo": { "placeholders": { "time": { "type": "String" } } },
+  "@droppedAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "locked": "Kilitli",
   "outOfRange": "Erişim alanı dışında",
   "emptyNearby": "Yakınında henüz Giftbox yok",
   "emptyNearbyBody": "Biraz dolaş ya da ilk Giftbox'ı sen bırak.",
-
   "giftboxDetail": "Giftbox Detayı",
   "viewCount": "{count} görüntüleme",
-  "@viewCount": { "placeholders": { "count": { "type": "int" } } },
+  "@viewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sendMessage": "Mesaj Gönder",
   "addFriend": "Arkadaş Ekle",
   "viewProfile": "Profili Gör",
   "report": "Rapor Et",
   "expiresIn": "{time} sonra kaybolacak",
-  "@expiresIn": { "placeholders": { "time": { "type": "String" } } },
-
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "profile": "Profil",
   "posts": "Gönderi",
   "friends": "Arkadaş",
@@ -208,7 +257,6 @@
   "shareProfile": "Profili Paylaş",
   "editProfile": "Profili Düzenle",
   "settings": "Ayarlar",
-
   "messages": "Mesajlar",
   "search": "Ara",
   "typeMessage": "Mesaj yaz...",
@@ -216,12 +264,17 @@
   "offline": "Çevrimdışı",
   "typing": "yazıyor...",
   "lastSeen": "Son görülme {time}",
-  "@lastSeen": { "placeholders": { "time": { "type": "String" } } },
+  "@lastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "noMessages": "Henüz mesajın yok",
   "replyingTo": "Yanıtlanıyor",
   "voiceMessage": "Sesli mesaj",
   "photo": "Fotoğraf",
-
   "friendsTitle": "Arkadaşlar",
   "myFriends": "Arkadaşlarım",
   "friendRequests": "Arkadaş İstekleri",
@@ -230,13 +283,18 @@
   "copyCode": "Kodu kopyala",
   "codeCopied": "Arkadaş kodun kopyalandı",
   "shareCodeMessage": "Giftbox'ta beni ekle: {code}",
-  "@shareCodeMessage": { "placeholders": { "code": { "type": "String" } } },
+  "@shareCodeMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "shareFailed": "Paylaşım açılamadı",
   "addFriendCodeQr": "Arkadaş Ekle (Kod / QR)",
   "accept": "Kabul et",
   "reject": "Reddet",
   "message": "Mesaj",
-
   "themeSystem": "Sistem",
   "themeLight": "Açık",
   "themeDark": "Koyu",
@@ -245,7 +303,6 @@
   "logout": "Çıkış yap",
   "premium": "Premium",
   "premiumSubtitle": "30 KM erişim, özel ikonlar, gelişmiş analizler",
-
   "cancel": "Vazgeç",
   "friendCodeNotFound": "Bu kodla bir hesap bulunamadı",
   "friendRequestPending": "İstek zaten gönderildi",
@@ -321,7 +378,13 @@
   "reorderPhotosHint": "Sıralamak için fotoğrafı basılı tutup sürükle.",
   "captionHint": "Bir açıklama yaz...",
   "postDailyLimitReached": "Günlük {limit} gönderi sınırına ulaştın. Yarın devam edebilirsin.",
-  "@postDailyLimitReached": { "placeholders": { "limit": { "type": "int" } } },
+  "@postDailyLimitReached": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "postAspectInvalid": "Fotoğraf 4:5 çerçevede değil. Tekrar kırpmayı dene.",
   "postTooFast": "Çok hızlı paylaşıyorsun. Biraz bekle.",
   "hapticFeedback": "Titreşimli geri bildirim",
@@ -329,7 +392,13 @@
   "tapSound": "Dokunma sesi",
   "tapSoundBody": "Dokunduğunda kısa bir ses çalar.",
   "giftboxRingHint": "{count} giftbox burada. Birine dokun ya da halkada parmağını gezdirip bırak.",
-  "@giftboxRingHint": { "placeholders": { "count": { "type": "int" } } },
+  "@giftboxRingHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bio": "Biyografi",
   "bioHint": "Kısa bir şey yaz",
   "notificationsTitle": "Bildirimler",
@@ -342,19 +411,126 @@
   "notifiedGiftboxOpened": "giftbox'ını açtı 🎁",
   "notifiedSomething": "bir şey yaptı.",
   "twoPeople": "{first} ve {second}",
-  "@twoPeople": { "placeholders": { "first": {}, "second": {} } },
+  "@twoPeople": {
+    "placeholders": {
+      "first": {},
+      "second": {}
+    }
+  },
   "oneAndOthers": "{first} ve {count} diğer kişi",
-  "@oneAndOthers": { "placeholders": { "first": {}, "count": { "type": "int" } } },
+  "@oneAndOthers": {
+    "placeholders": {
+      "first": {},
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twoAndOthers": "{first}, {second} ve {count} diğer kişi",
-  "@twoAndOthers": { "placeholders": { "first": {}, "second": {}, "count": { "type": "int" } } },
+  "@twoAndOthers": {
+    "placeholders": {
+      "first": {},
+      "second": {},
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pendingFriendRequests": "Arkadaşlık İstekleri",
   "pendingFriendRequestsBody": "{first} + {count} diğer",
-  "@pendingFriendRequestsBody": { "placeholders": { "first": {}, "count": { "type": "int" } } },
+  "@pendingFriendRequestsBody": {
+    "placeholders": {
+      "first": {},
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lastSevenDays": "Son 7 gün",
   "earlier": "Daha önce",
   "inAppSound": "Uygulama İçi Bildirim Sesi",
   "inAppSoundBody": "Yeni bir bildirim geldiğinde ve listeler yenilendiğinde kısa bir ses çalar.",
   "retry": "Tekrar dene",
   "errorGeneric": "Bir şeyler ters gitti",
-  "notifications": "Bildirimler"
+  "notifications": "Bildirimler",
+  "premiumTagline": "Şehrin Hakimi Ol",
+  "premiumClose": "Kapat",
+  "premiumFree": "Ücretsiz",
+  "premiumBenefitRadius": "{km} km yarıçap ile şehrin hakimi ol",
+  "@premiumBenefitRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumBenefitRadiusBody": "Ücretsiz sürümde 1 km. Premium ile şehrin öbür ucundaki giftbox'a da ulaşırsın.",
+  "premiumBenefitBadge": "Profiline premium rozeti ekle",
+  "premiumBenefitBadgeBody": "Adının yanında, göründüğün her yerde.",
+  "premiumBenefitUnlimited": "Sınırsız mesaj ve sınırsız arkadaşlık isteği",
+  "premiumBenefitUnlimitedBody": "Günlük sınır yok.",
+  "premiumBenefitCoins": "Günlük {count} GiftCoin",
+  "@premiumBenefitCoins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumBenefitCoinsBody": "Her gün otomatik yüklenir.",
+  "premiumBenefitVisitors": "Profilini görüntüleyenleri ve giftbox'ını kimin açtığını gör",
+  "premiumBenefitVisitorsBody": "İsimleriyle ve saatiyle.",
+  "premiumValueFreeRadius": "1 km",
+  "premiumValuePremiumRadius": "{km} km",
+  "@premiumValuePremiumRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumValueLimited": "Sınırlı",
+  "premiumValueUnlimited": "Sınırsız",
+  "premiumValueNone": "Yok",
+  "premiumPlanWeekly": "Haftalık",
+  "premiumPlanMonthly": "Aylık",
+  "premiumPlanYearly": "Yıllık",
+  "premiumPopular": "En çok tercih edilen",
+  "premiumSave": "%{percent} indirim",
+  "@premiumSave": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumPerWeek": "haftalık {price}",
+  "@premiumPerWeek": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "premiumInsteadOf": "{price} yerine",
+  "@premiumInsteadOf": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "premiumCta": "Şimdi Premium'a Geç",
+  "premiumRenewNote": "Abonelik dönem sonunda otomatik yenilenir. Dilediğin an mağaza ayarlarından iptal edebilirsin.",
+  "premiumRestore": "Satın alımları geri yükle",
+  "premiumTerms": "Kullanım Koşulları",
+  "premiumPrivacy": "Gizlilik",
+  "premiumRestoreNone": "Geri yüklenecek bir satın alım bulunamadı.",
+  "premiumWelcome": "Artık şehrin hakimisin",
+  "premiumWelcomeBody": "Premium açıldı. Yarıçapın {km} km.",
+  "@premiumWelcomeBody": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumActive": "Premium aktif",
+  "premiumManage": "Aboneliği yönet"
 }

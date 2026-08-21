@@ -2065,6 +2065,216 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bildirimler'**
   String get notifications;
+
+  /// No description provided for @premiumTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehrin Hakimi Ol'**
+  String get premiumTagline;
+
+  /// No description provided for @premiumClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get premiumClose;
+
+  /// No description provided for @premiumFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz'**
+  String get premiumFree;
+
+  /// No description provided for @premiumBenefitRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'{km} km yarıçap ile şehrin hakimi ol'**
+  String premiumBenefitRadius(int km);
+
+  /// No description provided for @premiumBenefitRadiusBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz sürümde 1 km. Premium ile şehrin öbür ucundaki giftbox\'a da ulaşırsın.'**
+  String get premiumBenefitRadiusBody;
+
+  /// No description provided for @premiumBenefitBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profiline premium rozeti ekle'**
+  String get premiumBenefitBadge;
+
+  /// No description provided for @premiumBenefitBadgeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adının yanında, göründüğün her yerde.'**
+  String get premiumBenefitBadgeBody;
+
+  /// No description provided for @premiumBenefitUnlimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırsız mesaj ve sınırsız arkadaşlık isteği'**
+  String get premiumBenefitUnlimited;
+
+  /// No description provided for @premiumBenefitUnlimitedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sınır yok.'**
+  String get premiumBenefitUnlimitedBody;
+
+  /// No description provided for @premiumBenefitCoins.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük {count} GiftCoin'**
+  String premiumBenefitCoins(int count);
+
+  /// No description provided for @premiumBenefitCoinsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün otomatik yüklenir.'**
+  String get premiumBenefitCoinsBody;
+
+  /// No description provided for @premiumBenefitVisitors.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilini görüntüleyenleri ve giftbox\'ını kimin açtığını gör'**
+  String get premiumBenefitVisitors;
+
+  /// No description provided for @premiumBenefitVisitorsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsimleriyle ve saatiyle.'**
+  String get premiumBenefitVisitorsBody;
+
+  /// No description provided for @premiumValueFreeRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 km'**
+  String get premiumValueFreeRadius;
+
+  /// No description provided for @premiumValuePremiumRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'{km} km'**
+  String premiumValuePremiumRadius(int km);
+
+  /// No description provided for @premiumValueLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırlı'**
+  String get premiumValueLimited;
+
+  /// No description provided for @premiumValueUnlimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırsız'**
+  String get premiumValueUnlimited;
+
+  /// No description provided for @premiumValueNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yok'**
+  String get premiumValueNone;
+
+  /// No description provided for @premiumPlanWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık'**
+  String get premiumPlanWeekly;
+
+  /// No description provided for @premiumPlanMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık'**
+  String get premiumPlanMonthly;
+
+  /// No description provided for @premiumPlanYearly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık'**
+  String get premiumPlanYearly;
+
+  /// No description provided for @premiumPopular.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok tercih edilen'**
+  String get premiumPopular;
+
+  /// No description provided for @premiumSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent} indirim'**
+  String premiumSave(int percent);
+
+  /// No description provided for @premiumPerWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'haftalık {price}'**
+  String premiumPerWeek(Object price);
+
+  /// No description provided for @premiumInsteadOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{price} yerine'**
+  String premiumInsteadOf(Object price);
+
+  /// No description provided for @premiumCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi Premium\'a Geç'**
+  String get premiumCta;
+
+  /// No description provided for @premiumRenewNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Abonelik dönem sonunda otomatik yenilenir. Dilediğin an mağaza ayarlarından iptal edebilirsin.'**
+  String get premiumRenewNote;
+
+  /// No description provided for @premiumRestore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alımları geri yükle'**
+  String get premiumRestore;
+
+  /// No description provided for @premiumTerms.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım Koşulları'**
+  String get premiumTerms;
+
+  /// No description provided for @premiumPrivacy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik'**
+  String get premiumPrivacy;
+
+  /// No description provided for @premiumRestoreNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri yüklenecek bir satın alım bulunamadı.'**
+  String get premiumRestoreNone;
+
+  /// No description provided for @premiumWelcome.
+  ///
+  /// In tr, this message translates to:
+  /// **'Artık şehrin hakimisin'**
+  String get premiumWelcome;
+
+  /// No description provided for @premiumWelcomeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Premium açıldı. Yarıçapın {km} km.'**
+  String premiumWelcomeBody(int km);
+
+  /// No description provided for @premiumActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Premium aktif'**
+  String get premiumActive;
+
+  /// No description provided for @premiumManage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aboneliği yönet'**
+  String get premiumManage;
 }
 
 class _AppLocalizationsDelegate

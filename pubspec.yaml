@@ -98,6 +98,13 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-700.ttf
           weight: 700
+
+    # The wordmark face, and only that. A pixel display font is unreadable at
+    # body sizes and has no bold — it is here to spell PREMIUM, not to set
+    # text.
+    - family: Sevenet7
+      fonts:
+        - asset: assets/fonts/Sevenet7.ttf
         - asset: assets/fonts/Inter-800.ttf
           weight: 800
 

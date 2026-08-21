@@ -26,6 +26,8 @@ import '../../notifications/data/notification_controller.dart';
 import 'giftbox_ring.dart';
 import 'hotspot_flame.dart';
 import '../../friends/data/friendship_repository.dart';
+import '../../premium/data/premium_controller.dart';
+import '../../premium/presentation/premium_map_entry.dart';
 
 /// The product opens here. Everything else is secondary to this screen.
 class MapScreen extends ConsumerStatefulWidget {
@@ -491,6 +493,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   }(),
 
               _TopBar(
+                isPremium: ref.watch(isPremiumProvider),
+                onPremium: () => context.push(AppRoutes.premium),
                 onRefresh: _refresh,
                 refreshing: _refreshing,
                 hasFriendRequests:
@@ -579,6 +583,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
 class _TopBar extends StatelessWidget {
   const _TopBar({
+    required this.isPremium,
+    required this.onPremium,
     required this.onMenu,
     required this.onNotifications,
     required this.onFriends,
@@ -588,6 +594,8 @@ class _TopBar extends StatelessWidget {
     required this.unreadNotifications,
   });
 
+  final bool isPremium;
+  final VoidCallback onPremium;
   final VoidCallback onMenu;
   final VoidCallback onNotifications;
   final VoidCallback onFriends;
@@ -607,57 +615,87 @@ class _TopBar extends StatelessWidget {
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.sm,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        // Stacked rather than placed as a third item in the row, so the entry
+        // is centred on the screen rather than centred on whatever the two
+        // groups of buttons leave over. They are the same width today; the day
+        // one of them gains a button, this stays where it is.
+        child: Stack(
+          alignment: Alignment.center,
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CircleIconButton(
-                  icon: Icons.menu,
-                  tooltip: l10n.settings,
-                  onPressed: onMenu,
+                Row(
+                  children: [
+                    CircleIconButton(
+                      icon: Icons.menu,
+                      tooltip: l10n.settings,
+                      onPressed: onMenu,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    // Beside the menu rather than floating over the map: the
+                    // map itself is the content, and a control sitting on it
+                    // hides a Giftbox somewhere.
+                    CircleIconButton(
+                      icon: Icons.refresh,
+                      tooltip: l10n.refresh,
+                      busy: refreshing,
+                      onPressed: onRefresh,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                // Beside the menu rather than floating over the map: the map
-                // itself is the content, and a control sitting on it hides a
-                // Giftbox somewhere.
-                CircleIconButton(
-                  icon: Icons.refresh,
-                  tooltip: l10n.refresh,
-                  busy: refreshing,
-                  onPressed: onRefresh,
+                Row(
+                  children: [
+                    // Beside the bell rather than buried in the profile tab:
+                    // adding people belongs where the people are.
+                    CircleIconButton(
+                      icon: Icons.person_add_alt,
+                      tooltip: l10n.friendsTitle,
+                      // Lit while requests wait. Fed by the socket, the map's
+                      // own timer and the manual refresh, so it never depends
+                      // on the friends screen having been opened.
+                      badge: hasFriendRequests,
+                      onPressed: onFriends,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    CircleIconButton(
+                      icon: Icons.notifications_none,
+                      tooltip: l10n.notifications,
+                      // Was lit unconditionally, which taught the eye to
+                      // ignore it. A badge that is always on says nothing.
+                      badge: unreadNotifications > 0,
+                      onPressed: onNotifications,
+                    ),
+                  ],
                 ),
               ],
             ),
-            Row(
-              children: [
-                // Beside the bell rather than buried in the profile tab:
-                // adding people belongs where the people are.
-                CircleIconButton(
-                  icon: Icons.person_add_alt,
-                  tooltip: l10n.friendsTitle,
-                  // Lit while requests wait. Fed by the socket, the map's own
-                  // timer and the manual refresh, so it never depends on the
-                  // friends screen having been opened.
-                  badge: hasFriendRequests,
-                  onPressed: onFriends,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                CircleIconButton(
-                  icon: Icons.notifications_none,
-                  tooltip: l10n.notifications,
-                  // Was lit unconditionally, which taught the eye to ignore
-                  // it. A badge that is always on says nothing.
-                  badge: unreadNotifications > 0,
-                  onPressed: onNotifications,
-                ),
-              ],
+
+            // Kept clear of the buttons on the narrowest phone rather than
+            // allowed to slide underneath them.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth:
+                    MediaQuery.sizeOf(context).width - _sideRoom,
+              ),
+              child: PremiumMapEntry(
+                isPremium: isPremium,
+                onTap: onPremium,
+              ),
             ),
           ],
         ),
       ),
     );
   }
+
+  /// What the two pairs of buttons take, plus the page margins and a gap.
+  ///
+  /// Written down rather than measured: measuring would mean a second layout
+  /// pass every frame the map moves, to arrive at a number that only changes
+  /// when somebody edits this file.
+  static const double _sideRoom =
+      4 * 44 + 2 * AppSpacing.sm + 2 * AppSpacing.lg + 24;
 }
 
 class _NearbyBanner extends StatelessWidget {

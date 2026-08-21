@@ -1081,4 +1081,127 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notifications => 'Bildirimler';
+
+  @override
+  String get premiumTagline => 'Şehrin Hakimi Ol';
+
+  @override
+  String get premiumClose => 'Kapat';
+
+  @override
+  String get premiumFree => 'Ücretsiz';
+
+  @override
+  String premiumBenefitRadius(int km) {
+    return '$km km yarıçap ile şehrin hakimi ol';
+  }
+
+  @override
+  String get premiumBenefitRadiusBody =>
+      'Ücretsiz sürümde 1 km. Premium ile şehrin öbür ucundaki giftbox\'a da ulaşırsın.';
+
+  @override
+  String get premiumBenefitBadge => 'Profiline premium rozeti ekle';
+
+  @override
+  String get premiumBenefitBadgeBody => 'Adının yanında, göründüğün her yerde.';
+
+  @override
+  String get premiumBenefitUnlimited =>
+      'Sınırsız mesaj ve sınırsız arkadaşlık isteği';
+
+  @override
+  String get premiumBenefitUnlimitedBody => 'Günlük sınır yok.';
+
+  @override
+  String premiumBenefitCoins(int count) {
+    return 'Günlük $count GiftCoin';
+  }
+
+  @override
+  String get premiumBenefitCoinsBody => 'Her gün otomatik yüklenir.';
+
+  @override
+  String get premiumBenefitVisitors =>
+      'Profilini görüntüleyenleri ve giftbox\'ını kimin açtığını gör';
+
+  @override
+  String get premiumBenefitVisitorsBody => 'İsimleriyle ve saatiyle.';
+
+  @override
+  String get premiumValueFreeRadius => '1 km';
+
+  @override
+  String premiumValuePremiumRadius(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get premiumValueLimited => 'Sınırlı';
+
+  @override
+  String get premiumValueUnlimited => 'Sınırsız';
+
+  @override
+  String get premiumValueNone => 'Yok';
+
+  @override
+  String get premiumPlanWeekly => 'Haftalık';
+
+  @override
+  String get premiumPlanMonthly => 'Aylık';
+
+  @override
+  String get premiumPlanYearly => 'Yıllık';
+
+  @override
+  String get premiumPopular => 'En çok tercih edilen';
+
+  @override
+  String premiumSave(int percent) {
+    return '%$percent indirim';
+  }
+
+  @override
+  String premiumPerWeek(Object price) {
+    return 'haftalık $price';
+  }
+
+  @override
+  String premiumInsteadOf(Object price) {
+    return '$price yerine';
+  }
+
+  @override
+  String get premiumCta => 'Şimdi Premium\'a Geç';
+
+  @override
+  String get premiumRenewNote =>
+      'Abonelik dönem sonunda otomatik yenilenir. Dilediğin an mağaza ayarlarından iptal edebilirsin.';
+
+  @override
+  String get premiumRestore => 'Satın alımları geri yükle';
+
+  @override
+  String get premiumTerms => 'Kullanım Koşulları';
+
+  @override
+  String get premiumPrivacy => 'Gizlilik';
+
+  @override
+  String get premiumRestoreNone => 'Geri yüklenecek bir satın alım bulunamadı.';
+
+  @override
+  String get premiumWelcome => 'Artık şehrin hakimisin';
+
+  @override
+  String premiumWelcomeBody(int km) {
+    return 'Premium açıldı. Yarıçapın $km km.';
+  }
+
+  @override
+  String get premiumActive => 'Premium aktif';
+
+  @override
+  String get premiumManage => 'Aboneliği yönet';
 }

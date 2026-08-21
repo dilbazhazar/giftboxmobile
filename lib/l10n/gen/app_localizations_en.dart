@@ -1079,4 +1079,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifications => 'Notifications';
+
+  @override
+  String get premiumTagline => 'Rule the City';
+
+  @override
+  String get premiumClose => 'Close';
+
+  @override
+  String get premiumFree => 'Free';
+
+  @override
+  String premiumBenefitRadius(int km) {
+    return 'Rule the city with a $km km radius';
+  }
+
+  @override
+  String get premiumBenefitRadiusBody =>
+      '1 km on the free plan. With Premium you reach a Giftbox on the other side of town.';
+
+  @override
+  String get premiumBenefitBadge => 'Add a premium badge to your profile';
+
+  @override
+  String get premiumBenefitBadgeBody =>
+      'Beside your name, everywhere you appear.';
+
+  @override
+  String get premiumBenefitUnlimited =>
+      'Unlimited messages and friend requests';
+
+  @override
+  String get premiumBenefitUnlimitedBody => 'No daily cap.';
+
+  @override
+  String premiumBenefitCoins(int count) {
+    return '$count GiftCoins a day';
+  }
+
+  @override
+  String get premiumBenefitCoinsBody => 'Topped up automatically, every day.';
+
+  @override
+  String get premiumBenefitVisitors =>
+      'See who viewed your profile and who opened your Giftboxes';
+
+  @override
+  String get premiumBenefitVisitorsBody => 'With names, and with times.';
+
+  @override
+  String get premiumValueFreeRadius => '1 km';
+
+  @override
+  String premiumValuePremiumRadius(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get premiumValueLimited => 'Limited';
+
+  @override
+  String get premiumValueUnlimited => 'Unlimited';
+
+  @override
+  String get premiumValueNone => 'No';
+
+  @override
+  String get premiumPlanWeekly => 'Weekly';
+
+  @override
+  String get premiumPlanMonthly => 'Monthly';
+
+  @override
+  String get premiumPlanYearly => 'Yearly';
+
+  @override
+  String get premiumPopular => 'Most popular';
+
+  @override
+  String premiumSave(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String premiumPerWeek(Object price) {
+    return '$price a week';
+  }
+
+  @override
+  String premiumInsteadOf(Object price) {
+    return 'instead of $price';
+  }
+
+  @override
+  String get premiumCta => 'Go Premium';
+
+  @override
+  String get premiumRenewNote =>
+      'Renews automatically at the end of each period. Cancel any time from your store settings.';
+
+  @override
+  String get premiumRestore => 'Restore purchases';
+
+  @override
+  String get premiumTerms => 'Terms of Use';
+
+  @override
+  String get premiumPrivacy => 'Privacy';
+
+  @override
+  String get premiumRestoreNone => 'No purchases to restore.';
+
+  @override
+  String get premiumWelcome => 'You rule the city now';
+
+  @override
+  String premiumWelcomeBody(int km) {
+    return 'Premium is on. Your radius is $km km.';
+  }
+
+  @override
+  String get premiumActive => 'Premium active';
+
+  @override
+  String get premiumManage => 'Manage subscription';
 }

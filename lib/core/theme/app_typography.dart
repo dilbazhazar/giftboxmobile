@@ -9,6 +9,13 @@ import 'package:flutter/material.dart';
 abstract final class AppTypography {
   static const String fontFamily = 'Inter';
 
+  /// The wordmark face. Used for one word, in one place.
+  ///
+  /// A pixel font has no weights, no italic and no small sizes worth reading,
+  /// so it is named separately rather than added to the scale — anything that
+  /// reaches for it is making a logo, not setting text.
+  static const String displayFontFamily = 'Sevenet7';
+
   static TextTheme textTheme(Color text, Color muted) {
     TextStyle style(
       double size,

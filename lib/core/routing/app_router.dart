@@ -19,6 +19,7 @@ import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/posts/presentation/create_post_screen.dart';
 import '../../features/posts/presentation/post_detail_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/premium/presentation/premium_screen.dart';
 import '../../features/settings/presentation/profile_settings_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../location/location_permission_controller.dart';
@@ -193,6 +194,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.notifications,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.premium,
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (_, state) => MaterialPage(
+          key: state.pageKey,
+          // Over everything, including the tab bar. It is asking for money,
+          // and leaving the tabs visible underneath invites a stray tap into
+          // the middle of that.
+          fullscreenDialog: true,
+          child: const PremiumScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.friends,

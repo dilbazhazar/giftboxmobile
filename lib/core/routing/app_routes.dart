@@ -25,6 +25,7 @@ abstract final class AppRoutes {
   static const profileSettings = '/settings/profile';
   static const privacySettings = '/settings/privacy';
   static const friendCode = '/profile/friend-code';
+  static const premium = '/premium';
 
   /// Someone else's profile.
   static String person(String id) => '/people/$id';

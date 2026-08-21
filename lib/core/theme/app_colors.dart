@@ -3,6 +3,15 @@ import 'package:flutter/material.dart';
 /// Central color tokens. Never hard-code raw hex values inside widgets —
 /// read them from `Theme.of(context).extension<AppPalette>()!` instead.
 abstract final class AppColors {
+  /// Premium, on both themes.
+  ///
+  /// Deliberately outside the palette: the brand red is the app and shifts
+  /// between themes, while this one colour has to mean the same thing on both
+  /// so that a premium badge is recognisable wherever it appears.
+  static const Color premium = Color(0xFFC67DE0);
+  static const Color premiumDeep = Color(0xFF7A3E96);
+  static const Color premiumGlow = Color(0xFFE9B8F5);
+
   /// Read receipts, on both themes. Light enough to carry on the
   /// outgoing bubble in either.
   static const Color tickRead = Color(0xFF8ED9FF);
