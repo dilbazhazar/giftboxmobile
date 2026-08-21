@@ -91,3 +91,7 @@ ExportOptions.plist
 # Files that landed in the project folder but are not part of it.
 wiztree_*.exe
 /8295fff1-328e-4131-8914-e36ebee2a25e.png
+
+# Screenshots dropped into the project root while working. They are not
+# assets — anything the app ships lives under assets/ or giftboxicon/.
+/*.png
