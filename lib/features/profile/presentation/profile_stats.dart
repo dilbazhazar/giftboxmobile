@@ -39,9 +39,12 @@ class ProfileStat extends StatelessWidget {
       children: [
         Text(
           '$value',
+          // A notch below the headline scale. At 22/w700 these three numbers
+          // were the loudest thing on the screen, which put the shouting on
+          // the counter rather than on the work underneath it.
           style: Theme.of(
             context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
         Text(
           label,

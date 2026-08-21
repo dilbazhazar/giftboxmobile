@@ -42,13 +42,17 @@ class ProfileScreen extends ConsumerWidget {
           // The handle, not the word "profile". You know whose profile this
           // is; what you might not remember is which name you chose.
           title: Text('@${user.username}'),
-          centerTitle: false,
-          titleSpacing: 0,
+          // Centred on your own profile: the bar carries an action on each
+          // side, and a title pushed against one of them looks like it
+          // belongs to that button.
+          centerTitle: true,
           titleTextStyle: Theme.of(
             context,
           ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           leading: IconButton(
-            icon: Icon(Icons.add_box_outlined, color: palette.text),
+            // A bare plus. The boxed version read as a button drawn inside a
+            // button, and the bar already says where it can be pressed.
+            icon: Icon(Icons.add, size: 28, color: palette.text),
             tooltip: l10n.newPost,
             onPressed: () => context.push(AppRoutes.createPost),
           ),
