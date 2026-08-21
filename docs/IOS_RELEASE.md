@@ -42,10 +42,16 @@ hataların tamamı orada.
 
 ### appstoreconnect.apple.com
 
-3. **Users and Access → Integrations → App Store Connect API → Team Keys → +**
+3. **Users and Access** → üstteki **Integrations** sekmesi → sol menüden
+   **App Store Connect API** → **Team Keys** → **+**
    - Erişim: **App Manager**
-   - `.p8` dosyası **yalnızca bir kez** indirilebilir. **Issuer ID** (UUID) ve
-     **Key ID** (10 karakter) ile birlikte sakla.
+   - `.p8` dosyası **yalnızca bir kez** indirilebilir.
+   - **Issuer ID**, anahtar listesinin **üstünde** duran uzun UUID'dir
+     (`69a6de70-...` gibi), yanında kopyalama düğmesiyle. Anahtara değil
+     **takıma** aittir: kaç anahtar üretirsen üret aynı kalır. En az bir
+     anahtar oluşturulmadan görünmez.
+   - **Key ID**, tablodaki satırın kendi 10 karakterlik kimliği — indirdiğin
+     dosyanın adında da yazar: `AuthKey_XXXXXXXXXX.p8`.
 4. **Apps → + → New App**: iOS, isim, birincil dil, bundle ID
    `com.dropgiftbox`, **SKU: `com.dropgiftbox`**. Oluşunca **Apple ID**
    (sayısal) numarasını not al.
@@ -85,12 +91,17 @@ hataların tamamı orada.
 
    | Değişken | Nedir |
    |---|---|
-   | `APP_STORE_CONNECT_ISSUER_ID` | Adım 3'teki UUID |
-   | `APP_STORE_CONNECT_KEY_IDENTIFIER` | Adım 3'teki Key ID |
-   | `APP_STORE_CONNECT_PRIVATE_KEY` | `.p8` dosyasının tamamı, BEGIN/END satırları dahil |
    | `CERTIFICATE_PRIVATE_KEY_B64` | İmza anahtarının **tek satırlık base64** hâli |
    | `APP_STORE_APPLE_ID` | Adım 4'teki sayısal id *(isteğe bağlı)* |
-   | `DEVELOPMENT_TEAM` | Adım 2'deki Team ID |
+
+   **Bu kadar. Issuer ID, Key ID ve `.p8` elle girilmez** —
+   `integrations: app_store_connect` satırı varken Codemagic üçünü de derleme
+   ortamına kendisi koyuyor ve `app-store-connect` komutu oradan okuyor.
+   `DEVELOPMENT_TEAM` de gerekmiyor: `xcode-project use-profiles` onu
+   profilden yazıyor.
+
+   Kalan iki değer de tek satır. Çok satırlı hiçbir şey yapıştırmıyorsun —
+   `.p8` dosyasını adım 8'de **dosya olarak yüklüyorsun**.
 
    `CERTIFICATE_PRIVATE_KEY_B64` neden base64: ham PEM çok satırlıdır ve
    kopyala-yapıştır sırasında bozulur; komut daha çalışmadan "Provided value is
