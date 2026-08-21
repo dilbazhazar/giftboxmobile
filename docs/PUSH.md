@@ -51,6 +51,20 @@ ssh giftbox 'docker logs giftbox-api-1 --since 2m 2>&1 | grep -i fcm'
 APNs anahtarı üretildi ve Firebase'e yüklendi. App ID'de **Push
 Notifications** yeteneği açıldı (2026-08-21).
 
+### Aynı `.p8` iki yuvaya da yüklenir
+
+Firebase → Cloud Messaging → Apple app configuration iki satır gösterir:
+*Development APNs auth key* ve *Production APNs auth key*. **İkisi de dolu
+olmalı ve ikisi de aynı dosya.**
+
+Bir APNs **Authentication Key** ortama bağlı değildir — tek `.p8` hem sandbox
+hem üretim APNs için geçerlidir. `.p8`'in sertifikalara göre başlıca avantajı
+budur; Firebase'in iki yuvası eski sertifika döneminden kalmadır.
+
+Uygulama `aps-environment = production` ile imzalandığı için **üretim yuvası
+boşsa** FCM Apple'a ulaşamaz. Sunucu logunda 200 görürsün, telefona hiçbir şey
+gelmez: 200 "FCM kabul etti" demektir, "telefona ulaştı" demek değil.
+
 ### Yetenek eklerken profili de yenile
 
 Bir provisioning profile, **üretildiği andaki** yeteneklerle mühürlenir ve bir
