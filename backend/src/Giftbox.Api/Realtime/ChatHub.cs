@@ -22,7 +22,11 @@ namespace Giftbox.Api.Realtime;
 /// </para>
 /// </remarks>
 [Authorize]
-public sealed class ChatHub(IPresenceTracker presence, IUserRepository users) : Hub
+public sealed class ChatHub(
+    IPresenceTracker presence,
+    IUserRepository users,
+    IFriendshipRepository friendships,
+    IConversationRepository conversations) : Hub
 {
     public override async Task OnConnectedAsync()
     {
@@ -43,14 +47,26 @@ public sealed class ChatHub(IPresenceTracker presence, IUserRepository users) : 
         var account = await users.FindByIdAsync(userId.Value, Context.ConnectionAborted);
         var shares = account?.SharesPresence ?? true;
 
-        await presence.ConnectedAsync(userId.Value, Context.ConnectionId, shares);
+        // Everyone this person's presence concerns, in either direction. One
+        // pair of queries per connect; the tracker holds the answer for the
+        // life of the socket.
+        var circle = new HashSet<Guid>(
+            await friendships.FriendIdsAsync(userId.Value, Context.ConnectionAborted));
+        circle.UnionWith(
+            await conversations.PeerIdsAsync(userId.Value, Context.ConnectionAborted));
+
+        await presence.ConnectedAsync(
+            userId.Value,
+            Context.ConnectionId,
+            shares,
+            circle);
 
         if (shares)
         {
             // Who is already online. Without this a client only ever learns
             // about people who connect *after* it does, so everyone who was
             // already there reads as offline until they reconnect.
-            foreach (var online in presence.Online())
+            foreach (var online in presence.Online(userId.Value))
             {
                 if (online == userId.Value) continue;
                 await Clients.Caller.SendAsync(
@@ -131,15 +147,26 @@ public interface IPresenceTracker
     /// the indicator off still needs tracking — messages are delivered to
     /// live connections either way — they are simply never broadcast.
     /// </param>
-    Task ConnectedAsync(Guid userId, string connectionId, bool shares);
+    /// <param name="circle">
+    /// The only people this person's presence concerns, in either direction:
+    /// their friends and anyone they have a thread with. Presence used to go
+    /// to everybody, which meant a fresh socket was handed the id of every
+    /// live account — and an id is all /people/{id} needs to become a profile.
+    /// Enumeration of the active user base, for the price of connecting.
+    /// </param>
+    Task ConnectedAsync(
+        Guid userId,
+        string connectionId,
+        bool shares,
+        IReadOnlyCollection<Guid> circle);
 
     Task DisconnectedAsync(Guid userId, string connectionId);
 
     /// <summary>Whether a live connection exists. Delivery, not presence.</summary>
     bool IsOnline(Guid userId);
 
-    /// <summary>Everyone whose status may be shown.</summary>
-    IReadOnlyCollection<Guid> Online();
+    /// <summary>Who <paramref name="forUser"/> may be shown as online.</summary>
+    IReadOnlyCollection<Guid> Online(Guid forUser);
 }
 
 public sealed class InMemoryPresenceTracker(IHubContext<ChatHub> hub) : IPresenceTracker
@@ -152,9 +179,26 @@ public sealed class InMemoryPresenceTracker(IHubContext<ChatHub> hub) : IPresenc
     /// <summary>Who is willing to be seen. A subset of <c>_connections</c>.</summary>
     private readonly ConcurrentDictionary<Guid, bool> _sharing = new();
 
-    public async Task ConnectedAsync(Guid userId, string connectionId, bool shares)
+    /// <summary>
+    /// Who each connected person is entitled to hear about.
+    /// </summary>
+    /// <remarks>
+    /// Read once per connect rather than per event, which is what made
+    /// scoping look expensive when this was first written. It goes stale for
+    /// the length of a session: somebody who becomes a friend mid-session
+    /// reads as offline until the next reconnect. That is the right way round
+    /// — the failure is a missing dot, not a leaked id.
+    /// </remarks>
+    private readonly ConcurrentDictionary<Guid, HashSet<Guid>> _circles = new();
+
+    public async Task ConnectedAsync(
+        Guid userId,
+        string connectionId,
+        bool shares,
+        IReadOnlyCollection<Guid> circle)
     {
         var first = false;
+        _circles[userId] = [.. circle];
 
         _connections.AddOrUpdate(
             userId,
@@ -188,6 +232,7 @@ public sealed class InMemoryPresenceTracker(IHubContext<ChatHub> hub) : IPresenc
         if (!empty) return;
 
         _connections.TryRemove(userId, out _);
+        _circles.TryRemove(userId, out _);
 
         // Only announce the departure of someone whose arrival was announced.
         if (_sharing.TryRemove(userId, out _))
@@ -198,7 +243,11 @@ public sealed class InMemoryPresenceTracker(IHubContext<ChatHub> hub) : IPresenc
 
     public bool IsOnline(Guid userId) => _connections.ContainsKey(userId);
 
-    public IReadOnlyCollection<Guid> Online() => _sharing.Keys.ToList();
+    public IReadOnlyCollection<Guid> Online(Guid forUser)
+    {
+        if (!_circles.TryGetValue(forUser, out var circle)) return [];
+        return _sharing.Keys.Where(circle.Contains).ToList();
+    }
 
     /// <summary>
     /// Announces a presence change to everyone entitled to hear it.
@@ -210,11 +259,12 @@ public sealed class InMemoryPresenceTracker(IHubContext<ChatHub> hub) : IPresenc
     /// clients filter would leave the answer sitting on the wire, where a
     /// setting is not a setting.
     /// <para>
-    /// The audience is everyone sharing rather than the person's friends:
-    /// working that out would mean a database round trip on every connect and
-    /// disconnect, and the event carries only an id and a boolean that a
-    /// client who does not know the person ignores. This is the piece to
-    /// revisit first when the user count makes it wasteful.
+    /// And only to people who know this person. The first version sent to
+    /// everybody on the grounds that an id and a boolean are harmless to
+    /// somebody who does not recognise them — which was true of the event and
+    /// false of the id. Every one was a live account, and a live account id is
+    /// a profile. The circle is read once per connect, so scoping costs a
+    /// lookup on connect rather than a query per event.
     /// </para>
     /// </remarks>
     private Task BroadcastAsync(Guid userId, bool isOnline)
@@ -225,6 +275,9 @@ public sealed class InMemoryPresenceTracker(IHubContext<ChatHub> hub) : IPresenc
         {
             // Nobody needs telling about themselves.
             if (listener == userId) continue;
+            // And nobody needs telling about a stranger.
+            if (!_circles.TryGetValue(listener, out var circle)) continue;
+            if (!circle.Contains(userId)) continue;
             if (!_connections.TryGetValue(listener, out var sockets)) continue;
             lock (sockets) audience.AddRange(sockets);
         }

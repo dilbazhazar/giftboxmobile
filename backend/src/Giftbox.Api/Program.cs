@@ -131,6 +131,12 @@ builder.Services
             ValidAudience = jwtOptions.Audience,
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
+            // Only the algorithm this service signs with. Nothing else is
+            // configured to validate today, so nothing else *can* be accepted
+            // — but "cannot" and "will not" are different guarantees, and the
+            // one worth having is the one that survives somebody adding an
+            // asymmetric key for an unrelated reason.
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             // No grace period: a 15-minute token that lingers for another five
             // is a 20-minute token.
             ClockSkew = TimeSpan.Zero
@@ -157,7 +163,13 @@ builder.Services
 builder.Services.AddAuthorization();
 
 // ------------------------------------------------------------------- http ---
-builder.Services.AddControllers();
+builder.Services.AddScoped<AccountStatusFilter>();
+builder.Services.AddControllers(options =>
+{
+    // Every authenticated action, rather than the ones somebody remembered.
+    // A suspension that holds on most endpoints is not a suspension.
+    options.Filters.AddService<AccountStatusFilter>();
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks()

@@ -6,6 +6,15 @@ namespace Giftbox.Infrastructure.Persistence;
 
 public sealed class FriendshipRepository(GiftboxDbContext db) : IFriendshipRepository
 {
+    public async Task<IReadOnlyList<Guid>> FriendIdsAsync(
+        Guid userId,
+        CancellationToken ct) =>
+        await db.Friendships
+            .Where(f => f.Status == FriendshipStatus.Accepted
+                && (f.UserAId == userId || f.UserBId == userId))
+            .Select(f => f.UserAId == userId ? f.UserBId : f.UserAId)
+            .ToListAsync(ct);
+
     public Task<Friendship?> FindAsync(Guid userId, Guid otherId, CancellationToken ct)
     {
         var (a, b) = Friendship.Pair(userId, otherId);

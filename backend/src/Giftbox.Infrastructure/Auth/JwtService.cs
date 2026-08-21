@@ -66,10 +66,14 @@ public sealed class JwtService : IJwtService
             [
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim("username", user.Username),
-                // Entitlement is a server fact; it travels in the token so the
-                // API does not reload the user for every authorization check.
-                new Claim("premium", user.IsPremium ? "1" : "0")
+                new Claim("username", user.Username)
+                // No entitlement claim. It was here so authorization could
+                // skip loading the user, and nothing ever read it — which is
+                // the only reason it was harmless. A claim is a fifteen-minute
+                // snapshot: anything that started trusting it would keep
+                // serving premium to somebody who had cancelled, and would
+                // withhold it from somebody who had just paid. Entitlement is
+                // read from the database at the moment it is used.
             ])
         };
 

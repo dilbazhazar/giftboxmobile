@@ -177,6 +177,9 @@ public interface IFriendshipRepository
     /// <summary>The row for this pair, in whichever direction it was made.</summary>
     Task<Friendship?> FindAsync(Guid userId, Guid otherId, CancellationToken ct);
 
+    /// <summary>Just the ids of somebody's accepted friends.</summary>
+    Task<IReadOnlyList<Guid>> FriendIdsAsync(Guid userId, CancellationToken ct);
+
     Task<IReadOnlyList<Friendship>> AcceptedAsync(
         Guid userId,
         int limit,
@@ -322,6 +325,9 @@ public interface IConversationRepository
 
     /// <summary>Unanswered requests waiting on someone.</summary>
     Task<IReadOnlyList<Conversation>> RequestsAsync(Guid userId, CancellationToken ct);
+
+    /// <summary>Everyone somebody has a thread with, refused ones aside.</summary>
+    Task<IReadOnlyList<Guid>> PeerIdsAsync(Guid userId, CancellationToken ct);
 
     /// <summary>How many threads are taking up one of someone's slots.</summary>
     /// <remarks>
