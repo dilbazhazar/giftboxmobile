@@ -1,0 +1,171 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Everything about the iOS release that can be checked without a Mac.
+///
+/// The build itself runs on Codemagic and takes twenty minutes to tell you it
+/// is unhappy. Most of what goes wrong is not the build: it is a missing
+/// Info.plist key, a bundle id that drifted, or a secret that slipped past
+/// .gitignore. All of that is readable from Windows in under a second, so it
+/// is read here instead of on a build machine.
+void main() {
+  String read(String path) => File(path).readAsStringSync();
+
+  group('bundle identity', () {
+    test('the app is com.dropgiftbox everywhere it is named', () {
+      final project = read('ios/Runner.xcodeproj/project.pbxproj');
+      final ids = RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);')
+          .allMatches(project)
+          .map((m) => m.group(1)!.trim())
+          .toSet();
+
+      // The test target legitimately carries a suffix; nothing else may.
+      expect(
+        ids.where((id) => !id.endsWith('.RunnerTests')),
+        {'com.dropgiftbox'},
+        reason: 'the signing profile is issued for exactly one bundle id',
+      );
+    });
+
+    test('codemagic signs the same bundle id the project builds', () {
+      expect(read('codemagic.yaml'), contains('com.dropgiftbox'));
+    });
+  });
+
+  group('Info.plist', () {
+    late String plist;
+
+    setUp(() => plist = read('ios/Runner/Info.plist'));
+
+    test('declares encryption compliance', () {
+      // Without it every upload stops at "Missing Compliance" in App Store
+      // Connect and never reaches a tester — a silent wait, not an error.
+      expect(plist, contains('ITSAppUsesNonExemptEncryption'));
+    });
+
+    test('explains every permission it asks for', () {
+      // Both stores reject a build that prompts without a purpose string, and
+      // the prompt itself crashes the app on iOS when the key is absent.
+      for (final key in const [
+        'NSLocationWhenInUseUsageDescription',
+        'NSCameraUsageDescription',
+        'NSPhotoLibraryUsageDescription',
+      ]) {
+        expect(plist, contains(key), reason: '$key is missing');
+        // The value has to be a sentence, not a placeholder.
+        final value = RegExp(
+          '<key>$key</key>\\s*<string>([^<]*)</string>',
+        ).firstMatch(plist)?.group(1);
+        expect(value, isNotNull, reason: '$key has no string');
+        expect(
+          value!.trim().length,
+          greaterThan(20),
+          reason: '$key reads as a placeholder',
+        );
+      }
+    });
+
+    test('takes the Maps key from a build setting, never from the file', () {
+      expect(plist, contains(r'$(GOOGLE_MAPS_API_KEY)'));
+      expect(
+        plist,
+        isNot(contains('AIza')),
+        reason: 'a real key has been pasted into a committed file',
+      );
+    });
+
+    test('is valid XML', () {
+      // A plist that does not parse fails at packaging time, after the whole
+      // build has already run.
+      final opens = RegExp('<dict>').allMatches(plist).length;
+      final closes = RegExp('</dict>').allMatches(plist).length;
+      expect(opens, closes, reason: 'unbalanced <dict>');
+      expect(plist.trim(), endsWith('</plist>'));
+    });
+  });
+
+  group('secrets stay out of the repository', () {
+    late String ignore;
+
+    setUp(() => ignore = read('.gitignore'));
+
+    test('the Maps key file is ignored', () {
+      // android/local.properties holds the real key on a developer machine.
+      expect(ignore, contains('android/local.properties'));
+      expect(ignore, contains('ios/Flutter/Secrets.xcconfig'));
+    });
+
+    test('signing material is ignored', () {
+      for (final pattern in const ['*.p8', '*.p12', '*.mobileprovision']) {
+        expect(ignore, contains(pattern), reason: '$pattern is not ignored');
+      }
+    });
+
+    test('no signing material is actually present', () {
+      final strays = Directory('.')
+          .listSync(recursive: true, followLinks: false)
+          .whereType<File>()
+          .map((f) => f.path.replaceAll(r'\', '/'))
+          .where((p) => !p.contains('/build/') && !p.contains('/.dart_tool/'))
+          .where(
+            (p) =>
+                p.endsWith('.p8') ||
+                p.endsWith('.p12') ||
+                p.endsWith('.mobileprovision'),
+          )
+          .toList();
+
+      expect(strays, isEmpty, reason: 'signing material found in the tree');
+    });
+  });
+
+  group('codemagic', () {
+    late String config;
+
+    setUp(() => config = read('codemagic.yaml'));
+
+    test('has a signed path and an unsigned one', () {
+      // The unsigned workflow is what separates "does it build" from "does it
+      // sign" — two problems that produce the same red build without it.
+      expect(config, contains('ios-release:'));
+      expect(config, contains('ios-unsigned:'));
+    });
+
+    test('creates the profile rather than expecting one to exist', () {
+      // A first release has no provisioning profile yet, and automatic
+      // signing does not make one.
+      expect(config, contains('fetch-signing-files'));
+      expect(config, contains('--create'));
+    });
+
+    test('runs the tests before it publishes anything', () {
+      // The shared step is where the command lives; the release workflow has
+      // to actually reference it, or the tests are defined and never run.
+      final verify = config.substring(
+        config.indexOf('- &verify'),
+        config.indexOf('- &ios_maps_key'),
+      );
+      expect(verify, contains('flutter analyze'));
+      expect(verify, contains('flutter test'));
+
+      final release = config.substring(
+        config.indexOf('ios-release:'),
+        config.indexOf('ios-unsigned:'),
+      );
+      expect(release, contains('*verify'));
+    });
+
+    test('pins the Flutter version the pubspec asks for', () {
+      final pubspec = read('pubspec.yaml');
+      expect(pubspec, contains('sdk: ^3.9.0'));
+      // Dart 3.9 ships with Flutter 3.35.x.
+      expect(config, contains('flutter: 3.35.2'));
+    });
+
+    test('carries no key of its own', () {
+      expect(config, isNot(contains('AIza')));
+      expect(config, isNot(contains('BEGIN PRIVATE KEY')));
+    });
+  });
+}

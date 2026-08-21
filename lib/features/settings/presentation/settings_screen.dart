@@ -1,0 +1,234 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/config/app_config.dart';
+import '../../../core/routing/app_routes.dart';
+import '../../../core/settings/settings_controller.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/responsive.dart';
+import '../../../core/widgets/user_avatar.dart';
+import '../../../l10n/gen/app_localizations.dart';
+import '../../auth/presentation/auth_controller.dart';
+import '../../messages/data/message_policy_repository.dart';
+import 'language_picker.dart';
+import 'message_policy_picker.dart';
+import 'settings_tiles.dart';
+import 'theme_picker.dart';
+import '../../../core/widgets/app_feedback.dart';
+import '../data/presence_repository.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    final settings = ref.watch(settingsControllerProvider);
+    final messagePolicy = ref.watch(messagePolicyProvider);
+    final user = ref.watch(currentUserProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(l10n.settings),
+      ),
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+          children: [
+            SettingsSection(
+              title: l10n.account,
+              children: [
+                SettingsTile(
+                  icon: Icons.person_outline,
+                  leadingWidget: UserAvatar(
+                    media: user?.avatar,
+                    fallbackLabel: user?.displayName,
+                    size: 30,
+                  ),
+                  title: l10n.myProfile,
+                  subtitle: user == null ? null : '@${user.username}',
+                  onTap: () => context.push(AppRoutes.profileSettings),
+                ),
+              ],
+            ),
+
+            SettingsSection(
+              title: l10n.privacy,
+              children: [
+                SettingsTile(
+                  icon: Icons.shield_outlined,
+                  title: l10n.blockedAndRemoved,
+                  subtitle: l10n.blockedAndRemovedBody,
+                  onTap: () => context.push(AppRoutes.privacySettings),
+                ),
+                SettingsTile(
+                  icon: Icons.forum_outlined,
+                  title: l10n.messageRequestsSetting,
+                  subtitle: messagePolicyDetail(l10n, messagePolicy),
+                  trailing: Text(
+                    messagePolicyLabel(l10n, messagePolicy),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: palette.mutedText),
+                  ),
+                  onTap: () => showMessagePolicyPicker(context),
+                ),
+                SettingsTile(
+                  icon: Icons.circle_outlined,
+                  title: l10n.onlineStatus,
+                  subtitle: l10n.onlineStatusBody,
+                  // A switch, not a picker: it is one boolean, and burying it
+                  // behind a sheet would make it look like a bigger decision
+                  // than it is.
+                  trailing: Switch(
+                    value: ref.watch(presenceProvider),
+                    onChanged: (value) => _setPresence(context, ref, value),
+                  ),
+                ),
+              ],
+            ),
+
+            SettingsSection(
+              title: l10n.preferences,
+              children: [
+                SettingsTile(
+                  icon: Icons.vibration,
+                  title: l10n.hapticFeedback,
+                  subtitle: l10n.hapticFeedbackBody,
+                  trailing: Switch(
+                    value: settings.haptics,
+                    onChanged: (value) => ref
+                        .read(settingsControllerProvider.notifier)
+                        .setHaptics(value),
+                  ),
+                ),
+                SettingsTile(
+                  icon: Icons.volume_up_outlined,
+                  title: l10n.tapSound,
+                  subtitle: l10n.tapSoundBody,
+                  trailing: Switch(
+                    value: settings.tapSound,
+                    onChanged: (value) => ref
+                        .read(settingsControllerProvider.notifier)
+                        .setTapSound(value),
+                  ),
+                ),
+                SettingsTile(
+                  icon: Icons.palette_outlined,
+                  title: l10n.theme,
+                  // The current choice is legible without opening the picker.
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ThemePreview(mode: settings.themeMode),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        themeModeLabel(l10n, settings.themeMode),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: palette.mutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                  onTap: () => showThemePicker(context, ref),
+                ),
+                SettingsTile(
+                  icon: Icons.translate,
+                  title: l10n.language,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      LanguageBadge(flag: languageFlag(settings.locale)),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        languageLabel(l10n, settings.locale),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: palette.mutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                  onTap: () => showLanguagePicker(context, ref),
+                ),
+              ],
+            ),
+
+            if (user?.isPremium != true)
+              SettingsSection(
+                title: l10n.premium,
+                children: [
+                  SettingsTile(
+                    icon: Icons.workspace_premium_outlined,
+                    title: l10n.premium,
+                    subtitle: l10n.premiumSubtitle,
+                    // Not built yet. Saying so is the honest answer; a tap
+                    // that silently does nothing reads as a broken app.
+                    onTap: () => AppFeedback.info(context, l10n.comingSoon),
+                  ),
+                ],
+              ),
+
+            const SizedBox(height: AppSpacing.xxxl),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    ref.read(authControllerProvider.notifier).signOut(),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: palette.error,
+                  side: BorderSide(color: palette.error.withValues(alpha: 0.4)),
+                ),
+                icon: const Icon(Icons.logout, size: 20),
+                label: Text(l10n.logout),
+              ),
+            ),
+
+            if (kDebugMode) ...[
+              const SizedBox(height: AppSpacing.xl),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.page,
+                ),
+                child: Text(
+                  '${AppConfig.environment.name} · '
+                  'auth ${AppConfig.useLiveAuth ? 'live' : 'mock'} · '
+                  'giftbox ${AppConfig.useLiveGiftboxes ? 'live' : 'mock'} · '
+                  'sosyal ${AppConfig.useMockData ? 'mock' : 'live'}\n'
+                  '${AppConfig.apiBaseUrl}\n'
+                  '${AppConfig.realtimeBaseUrl}',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: palette.mutedText),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Saves the online-status switch, and says so if it did not take.
+Future<void> _setPresence(
+  BuildContext context,
+  WidgetRef ref,
+  bool shares,
+) async {
+  final l10n = AppLocalizations.of(context);
+  try {
+    AppHaptics.selection();
+    await ref.read(presenceProvider.notifier).set(shares: shares);
+  } catch (_) {
+    if (!context.mounted) return;
+    AppFeedback.error(context, l10n.errorGeneric);
+  }
+}

@@ -1,0 +1,92 @@
+import '../../media/domain/media.dart';
+
+/// The authenticated user as exposed by the API. Never contains email/phone of
+/// *other* users — only the current session owner sees their own contact data.
+class AppUser {
+  const AppUser({
+    required this.id,
+    required this.username,
+    required this.displayName,
+    required this.friendCode,
+    this.email,
+    this.phoneNumber,
+    this.avatar,
+    this.bio,
+    this.isPremium = false,
+    this.postCount = 0,
+    this.friendCount = 0,
+    this.giftboxCount = 0,
+    this.sharesPresence = true,
+  });
+
+  final String id;
+  final String username;
+  final String displayName;
+  final String friendCode;
+
+  /// Own contact details. These are never returned for other profiles.
+  final String? email;
+
+  /// E.164, e.g. `+905551234567`. Collected during registration.
+  final String? phoneNumber;
+
+  /// The profile photo, whatever it is currently backed by.
+  final Media? avatar;
+
+  final String? bio;
+
+  /// Server-derived entitlement. The client only renders it — it never sends
+  /// this value back as authority for radius or icon access.
+  final bool isPremium;
+
+  final int postCount;
+  final int friendCount;
+  final int giftboxCount;
+
+  /// Whether this account's online status is shared.
+  ///
+  /// Symmetric: with it off you are not shown as online and you are not told
+  /// about anyone else. The server enforces both halves; the client honours
+  /// the second one too so a stale event cannot slip through.
+  final bool sharesPresence;
+
+  factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
+    id: json['id'] as String,
+    username: json['username'] as String,
+    displayName: json['displayName'] as String? ?? json['username'] as String,
+    friendCode: json['friendCode'] as String? ?? '',
+    email: json['email'] as String?,
+    phoneNumber: json['phoneNumber'] as String?,
+    avatar: json['avatar'] == null
+        ? null
+        : Media.fromJson(json['avatar'] as Map<String, dynamic>),
+    bio: json['bio'] as String?,
+    isPremium: json['isPremium'] as bool? ?? false,
+    postCount: json['postCount'] as int? ?? 0,
+    friendCount: json['friendCount'] as int? ?? 0,
+    giftboxCount: json['giftboxCount'] as int? ?? 0,
+    sharesPresence: json['sharesPresence'] as bool? ?? true,
+  );
+
+  AppUser copyWith({
+    String? displayName,
+    String? bio,
+    Media? avatar,
+    String? phoneNumber,
+    bool? isPremium,
+  }) => AppUser(
+    id: id,
+    username: username,
+    displayName: displayName ?? this.displayName,
+    friendCode: friendCode,
+    email: email,
+    phoneNumber: phoneNumber ?? this.phoneNumber,
+    avatar: avatar ?? this.avatar,
+    bio: bio ?? this.bio,
+    isPremium: isPremium ?? this.isPremium,
+    postCount: postCount,
+    friendCount: friendCount,
+    giftboxCount: giftboxCount,
+    sharesPresence: sharesPresence,
+  );
+}

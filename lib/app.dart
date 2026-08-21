@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/routing/app_router.dart';
+import 'features/messages/data/chat_realtime.dart';
+import 'core/settings/settings_controller.dart';
+import 'core/theme/app_theme.dart';
+import 'core/widgets/app_feedback.dart';
+import 'l10n/gen/app_localizations.dart';
+import 'core/app_lifecycle.dart';
+import 'core/session/session_scope.dart';
+
+class GiftboxApp extends ConsumerWidget {
+  const GiftboxApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsControllerProvider);
+    final router = ref.watch(routerProvider);
+
+    // Built here so the connection follows the session rather than a
+    // screen: a message must be able to arrive while the map is open.
+    ref.watch(chatRealtimeProvider);
+
+    // Watched at the root so it is alive for the whole run: it is what makes
+    // signing in as someone else start from a clean slate.
+    ref.watch(sessionScopeProvider);
+
+    return MaterialApp.router(
+      title: 'Giftbox',
+      debugShowCheckedModeBanner: false,
+      routerConfig: router,
+
+      // Both themes are built up front; `ThemeMode.system` is the default so
+      // the app follows the OS appearance until the user overrides it.
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: settings.themeMode,
+
+      // One feedback surface above every route, so no screen has to reach
+      // for a SnackBar.
+      builder: (context, child) => AppLifecycleObserver(
+        child: AppFeedbackHost(child: child ?? const SizedBox.shrink()),
+      ),
+
+      locale: settings.locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+    );
+  }
+}

@@ -1,0 +1,11 @@
+# The repository stores LF; Windows checkouts get CRLF. Stated explicitly
+# because the build machines are macOS and Linux, and a shell script that
+# arrives with CRLF line endings fails there with an unreadable error.
+* text=auto eol=lf
+
+# Binary, never touched.
+*.png binary
+*.jpg binary
+*.ttf binary
+*.apk binary
+*.ipa binary

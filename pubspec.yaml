@@ -1,0 +1,77 @@
+name: giftbox
+description: "Giftbox - map-first social app"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.6.1
+
+  # Routing
+  go_router: ^14.8.1
+
+  # Networking
+  dio: ^5.7.0
+
+  # Storage
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.3.5
+
+  # Map & location
+  google_maps_flutter: ^2.10.0
+  geolocator: ^13.0.2
+
+  # Media
+  cached_network_image: ^3.4.1
+  image_picker: ^1.1.2
+  # A photo cropped on the canvas can only come back as PNG, which for a
+  # photograph is megabytes of losslessly-stored grain. This re-encodes it to
+  # JPEG natively, which is the difference between a post that uploads on a
+  # train and one that does not.
+  flutter_image_compress: ^2.3.0
+
+  # UI
+  qr_flutter: ^4.1.0
+
+  # i18n
+  intl: any
+
+  # Grapheme-safe string handling for username transliteration
+  characters: any
+  google_sign_in: ^7.2.0
+  share_plus: ^12.0.2
+  path_provider: ^2.1.5
+  web_socket_channel: ^3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/images/
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-800.ttf
+          weight: 800

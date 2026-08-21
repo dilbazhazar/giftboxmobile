@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Giftbox</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>giftbox</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<!-- The app uses only HTTPS, which is exempt. Without this key every
+	     upload stops at "Missing Compliance" in App Store Connect and never
+	     reaches a tester. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>GoogleMapsApiKey</key>
+	<string>$(GOOGLE_MAPS_API_KEY)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Giftbox yakınındaki kutuları gösterebilmek ve bıraktığın Giftbox&apos;ı mevcut konumuna yerleştirebilmek için konumunu kullanır.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Giftbox&apos;ına ve gönderilerine fotoğraf ekleyebilmen için kameraya erişim gerekir.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Giftbox&apos;ına, gönderilerine ve profil fotoğrafına fotoğraf seçebilmen için galerine erişim gerekir.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<!-- REVERSED_CLIENT_ID from GoogleService-Info.plist. Without it
+				     the Google sheet has no way back into the app. -->
+				<string>com.googleusercontent.apps.332167450914-n3bd58k0vefmfmeqo9267t6abhjnm1t6</string>
+			</array>
+		</dict>
+	</array>
+	<key>GIDClientID</key>
+	<string>332167450914-n3bd58k0vefmfmeqo9267t6abhjnm1t6.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>332167450914-1avmavrmk1s3ld8u60kpr8op9ake0eui.apps.googleusercontent.com</string>
+</dict>
+</plist>

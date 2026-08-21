@@ -1,0 +1,74 @@
+# Giftbox runs its own database and cache on a private network. The host
+# already carries other projects' Postgres and Redis, so nothing here is
+# published to the host except the API port, bound to localhost for nginx.
+name: giftbox
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [giftbox]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    networks: [giftbox]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 192M
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Postgres: "Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__Redis: "redis:6379"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY}
+      GoogleAuth__AllowedAudiences__0: ${GOOGLE_WEB_CLIENT_ID}
+      GoogleAuth__AllowedAudiences__1: ${GOOGLE_IOS_CLIENT_ID}
+      GoogleAuth__AllowedAudiences__2: ${GOOGLE_ANDROID_CLIENT_ID}
+      MediaStorage__RootPath: /data/media
+    ports:
+      # Localhost only: nginx terminates TLS and proxies in.
+      - "127.0.0.1:5090:8080"
+    volumes:
+      - media-data:/data/media
+    networks: [giftbox]
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+volumes:
+  postgres-data:
+  media-data:
+
+networks:
+  giftbox:
+    driver: bridge

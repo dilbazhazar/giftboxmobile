@@ -1,0 +1,290 @@
+# Codemagic CI/CD — Giftbox
+#
+# Kurulum:
+#   1. https://codemagic.io → GitHub ile giriş
+#   2. giftboxmobile deposunu bağla
+#   3. "codemagic.yaml" otomatik algılanır
+#   4. Workflow seç + Start build
+#
+# Ayrıntılı, adım adım kurulum: docs/IOS_RELEASE.md
+#
+# Notlar:
+#   - Google Maps anahtarı depoda YOK. Android'de `GOOGLE_MAPS_API_KEY`
+#     ortam değişkeninden okunur (android/app/build.gradle.kts), iOS'ta
+#     derleme sırasında `ios/Flutter/Secrets.xcconfig` dosyasına yazılır.
+#   - Backend bu depoda ama derlemeye girmiyor; iş akışları yalnızca
+#     Flutter istemcisini derler.
+
+definitions:
+  # Aynı sürümleri her iş akışında tekrar yazmamak için. Flutter 3.35.2:
+  # pubspec `sdk: ^3.9.0` diyor, yani Dart 3.9, yani Flutter 3.35.x.
+  flutter_versions: &flutter_versions
+    flutter: 3.35.2
+    xcode: 26.2
+    cocoapods: default
+
+  scripts:
+    - &pub_get
+      name: Get Flutter packages
+      script: flutter pub get
+
+    - &gen_l10n
+      name: Generate localizations
+      script: flutter gen-l10n
+
+    - &verify
+      name: Analyze and test
+      # Yayına giden her derleme testten geçer. Bir dakikalık bu adım,
+      # TestFlight'a çıkıp geri dönmekten ucuzdur.
+      script: |
+        flutter analyze
+        flutter test
+
+    - &ios_maps_key
+      name: Write the iOS Maps key
+      # Anahtar depoda tutulmaz; Info.plist `$(GOOGLE_MAPS_API_KEY)` build
+      # ayarını okur ve o ayar bu dosyadan gelir. Anahtar yoksa derleme
+      # devam eder — harita boş çizer ama IPA üretilir, ve imzalama
+      # sorununu harita sorunundan ayırmak buna bağlıdır.
+      script: |
+        if [ -z "$GOOGLE_MAPS_API_KEY" ]; then
+          echo "WARNING: GOOGLE_MAPS_API_KEY is not set — the map will render blank."
+          exit 0
+        fi
+        printf 'GOOGLE_MAPS_API_KEY = %s\n' "$GOOGLE_MAPS_API_KEY" \
+          > ios/Flutter/Secrets.xcconfig
+        echo "wrote ios/Flutter/Secrets.xcconfig"
+
+workflows:
+  # ─────────────────────────────────────────────────────────────
+  # iOS Release → TestFlight (imzalı).
+  #
+  # MAC GEREKMEZ: sertifikayı ve provisioning profile'ı Codemagic, App Store
+  # Connect API anahtarıyla Apple portalında kendisi üretir (`--create`).
+  # Depoda hiçbir imza materyali yok; hepsi Codemagic ortam değişkenlerinde.
+  #
+  # Ön koşullar (bir kez, docs/IOS_RELEASE.md):
+  #   * App ID `com.dropgiftbox`
+  #   * App Store Connect API anahtarı (.p8 + Issuer ID + Key ID)
+  #   * Codemagic Team → Integrations → App Store Connect: `giftbox_asc_key`
+  # ─────────────────────────────────────────────────────────────
+  ios-release:
+    name: Giftbox iOS Release (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: giftbox_asc_key
+    environment:
+      groups:
+        # CERTIFICATE_PRIVATE_KEY_B64 — imza anahtarının TEK SATIRLIK base64
+        # hâli. Ham PEM olarak saklamak çok satırlı bir değeri kopyala-yapıştır
+        # ile taşımak demek; arada bozulur ve komut daha çalışmadan "Provided
+        # value is not valid" der. Base64'te satır sonu yok, bozulacak bir şey
+        # de yok.
+        - appstore_credentials
+        # GOOGLE_MAPS_API_KEY. Ayrı grup, çünkü imzalamayla ilgisi yok ve
+        # unsigned iş akışının da ona ihtiyacı var.
+        - giftbox_keys
+      # Otomatik imzalama (environment.ios_signing) bilerek kullanılmıyor:
+      # mevcut bir provisioning profile arar, ilk kez yayınlanan bir uygulamada
+      # öyle bir profil henüz yoktur ve kendisi oluşturmaz — "No matching
+      # profiles found" ile scriptler daha başlamadan durur. Profil aşağıda
+      # açıkça oluşturuluyor.
+      <<: *flutter_versions
+    scripts:
+      - name: Set up Flutter
+        # Precache ağ ister ve ağ bazen yoktur. Üç deneme, derlemenin
+        # tamamını bir kere düşen bağlantı yüzünden kaybetmemek için.
+        script: |
+          flutter --version
+          for i in 1 2 3; do
+            flutter precache --ios && break
+            echo "Precache attempt $i failed, retrying in 10s..."
+            sleep 10
+          done
+      - name: Derive the build number
+        # pubspec'teki +N Play'in sayacıdır. İki mağaza ayrı sayaç tutar ve
+        # TestFlight aynı (sürüm, build) ikilisini iki kez kabul etmez.
+        #
+        # Tercih edilen kaynak App Store Connect'in kendisi, ama
+        # APP_STORE_APPLE_ID zorunlu DEĞİL: yoksa Codemagic'in kendi otomatik
+        # artan sayacı kullanılır. Bu uygulamanın TestFlight'a giden her
+        # derlemesi buradan çıktığı için o sayaç zaten monotondur — ve bir
+        # değişkeni unutmak yayın hattını bloklamamalı.
+        script: |
+          LATEST=""
+          if [ -n "$APP_STORE_APPLE_ID" ]; then
+            LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo "")
+          fi
+          if [ -n "$LATEST" ]; then
+            NUMBER=$((LATEST + 1))
+            echo "build number from App Store Connect: $NUMBER (latest was $LATEST)"
+          else
+            NUMBER=$PROJECT_BUILD_NUMBER
+            echo "build number from Codemagic counter: $NUMBER"
+          fi
+          echo "BUILD_NUMBER=$NUMBER" >> $CM_ENV
+      - *pub_get
+      - *gen_l10n
+      - *verify
+      - *ios_maps_key
+      - name: Pod install
+        script: cd ios && pod install --repo-update
+      - name: Create signing files (certificate + profile)
+        # `--create`: sertifika ve profil portalda yoksa OLUŞTURULUR. Mac'siz
+        # kurulumun tamamı bu bayrakta.
+        #
+        # Önce tanı çıktısı: "profil yok" ile "API anahtarının yetkisi yok"
+        # birbirine benzeyen iki farklı sorundur ve ikisi de aynı mesajla
+        # sonuçlanır. Ne göründüğünü yazdırmak, tahmin etmekten ucuzdur.
+        #
+        # Sertifika özel anahtarı ZORUNLU: komut kendi anahtarını üretmiyor,
+        # anahtarsız çalıştığında "Cannot save Signing Certificates without
+        # certificate private key" diyor. Anahtar base64 olarak saklanıyor ve
+        # burada dosyaya çözülüyor; --certificate-key'e dosya yolu olarak
+        # veriliyor, böylece kabuk hiçbir noktada çok satırlı bir değeri
+        # taşımak zorunda kalmıyor.
+        script: |
+          if [ -z "$CERTIFICATE_PRIVATE_KEY_B64" ]; then
+            echo "MISSING: CERTIFICATE_PRIVATE_KEY_B64 (appstore_credentials group)"
+            exit 1
+          fi
+          printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" \
+            | openssl base64 -d -A -out /tmp/cert_key.pem
+          head -1 /tmp/cert_key.pem   # sadece başlığı doğrula, içeriği değil
+
+          echo "--- bundle ids this API key can see ---"
+          app-store-connect bundle-ids list \
+            --bundle-id-identifier com.dropgiftbox || true
+          echo "--- existing distribution certificates ---"
+          app-store-connect certificates list --type IOS_DISTRIBUTION || true
+          echo "--- existing app store profiles ---"
+          app-store-connect profiles list --type IOS_APP_STORE || true
+
+          echo "--- creating what is missing ---"
+          app-store-connect fetch-signing-files com.dropgiftbox \
+            --type IOS_APP_STORE \
+            --certificate-key=@file:/tmp/cert_key.pem \
+            --create
+          keychain initialize
+          # Argümansız: --certificate-key yalnızca fetch-signing-files'in
+          # anladığı bir bayrak. `add-certificates` bir önceki adımın diske
+          # yazdığı .p12 dosyalarını kendisi bulur.
+          keychain add-certificates
+      - name: Apply provisioning profiles to the Xcode project
+        # DEVELOPMENT_TEAM / PROVISIONING_PROFILE_SPECIFIER / CODE_SIGN_IDENTITY
+        # projeye BURADA yazılır. Depoda yoklar: bir profil adını commit etmek,
+        # derlemeyi süresi dolacak tek bir profile çivilemek demektir.
+        script: xcode-project use-profiles
+      - name: Flutter build IPA (signed)
+        script: >
+          flutter build ipa --release
+          --build-number=$BUILD_NUMBER
+          --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        # `beta_groups` BİLEREK yok: iç test grupları her yeni build'i otomatik
+        # alır ve Apple bir build'in iç gruba ELLE atanmasına izin vermez
+        # ("Cannot add internal group to a build"). Burada Internal'ı
+        # listelemek, zaten olmuş bir işi tekrar yapmaya çalışıp yayın adımını
+        # kırmızı gösterir. Harici gruplar için gerekli olur.
+      email:
+        recipients:
+          - mesyazilimai@gmail.com
+        notify:
+          success: true
+          failure: true
+
+  # ─────────────────────────────────────────────────────────────
+  # iOS Unsigned — derleme kontrolü. App Store Connect anahtarına dokunmadan
+  # "derleniyor mu?" sorusunu yanıtlayan tek iş akışı; imzalama sorunlarını
+  # derleme sorunlarından ayırmak için duruyor. Mağazaya gitmez.
+  # ─────────────────────────────────────────────────────────────
+  ios-unsigned:
+    name: Giftbox iOS Unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      groups:
+        - giftbox_keys
+      <<: *flutter_versions
+    scripts:
+      - name: Set up Flutter
+        script: |
+          flutter --version
+          for i in 1 2 3; do
+            flutter precache --ios && break
+            echo "Precache attempt $i failed, retrying in 10s..."
+            sleep 10
+          done
+      - *pub_get
+      - *gen_l10n
+      - *ios_maps_key
+      - name: Pod install
+        script: cd ios && pod install --repo-update
+      - name: Flutter build (unsigned)
+        script: flutter build ios --release --no-codesign
+      - name: Create unsigned IPA
+        script: |
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          zip -r ../../../giftbox-unsigned.ipa Payload
+          ls -la ../../../giftbox-unsigned.ipa
+    artifacts:
+      - giftbox-unsigned.ipa
+
+  # ─────────────────────────────────────────────────────────────
+  # Android Release APK — cihaza kurulan sürüm.
+  #
+  # Şu an hata ayıklama anahtarıyla imzalanıyor (android/app/build.gradle.kts).
+  # Play'e yüklemeden önce gerçek bir upload keystore gerekir.
+  # ─────────────────────────────────────────────────────────────
+  android-release:
+    name: Giftbox Android Release APK
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      groups:
+        - giftbox_keys
+      flutter: 3.35.2
+      java: 17
+    scripts:
+      - *pub_get
+      - *gen_l10n
+      - *verify
+      - name: Build release APK
+        # Maps anahtarı GOOGLE_MAPS_API_KEY ortam değişkeninden okunur;
+        # build.gradle.kts onu manifest placeholder'ına yazar.
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+
+  # ─────────────────────────────────────────────────────────────
+  # Doğrulama — her push'ta. Ne imzalar ne yayınlar; sadece kırık bir şeyin
+  # sessizce ilerlemediğini söyler.
+  # ─────────────────────────────────────────────────────────────
+  checks:
+    name: Giftbox analyze + test
+    instance_type: linux_x2
+    max_build_duration: 20
+    environment:
+      flutter: 3.35.2
+      java: 17
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: development
+          include: true
+        - pattern: main
+          include: true
+    scripts:
+      - *pub_get
+      - *gen_l10n
+      - *verify

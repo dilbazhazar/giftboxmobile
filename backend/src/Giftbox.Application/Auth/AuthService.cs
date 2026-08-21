@@ -1,0 +1,267 @@
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using Giftbox.Application.Abstractions;
+using Giftbox.Application.Errors;
+using Giftbox.Contracts;
+using Giftbox.Domain.Entities;
+
+namespace Giftbox.Application.Auth;
+
+/// <summary>
+/// Sign-in and registration.
+/// </summary>
+/// <remarks>
+/// Two steps on purpose: proving an identity with Google creates nothing. An
+/// account exists only after <see cref="RegisterAsync"/> succeeds, which is
+/// also the only place the uniqueness rules are enforced.
+/// </remarks>
+public sealed partial class AuthService(
+    IGoogleTokenValidator google,
+    IUserRepository users,
+    IRefreshTokenRepository refreshTokens,
+    IJwtService jwt,
+    IUnitOfWork unitOfWork)
+{
+    /// <summary>
+    /// Exchanges a Google ID token for a session.
+    /// </summary>
+    /// <exception cref="AppException">
+    /// <c>REGISTRATION_REQUIRED</c> when the identity is valid but has no
+    /// account yet. The client then collects a phone number and calls
+    /// <see cref="RegisterAsync"/>.
+    /// </exception>
+    public async Task<AuthResponse> SignInWithGoogleAsync(
+        string idToken,
+        string? ip,
+        CancellationToken ct)
+    {
+        var identity = await google.ValidateAsync(idToken, ct);
+        var user = await users.FindByGoogleSubjectAsync(identity.Subject, ct);
+
+        if (user is null || user.IsDeleted)
+        {
+            throw AppException.NotFound(ErrorCodes.RegistrationRequired);
+        }
+
+        if (!user.CanSignIn)
+        {
+            throw AppException.Unauthorized(ErrorCodes.UserSuspended);
+        }
+
+        // Google rotates the photo URL, so a cached one goes stale and starts
+        // 404ing. Refreshed only while the account is still showing it: once
+        // the user has uploaded or removed a photo, that is their decision and
+        // sign-in does not get to overrule it.
+        if (user.AvatarMediaId is null &&
+            !string.IsNullOrEmpty(user.AvatarUrl) &&
+            !string.IsNullOrEmpty(identity.PictureUrl) &&
+            user.AvatarUrl != identity.PictureUrl)
+        {
+            user.AvatarUrl = identity.PictureUrl;
+            user.UpdatedAt = DateTimeOffset.UtcNow;
+            await unitOfWork.SaveChangesAsync(ct);
+        }
+
+        return await IssueSessionAsync(user, ip, ct);
+    }
+
+    /// <summary>The only call that creates an account.</summary>
+    public async Task<AuthResponse> RegisterAsync(
+        RegisterRequest request,
+        string? ip,
+        CancellationToken ct)
+    {
+        var identity = await google.ValidateAsync(request.IdToken, ct);
+
+        var existing = await users.FindByGoogleSubjectAsync(identity.Subject, ct);
+        if (existing is not null && !existing.IsDeleted)
+        {
+            throw AppException.Conflict(ErrorCodes.AccountAlreadyExists);
+        }
+
+        var username = NormalizeUsername(request.Username);
+        if (!IsValidUsername(username))
+        {
+            throw AppException.BadRequest(ErrorCodes.UsernameInvalid);
+        }
+
+        var displayName = request.DisplayName.Trim();
+        if (displayName.Length is < 2 or > 60)
+        {
+            throw AppException.BadRequest(ErrorCodes.DisplayNameInvalid);
+        }
+
+        var phone = NormalizePhone(request.PhoneNumber);
+        if (!IsValidPhone(phone))
+        {
+            throw AppException.BadRequest(ErrorCodes.PhoneInvalid);
+        }
+
+        // One number, one account — checked here and enforced again by a
+        // unique index, so a race loses at the database rather than creating
+        // a duplicate.
+        if (await users.PhoneExistsAsync(phone, ct))
+        {
+            throw AppException.Conflict(ErrorCodes.PhoneAlreadyRegistered);
+        }
+
+        if (await users.UsernameExistsAsync(username, null, ct))
+        {
+            throw AppException.Conflict(ErrorCodes.UsernameTaken);
+        }
+
+        var user = new User
+        {
+            GoogleSubject = identity.Subject,
+            Email = identity.Email,
+            Username = username,
+            DisplayName = displayName,
+            PhoneNumber = phone,
+            FriendCode = await GenerateFriendCodeAsync(username, ct),
+            AvatarUrl = identity.PictureUrl
+        };
+
+        await users.AddAsync(user, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return await IssueSessionAsync(user, ip, ct);
+    }
+
+    /// <summary>
+    /// Rotates a refresh token.
+    /// </summary>
+    /// <remarks>
+    /// Presenting a token that was already exchanged means someone has a copy,
+    /// so the entire chain for that user is revoked rather than just the one
+    /// token.
+    /// </remarks>
+    public async Task<AuthResponse> RefreshAsync(
+        string refreshToken,
+        string? ip,
+        CancellationToken ct)
+    {
+        var hash = jwt.Hash(refreshToken);
+        var stored = await refreshTokens.FindByHashAsync(hash, ct);
+
+        if (stored is null)
+        {
+            throw AppException.Unauthorized(ErrorCodes.InvalidRefreshToken);
+        }
+
+        if (stored.IsRevoked)
+        {
+            await refreshTokens.RevokeChainAsync(stored.UserId, ct);
+            await unitOfWork.SaveChangesAsync(ct);
+            throw AppException.Unauthorized(ErrorCodes.InvalidRefreshToken);
+        }
+
+        if (!stored.IsActive)
+        {
+            throw AppException.Unauthorized(ErrorCodes.InvalidRefreshToken);
+        }
+
+        var user = stored.User ?? await users.FindByIdAsync(stored.UserId, ct);
+        if (user is null || !user.CanSignIn)
+        {
+            throw AppException.Unauthorized(ErrorCodes.Unauthorized);
+        }
+
+        var (token, newHash) = jwt.CreateRefreshToken();
+        stored.RevokedAt = DateTimeOffset.UtcNow;
+        stored.ReplacedByTokenHash = newHash;
+
+        await refreshTokens.AddAsync(
+            new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = newHash,
+                ExpiresAt = DateTimeOffset.UtcNow.Add(jwt.RefreshTokenLifetime),
+                CreatedByIp = ip
+            },
+            ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return BuildResponse(user, jwt.CreateAccessToken(user), token);
+    }
+
+    public async Task SignOutAsync(Guid userId, CancellationToken ct)
+    {
+        await refreshTokens.RevokeChainAsync(userId, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+    }
+
+    private async Task<AuthResponse> IssueSessionAsync(
+        User user,
+        string? ip,
+        CancellationToken ct)
+    {
+        var (token, hash) = jwt.CreateRefreshToken();
+        await refreshTokens.AddAsync(
+            new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = hash,
+                ExpiresAt = DateTimeOffset.UtcNow.Add(jwt.RefreshTokenLifetime),
+                CreatedByIp = ip
+            },
+            ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return BuildResponse(user, jwt.CreateAccessToken(user), token);
+    }
+
+    private AuthResponse BuildResponse(User user, string access, string refresh) =>
+        new(
+            UserMapper.ToResponse(user),
+            access,
+            refresh,
+            jwt.AccessTokenLifetimeSeconds);
+
+    /// <summary>Public, easy to read aloud, and not the database id.</summary>
+    private async Task<string> GenerateFriendCodeAsync(
+        string username,
+        CancellationToken ct)
+    {
+        // No I, O, 0 or 1: they are the characters people mistype.
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var prefix = new string(username
+            .Where(char.IsLetterOrDigit)
+            .Take(6)
+            .ToArray())
+            .ToUpperInvariant();
+        if (prefix.Length < 3) prefix = prefix.PadRight(3, 'X');
+
+        for (var attempt = 0; attempt < 12; attempt++)
+        {
+            var suffix = string.Concat(
+                Enumerable.Range(0, 4)
+                    .Select(_ => alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)]));
+            var code = $"{prefix}-{suffix}";
+            if (!await users.FriendCodeExistsAsync(code, ct)) return code;
+        }
+
+        // Vanishingly unlikely; fall back to something certainly unique.
+        return $"{prefix}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+    }
+
+    public static string NormalizeUsername(string value) =>
+        value.Trim().ToLowerInvariant();
+
+    public static bool IsValidUsername(string username) =>
+        username.Length is >= 3 and <= 20 && UsernamePattern().IsMatch(username);
+
+    public static string NormalizePhone(string value)
+    {
+        var digits = new string(value.Where(char.IsDigit).ToArray());
+        return string.IsNullOrEmpty(digits) ? string.Empty : $"+{digits}";
+    }
+
+    public static bool IsValidPhone(string phone) =>
+        PhonePattern().IsMatch(phone);
+
+    [GeneratedRegex("^[a-z][a-z0-9_]*$")]
+    private static partial Regex UsernamePattern();
+
+    [GeneratedRegex(@"^\+[1-9]\d{6,14}$")]
+    private static partial Regex PhonePattern();
+}

@@ -1,0 +1,383 @@
+using Giftbox.Application.Abstractions;
+using Giftbox.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Giftbox.Infrastructure.Persistence;
+
+public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
+    : DbContext(options), IUnitOfWork
+{
+    public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Media> Media => Set<Media>();
+    public DbSet<Domain.Entities.Giftbox> Giftboxes => Set<Domain.Entities.Giftbox>();
+    public DbSet<GiftboxMedia> GiftboxMedia => Set<GiftboxMedia>();
+    public DbSet<GiftboxView> GiftboxViews => Set<GiftboxView>();
+    public DbSet<Friendship> Friendships => Set<Friendship>();
+    public DbSet<UserBlock> UserBlocks => Set<UserBlock>();
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<Message> Messages => Set<Message>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<MessageReaction> MessageReactions => Set<MessageReaction>();
+    public DbSet<Post> Posts => Set<Post>();
+    public DbSet<PostMedia> PostMedia => Set<PostMedia>();
+    public DbSet<PostLike> PostLikes => Set<PostLike>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        // PostGIS is required by the map queries that follow; creating the
+        // extension with the schema keeps migrations self-contained.
+        builder.HasPostgresExtension("postgis");
+
+        builder.Entity<User>(entity =>
+        {
+            entity.ToTable("users");
+            entity.HasKey(u => u.Id);
+
+            entity.Property(u => u.GoogleSubject).HasMaxLength(128).IsRequired();
+            entity.Property(u => u.Email).HasMaxLength(320).IsRequired();
+            entity.Property(u => u.Username).HasMaxLength(20).IsRequired();
+            entity.Property(u => u.DisplayName).HasMaxLength(60).IsRequired();
+            entity.Property(u => u.PhoneNumber).HasMaxLength(20).IsRequired();
+            entity.Property(u => u.FriendCode).HasMaxLength(24).IsRequired();
+            entity.Property(u => u.Bio).HasMaxLength(280);
+            entity.Property(u => u.AvatarUrl).HasMaxLength(500);
+            entity.Property(u => u.Status).HasConversion<string>().HasMaxLength(16);
+
+            // The uniqueness rules of the product, enforced where a race
+            // cannot get around them.
+            entity.HasIndex(u => u.GoogleSubject).IsUnique();
+            entity.HasIndex(u => u.Username).IsUnique();
+            entity.HasIndex(u => u.PhoneNumber).IsUnique();
+            entity.HasIndex(u => u.FriendCode).IsUnique();
+            entity.HasIndex(u => u.Email);
+        });
+
+        builder.Entity<RefreshToken>(entity =>
+        {
+            entity.ToTable("refresh_tokens");
+            entity.HasKey(t => t.Id);
+
+            entity.Property(t => t.TokenHash).HasMaxLength(64).IsRequired();
+            entity.Property(t => t.ReplacedByTokenHash).HasMaxLength(64);
+            entity.Property(t => t.CreatedByIp).HasMaxLength(64);
+
+            entity.HasIndex(t => t.TokenHash).IsUnique();
+            entity.HasIndex(t => new { t.UserId, t.RevokedAt });
+
+            entity.HasOne(t => t.User)
+                .WithMany(u => u.RefreshTokens)
+                .HasForeignKey(t => t.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Media>(entity =>
+        {
+            entity.ToTable("media");
+            entity.HasKey(m => m.Id);
+
+            entity.Property(m => m.Type).HasConversion<string>().HasMaxLength(24);
+            entity.Property(m => m.Visibility).HasConversion<string>().HasMaxLength(12);
+            entity.Property(m => m.StorageKey).HasMaxLength(256);
+            entity.Property(m => m.CloudflareImageId).HasMaxLength(128);
+            entity.Property(m => m.ContentType).HasMaxLength(64);
+
+            entity.HasIndex(m => m.OwnerId);
+            // Lets the cleanup worker find uploads that never landed.
+            entity.HasIndex(m => new { m.ConfirmedAt, m.CreatedAt });
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(m => m.OwnerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<User>()
+            .HasOne(u => u.Avatar)
+            .WithMany()
+            .HasForeignKey(u => u.AvatarMediaId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Entity<Domain.Entities.Giftbox>(entity =>
+        {
+            entity.ToTable("giftboxes");
+            entity.HasKey(g => g.Id);
+
+            // geography(Point,4326): distances come back in metres, and
+            // ST_DWithin can use the index.
+            entity.Property(g => g.Location)
+                .HasColumnType("geography (point, 4326)")
+                .IsRequired();
+
+            entity.Property(g => g.Caption).HasMaxLength(280);
+            entity.Property(g => g.IconId).HasMaxLength(48).IsRequired();
+            entity.Property(g => g.Status).HasConversion<string>().HasMaxLength(12);
+
+            // The index the map query lives or dies by.
+            entity.HasIndex(g => g.Location).HasMethod("gist");
+            entity.HasIndex(g => new { g.Status, g.ExpiresAt });
+            entity.HasIndex(g => g.CreatorId);
+
+            entity.HasOne(g => g.Creator)
+                .WithMany()
+                .HasForeignKey(g => g.CreatorId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<GiftboxMedia>(entity =>
+        {
+            entity.ToTable("giftbox_media");
+            entity.HasKey(m => new { m.GiftboxId, m.MediaId });
+
+            entity.HasOne(m => m.Giftbox)
+                .WithMany(g => g.Media)
+                .HasForeignKey(m => m.GiftboxId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(m => m.Media)
+                .WithMany()
+                .HasForeignKey(m => m.MediaId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<GiftboxView>(entity =>
+        {
+            entity.ToTable("giftbox_views");
+            entity.HasKey(v => v.Id);
+
+            // One view per person: refreshing must not invent new visitors.
+            entity.HasIndex(v => new { v.GiftboxId, v.ViewerId }).IsUnique();
+
+            entity.HasOne(v => v.Giftbox)
+                .WithMany(g => g.Views)
+                .HasForeignKey(v => v.GiftboxId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(v => v.Viewer)
+                .WithMany()
+                .HasForeignKey(v => v.ViewerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Post>(entity =>
+        {
+            entity.ToTable("posts");
+            entity.HasKey(p => p.Id);
+
+            entity.Property(p => p.Caption).HasMaxLength(Post.MaxCaptionLength);
+            entity.Property(p => p.Status).HasConversion<string>().HasMaxLength(12);
+
+            // A profile's wall reads newest first, and v7 ids sort by time, so
+            // this one index serves both the page and its cursor.
+            entity.HasIndex(p => new { p.AuthorId, p.Status, p.Id });
+
+            // What the rolling daily limit counts.
+            entity.HasIndex(p => new { p.AuthorId, p.CreatedAt });
+
+            entity.HasOne(p => p.Author)
+                .WithMany()
+                .HasForeignKey(p => p.AuthorId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PostMedia>(entity =>
+        {
+            entity.ToTable("post_media");
+            entity.HasKey(m => new { m.PostId, m.MediaId });
+
+            entity.HasOne(m => m.Post)
+                .WithMany(p => p.Media)
+                .HasForeignKey(m => m.PostId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(m => m.Media)
+                .WithMany()
+                .HasForeignKey(m => m.MediaId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PostLike>(entity =>
+        {
+            entity.ToTable("post_likes");
+            entity.HasKey(l => l.Id);
+
+            // One like per person. Not a rule the client is trusted with.
+            entity.HasIndex(l => new { l.PostId, l.UserId }).IsUnique();
+
+            entity.HasOne(l => l.Post)
+                .WithMany(p => p.Likes)
+                .HasForeignKey(l => l.PostId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(l => l.User)
+                .WithMany()
+                .HasForeignKey(l => l.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Friendship>(entity =>
+        {
+            entity.ToTable("friendships");
+            entity.HasKey(f => f.Id);
+
+            entity.Property(f => f.Status).HasConversion<string>().HasMaxLength(12);
+
+            // The rule the whole design rests on: one row per pair. With the
+            // ids stored in a fixed order, two people asking each other at the
+            // same instant collide here instead of both succeeding.
+            entity.HasIndex(f => new { f.UserAId, f.UserBId }).IsUnique();
+
+            // Serves "my friends" and "requests waiting on me" from either end.
+            entity.HasIndex(f => new { f.UserAId, f.Status });
+            entity.HasIndex(f => new { f.UserBId, f.Status });
+
+            entity.HasOne(f => f.UserA)
+                .WithMany()
+                .HasForeignKey(f => f.UserAId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(f => f.UserB)
+                .WithMany()
+                .HasForeignKey(f => f.UserBId)
+                // One cascade path is enough; a second one from the same table
+                // is a multiple-cascade-path error, and the row is removed by
+                // the first either way.
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<UserBlock>(entity =>
+        {
+            entity.ToTable("user_blocks");
+            entity.HasKey(b => b.Id);
+
+            entity.HasIndex(b => new { b.BlockerId, b.BlockedId }).IsUnique();
+            entity.HasIndex(b => b.BlockedId);
+
+            entity.HasOne(b => b.Blocker)
+                .WithMany()
+                .HasForeignKey(b => b.BlockerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(b => b.Blocked)
+                .WithMany()
+                .HasForeignKey(b => b.BlockedId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<User>()
+            .Property(u => u.MessagePolicy)
+            .HasConversion<string>()
+            .HasMaxLength(16);
+
+        builder.Entity<Conversation>(entity =>
+        {
+            entity.ToTable("conversations");
+            entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.State).HasConversion<string>().HasMaxLength(12);
+
+            // One thread per pair, enforced where a race cannot get around it.
+            entity.HasIndex(c => new { c.UserAId, c.UserBId }).IsUnique();
+
+            // The inbox query: someone's threads, newest activity first.
+            entity.HasIndex(c => new { c.UserAId, c.LastMessageAt });
+            entity.HasIndex(c => new { c.UserBId, c.LastMessageAt });
+
+            entity.HasOne(c => c.UserA)
+                .WithMany()
+                .HasForeignKey(c => c.UserAId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(c => c.UserB)
+                .WithMany()
+                .HasForeignKey(c => c.UserBId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<Message>(entity =>
+        {
+            entity.ToTable("messages");
+            entity.HasKey(m => m.Id);
+
+            entity.Property(m => m.Kind).HasConversion<string>().HasMaxLength(12);
+            entity.Property(m => m.Text).HasMaxLength(Message.MaxTextLength);
+            entity.Property(m => m.ClientMessageId).HasMaxLength(64).IsRequired();
+
+            // The history page walks this index backwards.
+            entity.HasIndex(m => new { m.ConversationId, m.Id });
+
+            // Idempotency. A retry after a dropped connection collides here
+            // instead of writing the same message twice.
+            entity.HasIndex(m => new { m.ConversationId, m.SenderId, m.ClientMessageId })
+                .IsUnique();
+
+            entity.HasOne(m => m.Conversation)
+                .WithMany(c => c.Messages)
+                .HasForeignKey(m => m.ConversationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(m => m.Sender)
+                .WithMany()
+                .HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(m => m.Media)
+                .WithMany()
+                .HasForeignKey(m => m.MediaId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(m => m.ReplyTo)
+                .WithMany()
+                .HasForeignKey(m => m.ReplyToMessageId)
+                // A quoted message that is later removed leaves the reply
+                // standing with nothing quoted, rather than taking it along.
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Report>(entity =>
+        {
+            entity.ToTable("reports");
+            entity.HasKey(r => r.Id);
+
+            entity.Property(r => r.TargetType).HasConversion<string>().HasMaxLength(16);
+            entity.Property(r => r.Reason).HasConversion<string>().HasMaxLength(16);
+            entity.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
+            entity.Property(r => r.Note).HasMaxLength(Report.MaxNoteLength);
+
+            // One report per person per target, so the takedown threshold
+            // counts people rather than taps.
+            entity.HasIndex(r => new { r.ReporterId, r.TargetType, r.TargetId })
+                .IsUnique();
+
+            // The threshold check, and the moderation queue.
+            entity.HasIndex(r => new { r.TargetType, r.TargetId });
+            entity.HasIndex(r => new { r.Status, r.CreatedAt });
+
+            entity.HasOne(r => r.Reporter)
+                .WithMany()
+                .HasForeignKey(r => r.ReporterId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<MessageReaction>(entity =>
+        {
+            entity.ToTable("message_reactions");
+            entity.HasKey(r => r.Id);
+
+            entity.Property(r => r.Emoji)
+                .HasMaxLength(MessageReaction.MaxEmojiLength)
+                .IsRequired();
+
+            // One per person per message, so reacting again replaces rather
+            // than piles up.
+            entity.HasIndex(r => new { r.MessageId, r.UserId }).IsUnique();
+
+            entity.HasOne(r => r.Message)
+                .WithMany(m => m.Reactions)
+                .HasForeignKey(r => r.MessageId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        base.OnModelCreating(builder);
+    }
+}

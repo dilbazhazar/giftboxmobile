@@ -1,0 +1,1015 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appName => 'Giftbox';
+
+  @override
+  String get onboardingTitle1 => 'Yakınında bir sürpriz var';
+
+  @override
+  String get onboardingBody1 =>
+      'Giftbox harita üzerinde çalışır. Etrafındaki insanların bıraktığı sürprizleri keşfet.';
+
+  @override
+  String get onboardingTitle2 => 'Bulunduğun yere bırak';
+
+  @override
+  String get onboardingBody2 =>
+      'Giftbox tam olarak durduğun konuma bırakılır. Konum sonradan değiştirilemez.';
+
+  @override
+  String get onboardingTitle3 => '24 saat sonra kaybolur';
+
+  @override
+  String get onboardingBody3 =>
+      'Her Giftbox 24 saat yaşar. Kaçırırsan bir daha göremezsin.';
+
+  @override
+  String get onboardingTitle4 => 'Tanış, sohbet et';
+
+  @override
+  String get onboardingBody4 =>
+      'Açtığın Giftbox\'ın sahibine arkadaşlık isteği gönder veya mesaj at.';
+
+  @override
+  String get skip => 'Atla';
+
+  @override
+  String get next => 'Devam';
+
+  @override
+  String get start => 'Başla';
+
+  @override
+  String get welcomeTagline => 'Yakınındaki sürprizleri keşfet';
+
+  @override
+  String get continueWithGoogle => 'Google ile devam et';
+
+  @override
+  String get continueWithApple => 'Apple ile devam et';
+
+  @override
+  String get continueWithEmail => 'E-posta ile devam et';
+
+  @override
+  String get termsNotice =>
+      'Devam ederek Kullanım Koşulları ve Gizlilik Politikası\'nı kabul etmiş olursun.';
+
+  @override
+  String get signingIn => 'Giriş yapılıyor...';
+
+  @override
+  String get completeSignUpTitle => 'Kaydını tamamla';
+
+  @override
+  String get completeSignUpBody =>
+      'Son bir adım kaldı. Telefon numaran hesabını güvende tutar ve arkadaşlarının seni bulmasını kolaylaştırır.';
+
+  @override
+  String get phoneNumber => 'Telefon numarası';
+
+  @override
+  String get country => 'Ülke';
+
+  @override
+  String get searchCountry => 'Ülke ara';
+
+  @override
+  String get completeSignUp => 'KAYDOLMAYI TAMAMLA';
+
+  @override
+  String phoneDigitsRequired(int count) {
+    return '$count haneli numaranı gir';
+  }
+
+  @override
+  String get phoneInvalid => 'Geçerli bir telefon numarası gir';
+
+  @override
+  String get cancelSignUpTitle => 'Kayıttan vazgeç?';
+
+  @override
+  String get cancelSignUpBody =>
+      'Şimdi çıkarsan hesabın oluşturulmaz ve hiçbir bilgin saklanmaz.';
+
+  @override
+  String get cancelSignUpConfirm => 'Vazgeç';
+
+  @override
+  String get cancelSignUpKeep => 'Devam et';
+
+  @override
+  String get errorSignInConfiguration =>
+      'Google girişi yapılandırılmamış. Biraz sonra tekrar dene.';
+
+  @override
+  String get errorSignInFailed => 'Google ile giriş yapılamadı';
+
+  @override
+  String signedInAs(String email) {
+    return '$email ile giriş yapıldı';
+  }
+
+  @override
+  String get fullName => 'Ad Soyad';
+
+  @override
+  String get fullNameHint => 'Adın ve soyadın';
+
+  @override
+  String get fullNameRequired => 'Ad ve soyadını gir';
+
+  @override
+  String get username => 'Kullanıcı adı';
+
+  @override
+  String get usernameAvailable => 'Kullanılabilir';
+
+  @override
+  String get usernameTaken => 'Bu kullanıcı adı alınmış';
+
+  @override
+  String get usernameInvalid => '3-20 karakter; harf, rakam ve alt çizgi';
+
+  @override
+  String get usernameHelp =>
+      'Arkadaşların seni bu adla bulur. Sonradan değiştirebilirsin.';
+
+  @override
+  String get phoneAlreadyRegistered => 'Bu numara başka bir hesapta kayıtlı';
+
+  @override
+  String get myProfile => 'Profilim';
+
+  @override
+  String get emailAddress => 'E-posta adresi';
+
+  @override
+  String get cannotBeChanged => 'Değiştirilemez';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get saved => 'Kaydedildi';
+
+  @override
+  String get deleteAccount => 'Hesabımı Sil';
+
+  @override
+  String get deleteAccountWarningTitle => 'Hesabın kalıcı olarak silinsin mi?';
+
+  @override
+  String get deleteAccountWarningBody =>
+      'Giftbox\'ların, gönderilerin, mesajların ve arkadaşlıkların kalıcı olarak silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get deleteAccountConfirmHint =>
+      'Devam etmek için Google hesabınla kimliğini doğrulaman gerekiyor.';
+
+  @override
+  String get deleteAccountContinue => 'Devam et ve doğrula';
+
+  @override
+  String get deleteAccountDone => 'Hesabın silindi';
+
+  @override
+  String get reauthenticationFailed =>
+      'Doğrulama başarısız. Hesabına ait Google hesabıyla giriş yapmalısın.';
+
+  @override
+  String get deviceTheme => 'Cihaz Teması';
+
+  @override
+  String get deviceLanguage => 'Cihaz Dili';
+
+  @override
+  String get account => 'Hesap';
+
+  @override
+  String get preferences => 'Tercihler';
+
+  @override
+  String get reportGiftboxTitle => 'Bu Giftbox\'ı bildir?';
+
+  @override
+  String get reportGiftboxBody =>
+      'İçerik moderasyon ekibimize iletilir. Bildirimin gizli tutulur.';
+
+  @override
+  String get reportReasonPrompt =>
+      'Ne olduğunu seçersen ekibimiz daha hızlı bakar.';
+
+  @override
+  String get reportReasonSpam => 'Spam veya yanıltıcı';
+
+  @override
+  String get reportReasonNudity => 'Müstehcen içerik';
+
+  @override
+  String get reportReasonHarassment => 'Taciz veya zorbalık';
+
+  @override
+  String get reportReasonHate => 'Nefret söylemi';
+
+  @override
+  String get reportReasonViolence => 'Şiddet';
+
+  @override
+  String get reportReasonSelfHarm => 'Kendine zarar verme';
+
+  @override
+  String get reportReasonIllegal => 'Yasa dışı içerik';
+
+  @override
+  String get reportReasonOther => 'Başka bir sebep';
+
+  @override
+  String get reportSelf => 'Kendi içeriğini bildiremezsin';
+
+  @override
+  String get reportUserTitle => 'Bu kişiyi bildir';
+
+  @override
+  String get reportSent => 'Bildirimin alındı';
+
+  @override
+  String get reportSentBody => 'İnceleyip gerekli işlemi yapacağız.';
+
+  @override
+  String get friendRequestSent => 'Arkadaşlık isteği gönderildi';
+
+  @override
+  String get friendRequestFailed => 'İstek gönderilemedi';
+
+  @override
+  String get friendRequestRetry => 'Tekrar deneyebilirsin.';
+
+  @override
+  String get requestPending => 'İstek Gönderildi';
+
+  @override
+  String get openFullScreen => 'Görseli tam ekran aç';
+
+  @override
+  String get closeViewer => 'Kapat';
+
+  @override
+  String timeLeft(String time) {
+    return '$time kaldı';
+  }
+
+  @override
+  String get blocked => 'Engellendi';
+
+  @override
+  String get messageRequestsSetting => 'Mesaj Alma İstekleri';
+
+  @override
+  String get messagePolicyEveryone => 'Herkes';
+
+  @override
+  String get messagePolicyEveryoneDetail =>
+      'Herkes sana doğrudan mesaj gönderebilir.';
+
+  @override
+  String get messagePolicyFriends => 'Sadece Arkadaşlar';
+
+  @override
+  String get messagePolicyFriendsDetail =>
+      'Arkadaşların doğrudan mesaj gönderir, diğerleri istek kutuna düşer.';
+
+  @override
+  String get messagePolicyExplainer =>
+      'Bu ayar, seni tanımayan kişilerin mesajlarının nereye düşeceğini belirler. Her iki durumda da kimse seni rahatsız edemeden önce kararı sen verirsin.';
+
+  @override
+  String get tabDirect => 'Direkt';
+
+  @override
+  String get tabRequests => 'İstekler';
+
+  @override
+  String get acceptRequest => 'Kabul Et';
+
+  @override
+  String get deleteRequest => 'Sil';
+
+  @override
+  String get blockUser => 'Engelle';
+
+  @override
+  String get reportUser => 'Kullanıcıyı bildir';
+
+  @override
+  String get emptyRequestsTitle => 'Henüz mesaj isteğin yok';
+
+  @override
+  String get emptyRequestsBody =>
+      'Seni tanımayan kullanıcıların mesajları burada görünecek. Kabul edene kadar sohbete dönüşmez.';
+
+  @override
+  String get emptyDirectTitle => 'Henüz mesajın yok';
+
+  @override
+  String get emptyDirectBody =>
+      'Bir Giftbox aç, sahibine yaz. Sohbetlerin burada birikir.';
+
+  @override
+  String get requestAccepted => 'İstek kabul edildi';
+
+  @override
+  String get requestDeleted => 'İstek silindi';
+
+  @override
+  String get userBlockedFeedback => 'Kullanıcı engellendi';
+
+  @override
+  String blockUserTitle(String name) {
+    return '$name engellensin mi?';
+  }
+
+  @override
+  String get blockUserBody =>
+      'Sana mesaj gönderemez, arkadaşlık isteği atamaz ve Giftbox\'larını göremez. İstediğin zaman geri alabilirsin.';
+
+  @override
+  String get requestNotice =>
+      'Bu bir mesaj isteği. Kabul edersen sohbete dönüşür.';
+
+  @override
+  String get privacy => 'Gizlilik';
+
+  @override
+  String get editAvatar => 'Fotoğrafı Değiştir';
+
+  @override
+  String get removeAvatar => 'Fotoğrafı Kaldır';
+
+  @override
+  String get removeAvatarTitle => 'Profil fotoğrafın kaldırılsın mı?';
+
+  @override
+  String get removeAvatarBody =>
+      'Profilinde baş harfin görünür. İstediğin zaman yeni bir fotoğraf yükleyebilirsin.';
+
+  @override
+  String get avatarUpdated => 'Profil fotoğrafın güncellendi';
+
+  @override
+  String get avatarRemoved => 'Profil fotoğrafın kaldırıldı';
+
+  @override
+  String get avatarFailed => 'Fotoğraf yüklenemedi';
+
+  @override
+  String get avatarFailedBody =>
+      'Bağlantını kontrol edip tekrar deneyebilirsin.';
+
+  @override
+  String get adjustPhoto => 'Fotoğrafı ayarla';
+
+  @override
+  String get adjustPhotoHint =>
+      'Kaydırarak konumlandır, iki parmakla yakınlaştır.';
+
+  @override
+  String get zoom => 'Yakınlaştırma';
+
+  @override
+  String get editAvatarSemantics => 'Profil fotoğrafını düzenle';
+
+  @override
+  String get edit => 'Düzenle';
+
+  @override
+  String get recropAvatar => 'Yeniden Kırp';
+
+  @override
+  String get avatarLoadFailed => 'Fotoğraf açılamadı';
+
+  @override
+  String get viewAvatarSemantics => 'Profil fotoğrafını büyüt';
+
+  @override
+  String get chooseFromGallery => 'Galeriden seç';
+
+  @override
+  String get takePhoto => 'Fotoğraf çek';
+
+  @override
+  String get navMap => 'Harita';
+
+  @override
+  String get navDiscover => 'Keşfet';
+
+  @override
+  String get navMessages => 'Mesajlar';
+
+  @override
+  String get navProfile => 'Profil';
+
+  @override
+  String get nearbyBannerTitle => 'Yakınında bir Giftbox var!';
+
+  @override
+  String nearbyBannerDistance(String distance) {
+    return '$distance uzakta';
+  }
+
+  @override
+  String get tooFar => 'Çok uzak';
+
+  @override
+  String tooFarBody(String distance, String radius) {
+    return 'Bu Giftbox $distance uzakta. Sen $radius yarıçapındakileri açabilirsin.';
+  }
+
+  @override
+  String get getCloser => 'Açmak için yaklaşman gerekiyor';
+
+  @override
+  String get locationPermissionTitle => 'Konum izni gerekli';
+
+  @override
+  String get locationPermissionBody =>
+      'Giftbox harita tabanlı çalışır. Yakınındaki kutuları görebilmek için konum iznine ihtiyacımız var.';
+
+  @override
+  String get grantPermission => 'İzin ver';
+
+  @override
+  String get openSettings => 'Ayarları aç';
+
+  @override
+  String get myLocation => 'Konumum';
+
+  @override
+  String get locationPermissionPrimary => 'Konum iznine izin ver';
+
+  @override
+  String get locationPermissionPrivacy =>
+      'Konumun kimseyle paylaşılmaz. Yalnızca yakınındaki Giftbox\'ları bulmak ve bıraktığın Giftbox\'ı yerleştirmek için kullanılır.';
+
+  @override
+  String get locationServiceDisabled =>
+      'Cihazının konum servisi kapalı. Açman gerekiyor.';
+
+  @override
+  String get locationDeniedForever =>
+      'Konum izni kapalı. Ayarlardan açabilirsin.';
+
+  @override
+  String get skipForNow => 'Şimdilik geç';
+
+  @override
+  String get locationGranted => 'İzin verildi';
+
+  @override
+  String get locationNotGranted => 'İzin verilmedi';
+
+  @override
+  String get locationHowToGrant =>
+      'Android izni kalıcı olarak reddettiyse sistem penceresini bir daha göstermez. Ayarlar → İzinler → Konum yolundan \"Uygulamayı kullanırken\" seçmen gerekiyor.';
+
+  @override
+  String get createGiftboxTitle => 'Giftbox Bırak';
+
+  @override
+  String get media => 'Medya';
+
+  @override
+  String get addPhoto => 'Fotoğraf ekle';
+
+  @override
+  String get messageOptional => 'Mesaj (Opsiyonel)';
+
+  @override
+  String get writeSomething => 'Bir şeyler yaz...';
+
+  @override
+  String get location => 'Konum';
+
+  @override
+  String get currentLocation => 'Mevcut konumunuz';
+
+  @override
+  String get locationImmutableNotice =>
+      'Giftbox bulunduğun mevcut konuma bırakılacak. Konum değiştirilemez.';
+
+  @override
+  String get accessArea => 'Erişim Alanı';
+
+  @override
+  String get accessFree => '1 KM (Ücretsiz)';
+
+  @override
+  String get accessPremium => '30 KM (Premium)';
+
+  @override
+  String get accessAreaInfo =>
+      'Erişim alanı, Giftbox\'ını kimlerin açabileceğini belirler. Premium ile 30 KM.';
+
+  @override
+  String get dropGiftbox => 'GIFTBOX BIRAK';
+
+  @override
+  String get giftboxDropped => 'Giftbox bırakıldı!';
+
+  @override
+  String get openedBy => 'Açanlar';
+
+  @override
+  String get noViewsYet => 'Bu Giftbox\'ı henüz kimse açmadı';
+
+  @override
+  String get myGiftboxes => 'Giftbox\'larım';
+
+  @override
+  String get yourGiftbox => 'Senin Giftbox\'ın';
+
+  @override
+  String get noGiftboxesYet => 'Henüz Giftbox bırakmadın';
+
+  @override
+  String get noGiftboxesYetBody =>
+      'Bulunduğun yere bir tane bırak, 24 saat boyunca yakınındakiler açabilsin.';
+
+  @override
+  String get addSecondPhoto => 'İkinci fotoğraf (opsiyonel)';
+
+  @override
+  String get photoCountHint =>
+      'En az 1, en fazla 2 fotoğraf. Dikey görseller en iyi görünür.';
+
+  @override
+  String get removePhoto => 'Kaldır';
+
+  @override
+  String get friendAdded => 'Arkadaşlık isteği gönderildi';
+
+  @override
+  String get alreadyFriends => 'Arkadaşsınız';
+
+  @override
+  String get icon => 'İkon';
+
+  @override
+  String get nearbyGiftboxes => 'Yakındaki Giftboxlar';
+
+  @override
+  String droppedAgo(String time) {
+    return '$time önce bırakıldı';
+  }
+
+  @override
+  String get locked => 'Kilitli';
+
+  @override
+  String get outOfRange => 'Erişim alanı dışında';
+
+  @override
+  String get emptyNearby => 'Yakınında henüz Giftbox yok';
+
+  @override
+  String get emptyNearbyBody => 'Biraz dolaş ya da ilk Giftbox\'ı sen bırak.';
+
+  @override
+  String get giftboxDetail => 'Giftbox Detayı';
+
+  @override
+  String viewCount(int count) {
+    return '$count görüntüleme';
+  }
+
+  @override
+  String get sendMessage => 'Mesaj Gönder';
+
+  @override
+  String get addFriend => 'Arkadaş Ekle';
+
+  @override
+  String get viewProfile => 'Profili Gör';
+
+  @override
+  String get report => 'Rapor Et';
+
+  @override
+  String expiresIn(String time) {
+    return '$time sonra kaybolacak';
+  }
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get posts => 'Gönderi';
+
+  @override
+  String get friends => 'Arkadaş';
+
+  @override
+  String get giftboxes => 'Giftbox';
+
+  @override
+  String get friendCode => 'Arkadaş Kodu';
+
+  @override
+  String get shareProfile => 'Profili Paylaş';
+
+  @override
+  String get editProfile => 'Profili Düzenle';
+
+  @override
+  String get settings => 'Ayarlar';
+
+  @override
+  String get messages => 'Mesajlar';
+
+  @override
+  String get search => 'Ara';
+
+  @override
+  String get typeMessage => 'Mesaj yaz...';
+
+  @override
+  String get online => 'Çevrimiçi';
+
+  @override
+  String get offline => 'Çevrimdışı';
+
+  @override
+  String get typing => 'yazıyor...';
+
+  @override
+  String lastSeen(String time) {
+    return 'Son görülme $time';
+  }
+
+  @override
+  String get noMessages => 'Henüz mesajın yok';
+
+  @override
+  String get replyingTo => 'Yanıtlanıyor';
+
+  @override
+  String get voiceMessage => 'Sesli mesaj';
+
+  @override
+  String get photo => 'Fotoğraf';
+
+  @override
+  String get friendsTitle => 'Arkadaşlar';
+
+  @override
+  String get myFriends => 'Arkadaşlarım';
+
+  @override
+  String get friendRequests => 'Arkadaş İstekleri';
+
+  @override
+  String get friendCodeIntro => 'Bu kodu okutan kişi seni doğrudan bulur.';
+
+  @override
+  String get shareCode => 'Paylaş';
+
+  @override
+  String get copyCode => 'Kodu kopyala';
+
+  @override
+  String get codeCopied => 'Arkadaş kodun kopyalandı';
+
+  @override
+  String shareCodeMessage(String code) {
+    return 'Giftbox\'ta beni ekle: $code';
+  }
+
+  @override
+  String get shareFailed => 'Paylaşım açılamadı';
+
+  @override
+  String get addFriendCodeQr => 'Arkadaş Ekle (Kod / QR)';
+
+  @override
+  String get accept => 'Kabul et';
+
+  @override
+  String get reject => 'Reddet';
+
+  @override
+  String get message => 'Mesaj';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get language => 'Dil';
+
+  @override
+  String get logout => 'Çıkış yap';
+
+  @override
+  String get premium => 'Premium';
+
+  @override
+  String get premiumSubtitle =>
+      '30 KM erişim, özel ikonlar, gelişmiş analizler';
+
+  @override
+  String get cancel => 'Vazgeç';
+
+  @override
+  String get friendCodeNotFound => 'Bu kodla bir hesap bulunamadı';
+
+  @override
+  String get friendRequestPending => 'İstek zaten gönderildi';
+
+  @override
+  String get friendRequestDeclined => 'Bu istek yakın zamanda reddedildi';
+
+  @override
+  String get friendRequestBlocked => 'Bu kişiye istek gönderemezsin';
+
+  @override
+  String get more => 'Daha fazla';
+
+  @override
+  String get friendRequestAccepted => 'Arkadaş eklendi';
+
+  @override
+  String get friendRequestDeclinedDone => 'İstek reddedildi';
+
+  @override
+  String get removeFriend => 'Arkadaşlıktan çıkar';
+
+  @override
+  String get removeFriendTitle => 'Arkadaşlıktan çıkarılsın mı?';
+
+  @override
+  String get removeFriendBody =>
+      'Birbirinizi listeden kaldıracağız. İstediğinizde tekrar ekleyebilirsiniz.';
+
+  @override
+  String get refresh => 'Yenile';
+
+  @override
+  String get comingSoon => 'Yakında';
+
+  @override
+  String get profileUnavailable => 'Bu profil görüntülenemiyor';
+
+  @override
+  String get requestSentLabel => 'İstek gönderildi';
+
+  @override
+  String get reply => 'Yanıtla';
+
+  @override
+  String get deleteConversation => 'Sohbeti sil';
+
+  @override
+  String get deleteConversationTitle => 'Bu sohbet silinsin mi?';
+
+  @override
+  String get deleteConversationBody =>
+      'Sadece senden silinir; karşı taraf kendi kopyasını görmeye devam eder.';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get messageRequestBadge => 'mesaj isteği';
+
+  @override
+  String get today => 'Bugün';
+
+  @override
+  String get yesterday => 'Dün';
+
+  @override
+  String get giftboxesAreFoundOnTheMap =>
+      'Bu kişinin Giftbox\'ları haritada bulunur. Yakınına gittiğinde açabilirsin.';
+
+  @override
+  String get removeFriendShort => 'Çıkar';
+
+  @override
+  String get cannotSendNotFriends =>
+      'Arkadaş değilsiniz. Bu kullanıcı yalnızca arkadaşlarından gelen mesajları kabul ediyor.';
+
+  @override
+  String get cannotSendAwaiting =>
+      'Mesaj isteğin iletildi. Kabul edilene kadar yeni mesaj gönderemezsin.';
+
+  @override
+  String get cannotSendBlocked => 'Bu kişiyle mesajlaşamazsın.';
+
+  @override
+  String get onlineStatus => 'Çevrimiçi görün';
+
+  @override
+  String get onlineStatusBody =>
+      'Kapatırsan çevrimiçi görünmezsin ve kimsenin çevrimiçi olduğunu göremezsin.';
+
+  @override
+  String get unmatch => 'Eşleşmeyi kaldır';
+
+  @override
+  String get unmatchTitle => 'Eşleşme kaldırılsın mı?';
+
+  @override
+  String get unmatchBody =>
+      'Sohbet senden silinir ve bu kişinin sana yazma izni geri alınır. Ayarın \"sadece arkadaşlar\" ise artık sana mesaj gönderemez.';
+
+  @override
+  String get blockedPeople => 'Engellenenler';
+
+  @override
+  String get removedMatches => 'Kaldırılan eşleşmeler';
+
+  @override
+  String get noBlockedPeople => 'Engellediğin kimse yok';
+
+  @override
+  String get noBlockedPeopleBody =>
+      'Birini engellersen burada görünür ve buradan geri alabilirsin.';
+
+  @override
+  String get noRemovedMatches => 'Kaldırdığın eşleşme yok';
+
+  @override
+  String get noRemovedMatchesBody =>
+      'Bir sohbetin eşleşmesini kaldırırsan burada görünür ve buradan geri açabilirsin.';
+
+  @override
+  String get unblock => 'Engeli kaldır';
+
+  @override
+  String get unblockTitle => 'Engel kaldırılsın mı?';
+
+  @override
+  String get unblockBody =>
+      'Bu kişi seni tekrar görebilir ve mesaj ayarına göre sana yazabilir. Arkadaşlığınız geri gelmez.';
+
+  @override
+  String get unblocked => 'Engel kaldırıldı';
+
+  @override
+  String get rematch => 'Geri aç';
+
+  @override
+  String get rematchTitle => 'Eşleşme geri açılsın mı?';
+
+  @override
+  String get rematchBody =>
+      'Bu kişi sana tekrar mesaj gönderebilir. Sohbet gelen kutuna döner.';
+
+  @override
+  String get rematched => 'Eşleşme geri açıldı';
+
+  @override
+  String get blockedAndRemoved => 'Engellenenler ve kaldırılan eşleşmeler';
+
+  @override
+  String get blockedAndRemovedBody =>
+      'Listeyi gör, engeli kaldır, eşleşmeyi geri aç';
+
+  @override
+  String get post => 'Gönderi';
+
+  @override
+  String get newPost => 'Yeni gönderi';
+
+  @override
+  String get share => 'Paylaş';
+
+  @override
+  String get postShared => 'Gönderi paylaşıldı';
+
+  @override
+  String get postDeleted => 'Gönderi silindi';
+
+  @override
+  String get deletePost => 'Gönderiyi sil';
+
+  @override
+  String get deletePostTitle => 'Gönderi silinsin mi?';
+
+  @override
+  String get deletePostBody =>
+      'Bu gönderi ve beğenileri kalıcı olarak kaldırılır. Bu işlem geri alınamaz.';
+
+  @override
+  String get postOptions => 'Gönderi';
+
+  @override
+  String get openPost => 'Gönderiyi aç';
+
+  @override
+  String get noPostsYet => 'Henüz gönderi yok';
+
+  @override
+  String get noPostsYetBody =>
+      'Paylaştığın fotoğraflar profilinde burada durur.';
+
+  @override
+  String get noPostsYetTheirs => 'Henüz gönderi paylaşmamış';
+
+  @override
+  String get shareFirstPost => 'İlk gönderini paylaş';
+
+  @override
+  String get postUnavailable => 'Gönderi bulunamadı';
+
+  @override
+  String get postUnavailableBody =>
+      'Silinmiş, kaldırılmış ya da görme iznin olmayan bir gönderi.';
+
+  @override
+  String get reportPostTitle => 'Gönderiyi bildir';
+
+  @override
+  String get like => 'Beğen';
+
+  @override
+  String get unlike => 'Beğeniyi geri al';
+
+  @override
+  String get cropPhoto => 'Fotoğrafı kırp';
+
+  @override
+  String get cropPhotoHint =>
+      'Kaydırarak konumlandır, sıkıştırarak yakınlaştır. Tüm gönderiler aynı 4:5 çerçevede paylaşılır.';
+
+  @override
+  String get photoAccessDenied => 'Fotoğraflara erişilemedi';
+
+  @override
+  String get postPhotoHint =>
+      'En fazla 10 fotoğraf. Her biri 4:5 olarak kırpılır.';
+
+  @override
+  String get reorderPhotosHint =>
+      'Sıralamak için fotoğrafı basılı tutup sürükle.';
+
+  @override
+  String get captionHint => 'Bir açıklama yaz...';
+
+  @override
+  String postDailyLimitReached(int limit) {
+    return 'Günlük $limit gönderi sınırına ulaştın. Yarın devam edebilirsin.';
+  }
+
+  @override
+  String get postAspectInvalid =>
+      'Fotoğraf 4:5 çerçevede değil. Tekrar kırpmayı dene.';
+
+  @override
+  String get postTooFast => 'Çok hızlı paylaşıyorsun. Biraz bekle.';
+
+  @override
+  String get hapticFeedback => 'Titreşimli geri bildirim';
+
+  @override
+  String get hapticFeedbackBody =>
+      'Dokunduğunda telefon hafifçe karşılık verir.';
+
+  @override
+  String get tapSound => 'Dokunma sesi';
+
+  @override
+  String get tapSoundBody =>
+      'Android\'de cihazın kendi dokunma sesi ayarı geçerlidir.';
+
+  @override
+  String giftboxRingHint(int count) {
+    return '$count giftbox burada. Birine dokun ya da halkada parmağını gezdirip bırak.';
+  }
+
+  @override
+  String get retry => 'Tekrar dene';
+
+  @override
+  String get errorGeneric => 'Bir şeyler ters gitti';
+
+  @override
+  String get notifications => 'Bildirimler';
+}

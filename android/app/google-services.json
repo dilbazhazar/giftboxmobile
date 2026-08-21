@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "332167450914",
+    "project_id": "giftbox-8c960",
+    "storage_bucket": "giftbox-8c960.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:332167450914:android:94b08ed6c6d723490d557b",
+        "android_client_info": {
+          "package_name": "com.dropgiftbox"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "332167450914-ocicvdppr5jgd03kdvaqhr7vj0td9ur4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dropgiftbox",
+            "certificate_hash": "5b0587ada1f48cd5ed17913fcfedec136a5658d9"
+          }
+        },
+        {
+          "client_id": "332167450914-1avmavrmk1s3ld8u60kpr8op9ake0eui.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9N0LPsYfNqGGAQieVESnllFh90S087UI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "332167450914-1avmavrmk1s3ld8u60kpr8op9ake0eui.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "332167450914-n3bd58k0vefmfmeqo9267t6abhjnm1t6.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.dropgiftbox"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

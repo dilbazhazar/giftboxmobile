@@ -1,0 +1,83 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Secrets
+ios/Flutter/Secrets.xcconfig
+android/key.properties
+*.jks
+*.keystore
+
+# Machine-local build inputs. `local.properties` carries the real Maps key on
+# a developer's machine — the one file in this tree that must never reach a
+# remote, private repository or not.
+**/android/local.properties
+**/android/.gradle/
+**/android/captures/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/Secrets.xcconfig
+
+# Signing material. None of it belongs in a repository, and the cheapest way
+# to keep it out is to make committing it impossible.
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+*.certSigningRequest
+ExportOptions.plist
+
+# Built artefacts. The release APK is ~57 MB and a new one lands every
+# session; a repository that keeps them all never shrinks again.
+/apk/
+
+# .NET build output
+**/bin/
+**/obj/
+
+# Files that landed in the project folder but are not part of it.
+wiztree_*.exe
+/8295fff1-328e-4131-8914-e36ebee2a25e.png
