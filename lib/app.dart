@@ -9,6 +9,7 @@ import 'core/widgets/app_feedback.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'core/app_lifecycle.dart';
 import 'core/session/session_scope.dart';
+import 'features/notifications/data/push_service.dart';
 
 class GiftboxApp extends ConsumerWidget {
   const GiftboxApp({super.key});
@@ -25,6 +26,11 @@ class GiftboxApp extends ConsumerWidget {
     // Watched at the root so it is alive for the whole run: it is what makes
     // signing in as someone else start from a clean slate.
     ref.watch(sessionScopeProvider);
+
+    // A tapped notification has somewhere to go only once a router exists,
+    // and a push can land before any screen has been built — so the way there
+    // is handed over rather than looked up.
+    ref.watch(pushServiceProvider).navigate = router.push;
 
     return MaterialApp.router(
       title: 'Giftbox',

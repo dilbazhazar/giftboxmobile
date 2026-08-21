@@ -93,6 +93,26 @@ void main() {
       expect(entitlements.trim(), endsWith('</plist>'));
     });
 
+    test('push asks for the production environment', () {
+      // A build signed with a distribution profile talks to Apple's
+      // production APNs. Left on "development" it receives a token the
+      // production servers do not recognise, and push silently never
+      // arrives — no error, no notifications.
+      final entitlements = read('ios/Runner/Runner.entitlements');
+      expect(entitlements, contains('aps-environment'));
+      expect(entitlements, contains('production'));
+      expect(
+        entitlements,
+        isNot(contains('<string>development</string>')),
+      );
+    });
+
+    test('a data payload can wake the app', () {
+      final plist = read('ios/Runner/Info.plist');
+      expect(plist, contains('UIBackgroundModes'));
+      expect(plist, contains('remote-notification'));
+    });
+
     test('every Runner configuration is signed with it', () {
       // Attaching it to only Release is the classic version of this mistake:
       // it works in TestFlight and the button does nothing in a debug build,

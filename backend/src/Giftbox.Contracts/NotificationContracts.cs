@@ -42,4 +42,7 @@ public record NotificationListResponse(
 /// different payload shapes on the way out, and because a token that stops
 /// working should be traceable to the kind of device that stopped using it.
 /// </remarks>
-public record RegisterDeviceRequest(string Token, string Platform);
+public record RegisterDeviceRequest(
+    string Token,
+    string Platform,
+    string? Language = null);

@@ -38,6 +38,15 @@ dependencies:
   # train and one that does not.
   flutter_image_compress: ^2.3.0
 
+  # Push
+  #
+  # `firebase_messaging` needs `firebase_core` beside it — the first is a
+  # plugin on the second, not a standalone SDK. Nothing draws banners on the
+  # client: the payload carries a notification block and the operating system
+  # draws it. See docs/PUSH.md.
+  firebase_core: ^3.8.1
+  firebase_messaging: ^15.1.6
+
   # UI
   qr_flutter: ^4.1.0
 

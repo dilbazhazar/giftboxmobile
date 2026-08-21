@@ -53,34 +53,43 @@ yeteneği açıldı.
 
 ---
 
-## 3. ⬜ İstemci — kalan tek parça
+## 3. ✅ İstemci
 
-Sunucu göndermeye hazır ama **kaydedecek bir cihaz jetonu yok**. Uygulamada
-yapılacaklar:
+`firebase_messaging` bağlandı. Uygulama girişte Firebase'den jetonunu alıp
+`POST /devices`'a kaydediyor, jeton yenilendiğinde tekrar gönderiyor, çıkışta
+`DELETE /devices/{token}` ile geri veriyor. Bildirime dokunulduğunda ilgili
+ekrana gidiyor (`push_routing_test.dart` bunu doğruluyor).
 
-- `firebase_messaging` paketi
-- Girişte ve Firebase jetonu her yenilediğinde `POST /devices` *(uç hazır ve
-  canlıda test edildi: aynı jetonu ikinci kez kaydetmek satırı çoğaltmıyor,
-  taşıyor — bir telefon el değiştirdiğinde önceki kişinin bildirimleri yeni
-  kişiye gitmesin diye)*
-- Çıkışta `DELETE /devices/{token}`
-- iOS: `Runner.entitlements`'a `aps-environment`, `Info.plist`'e
-  `UIBackgroundModes → remote-notification`
-- Android: `POST_NOTIFICATIONS` izni (API 33+) ve izin isteme akışı
+iOS'ta `aps-environment = production` ve `UIBackgroundModes →
+remote-notification`, Android'de `POST_NOTIFICATIONS` izni ve Google Services
+Gradle eklentisi yerinde.
 
-### Yük neden `data-only`
+**İzin ilk açılışta değil, girişten sonra isteniyor.** Uygulamanın ne olduğunu
+bilmeyen birine gösterilen izin istemi, en güvenilir şekilde reddedilen
+istemdir.
 
-Gönderilen mesajda `notification` bloğu **yok**, yalnızca `data` var:
+---
+
+## 4. Yük neden hem `notification` hem `data` taşıyor
+
+Önce `data-only` denendi — sistemin geri kalanındaki kural buydu: sunucu tip
+ve kimlik gönderir, cümleyi istemci yazar, çünkü okuyanın dilini yalnızca o
+bilir.
+
+**iOS'ta bu kural işlemiyor.** Sadece veri taşıyan bir mesaj hiçbir şey
+çizmez, ve uygulama kapatıldıktan sonra teslim edileceğinin **garantisi bile
+yoktur**. Yalnızca uygulama açıkken gelen bir bildirim, bildirim değildir.
+
+Bu yüzden cihaz kaydolurken hangi dili okuduğunu söylüyor, banner o dilde
+yazılıyor (`PushWording.cs`), ve yanındaki `data` yönlendirmeyi taşıyor:
 
 ```json
-{ "type": "POSTLIKED", "actorId": "...", "targetId": "..." }
+{
+  "notification": { "title": "Arkadaşlık isteği",
+                    "body": "Ayşe sana arkadaşlık isteği gönderdi." },
+  "data": { "type": "FRIENDREQUEST", "actorId": "...", "targetId": "" }
+}
 ```
 
-`notification` bloğunu işletim sistemi çizer ve içindeki metni sunucunun
-yazması gerekir — sunucunun okuyanın dilini tahmin etmesi gerekir. `data-only`
-ile cümleyi uygulama kuruyor, tıpkı uygulama içi listede olduğu gibi. Aynı
-sebep, aynı çözüm.
-
-Bunun bedeli: bildirimi uygulama çizmek zorunda, yani arka planda bir yerel
-bildirim gösterilmesi gerekir (`flutter_local_notifications`). Alternatifi,
-her kullanıcıya kendi dilinde yazamayan bir sunucu.
+Sunucunun cümle yazdığı **tek yer** burası, ve isteyerek değil: banner'ı
+işletim sistemi çiziyor ve yalnızca kendisine gönderileni çizebiliyor.

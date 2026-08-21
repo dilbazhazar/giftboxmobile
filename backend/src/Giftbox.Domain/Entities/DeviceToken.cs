@@ -24,6 +24,17 @@ public class DeviceToken
 
     public DevicePlatform Platform { get; set; }
 
+    /// <summary>
+    /// The language this device reads, as a two-letter code.
+    /// </summary>
+    /// <remarks>
+    /// Kept because a push banner is drawn by the operating system from text
+    /// the server supplies, so the server has to know what language to write
+    /// in. The device is the only thing that knows, and registration is the
+    /// moment it can say so.
+    /// </remarks>
+    public string Language { get; set; } = "en";
+
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     /// <summary>Refreshed whenever the app registers it again.</summary>

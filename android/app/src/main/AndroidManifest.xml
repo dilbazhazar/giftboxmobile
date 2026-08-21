@@ -3,6 +3,9 @@
 
     <!-- Giftbox discovery and creation are location-based. Only foreground
          access is requested: the app never tracks the user in the background. -->
+    <!-- Android 13 and up ask before showing anything. Declared here and
+         requested at runtime; without it the app is silently muted. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 

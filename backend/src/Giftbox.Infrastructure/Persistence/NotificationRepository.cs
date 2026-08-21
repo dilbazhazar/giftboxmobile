@@ -83,6 +83,7 @@ public sealed class DeviceTokenRepository(GiftboxDbContext db) : IDeviceTokenRep
         Guid userId,
         string token,
         DevicePlatform platform,
+        string language,
         CancellationToken ct)
     {
         var existing = await db.DeviceTokens
@@ -95,12 +96,19 @@ public sealed class DeviceTokenRepository(GiftboxDbContext db) : IDeviceTokenRep
             // first person's notifications to the second person's phone.
             existing.UserId = userId;
             existing.Platform = platform;
+            existing.Language = language;
             existing.LastSeenAt = DateTimeOffset.UtcNow;
         }
         else
         {
             await db.DeviceTokens.AddAsync(
-                new DeviceToken { UserId = userId, Token = token, Platform = platform },
+                new DeviceToken
+                {
+                    UserId = userId,
+                    Token = token,
+                    Platform = platform,
+                    Language = language
+                },
                 ct);
         }
 

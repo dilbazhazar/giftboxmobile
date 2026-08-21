@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- "production" even for TestFlight: a build signed with a distribution
+	     profile talks to Apple's production APNs. Left on "development" it
+	     receives a token the production servers do not recognise, and push
+	     silently never arrives. -->
+	<key>aps-environment</key>
+	<string>production</string>
+
 	<!-- Without this the Sign in with Apple sheet never opens: the request
 	     fails with an unhelpful "not handled" and looks like a bug in the
 	     app. The capability has to be switched on for the App ID in Apple's

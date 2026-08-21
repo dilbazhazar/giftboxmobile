@@ -45,6 +45,13 @@
 	<!-- The app uses only HTTPS, which is exempt. Without this key every
 	     upload stops at "Missing Compliance" in App Store Connect and never
 	     reaches a tester. -->
+	<!-- A data-only push carries no banner, so the app has to be woken to
+	     draw one. Without this the message is delivered only when the user
+	     next opens the app, which is not a notification. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>GoogleMapsApiKey</key>

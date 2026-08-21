@@ -274,6 +274,7 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
                 .HasMaxLength(DeviceToken.MaxTokenLength)
                 .IsRequired();
             entity.Property(t => t.Platform).HasConversion<string>().HasMaxLength(12);
+            entity.Property(t => t.Language).HasMaxLength(8).IsRequired();
 
             // One row per device. Registering a token that already exists
             // moves it rather than adding a second.

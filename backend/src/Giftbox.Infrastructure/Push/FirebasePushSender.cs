@@ -35,12 +35,17 @@ public sealed class FirebaseOptions
 /// rather than the old server key. One request per device, because v1 removed
 /// the multicast endpoint.
 /// <para>
-/// The payload carries <c>data</c> only, never a <c>notification</c> block.
-/// That is deliberate: a notification block is drawn by the operating system
-/// with whatever text the server put in it, in whatever language the server
-/// guessed. Data-only hands the app the type and the ids and lets it write the
-/// sentence in the reader's own language — the same reason the API returns no
-/// sentences either.
+/// The payload carries a <c>notification</c> block as well as <c>data</c>.
+/// Data-only was tried first, to keep the wording on the client as everywhere
+/// else in this system — but it does not survive iOS: a data-only message
+/// draws nothing, and once the app has been closed it is not even guaranteed
+/// to be delivered. A notification that only arrives while the app is open is
+/// not a notification.
+/// </para>
+/// <para>
+/// So the device says what language it reads when it registers, the block is
+/// written in that language, and the <c>data</c> beside it still carries the
+/// type and the ids so a tap lands on the right screen.
 /// </para>
 /// <para>
 /// Unconfigured, this does nothing and says so once. Push is the last thing to
@@ -51,6 +56,7 @@ public sealed class FirebaseOptions
 public sealed class FirebasePushSender(
     IOptions<FirebaseOptions> options,
     IDeviceTokenRepository devices,
+    IUserRepository users,
     IHttpClientFactory httpClientFactory,
     ILogger<FirebasePushSender> logger) : IPushSender
 {
@@ -74,6 +80,13 @@ public sealed class FirebasePushSender(
         var tokens = await devices.ForUserAsync(recipientId, ct);
         if (tokens.Count == 0) return;
 
+        // The banner names whoever did it, so the name has to be looked up —
+        // an id in a notification tells the reader nothing.
+        var actor = await users.FindByIdAsync(actorId, ct);
+        var actorName = actor?.DisplayName is { Length: > 0 } name
+            ? name
+            : actor?.Username ?? string.Empty;
+
         string accessToken;
         try
         {
@@ -91,13 +104,19 @@ public sealed class FirebasePushSender(
 
         foreach (var device in tokens)
         {
+            var (title, text) = PushWording.For(type, actorName, device.Language);
+
             var body = JsonSerializer.Serialize(new
             {
                 message = new
                 {
                     token = device.Token,
+                    // Drawn by the operating system, in the language this
+                    // device said it reads.
+                    notification = new { title, body = text },
                     // Strings only: FCM refuses a data payload with any other
                     // kind of value, and does so per-message at send time.
+                    // This is what a tap is routed by.
                     data = new Dictionary<string, string>
                     {
                         ["type"] = type.ToString().ToUpperInvariant(),
@@ -108,16 +127,24 @@ public sealed class FirebasePushSender(
                     {
                         headers = new Dictionary<string, string>
                         {
-                            // Without this iOS may hold a data-only message
-                            // until it feels like delivering it.
                             ["apns-priority"] = "10"
                         },
                         payload = new
                         {
-                            aps = new { contentAvailable = 1, sound = "default" }
+                            aps = new { sound = "default" }
                         }
                     },
-                    android = new { priority = "HIGH" }
+                    android = new
+                    {
+                        priority = "HIGH",
+                        notification = new
+                        {
+                            // Android 8 and up drop a notification with no
+                            // channel, silently. This is the channel the app
+                            // creates on first run.
+                            channel_id = "giftbox_default"
+                        }
+                    }
                 }
             });
 

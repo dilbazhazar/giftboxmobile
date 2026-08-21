@@ -5,6 +5,7 @@ import '../../features/giftbox/data/giftbox_repository.dart';
 import '../../features/messages/data/chat_repository.dart';
 import '../../features/posts/data/post_repository.dart';
 import '../../features/profile/presentation/public_profile_screen.dart';
+import '../../features/notifications/data/push_service.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 
 /// Throws away every cached read when the signed-in person changes.
@@ -41,5 +42,10 @@ final sessionScopeProvider = Provider<void>((ref) {
     // Auto-disposing, so it only lingers while a wall is on screen — but a
     // profile open across a sign-out is exactly that case.
     ref.invalidate(postWallProvider);
+
+    // The device follows the person. Signing in registers this phone against
+    // the new account; signing out hands it back, so the next person to hold
+    // it does not receive the last person's notifications.
+    ref.read(pushServiceProvider).onIdentityChanged();
   });
 });

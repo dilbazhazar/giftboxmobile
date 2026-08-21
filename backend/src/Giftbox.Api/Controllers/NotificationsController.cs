@@ -65,7 +65,17 @@ public sealed class NotificationsController(
             _ => throw AppException.BadRequest(ErrorCodes.DeviceTokenInvalid)
         };
 
-        await devices.RegisterAsync(CurrentUserId, request.Token, platform, ct);
+        // Two letters, lowercased, and English when the device says nothing.
+        // Anything longer is a locale tag we have no translation for anyway.
+        var language = (request.Language ?? "en").Trim().ToLowerInvariant();
+        if (language.Length > 2) language = language[..2];
+
+        await devices.RegisterAsync(
+            CurrentUserId,
+            request.Token,
+            platform,
+            language,
+            ct);
         return NoContent();
     }
 

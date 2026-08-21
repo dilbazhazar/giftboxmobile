@@ -19,7 +19,11 @@ abstract interface class NotificationRepository {
   Future<void> markAllRead();
 
   /// Registers this device for push.
-  Future<void> registerDevice(String token);
+  ///
+  /// [language] is what the banner will be written in. The server draws no
+  /// text of its own anywhere else; a push banner is the exception, because
+  /// the operating system draws it and can only draw what it was sent.
+  Future<void> registerDevice(String token, {required String language});
 
   /// Forgets it, so the next person to hold this phone does not receive the
   /// last person's notifications.
@@ -65,13 +69,14 @@ class ApiNotificationRepository implements NotificationRepository {
   }
 
   @override
-  Future<void> registerDevice(String token) async {
+  Future<void> registerDevice(String token, {required String language}) async {
     try {
       await _dio.post<void>(
         '/devices',
         data: {
           'token': token,
           'platform': !kIsWeb && Platform.isIOS ? 'IOS' : 'ANDROID',
+          'language': language,
         },
       );
     } catch (e) {
@@ -102,7 +107,7 @@ class MockNotificationRepository implements NotificationRepository {
   Future<void> markAllRead() async {}
 
   @override
-  Future<void> registerDevice(String token) async {}
+  Future<void> registerDevice(String token, {required String language}) async {}
 
   @override
   Future<void> forgetDevice(String token) async {}

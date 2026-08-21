@@ -1,0 +1,64 @@
+using Giftbox.Domain.Entities;
+
+namespace Giftbox.Infrastructure.Push;
+
+/// <summary>
+/// What a push banner says.
+/// </summary>
+/// <remarks>
+/// The one place in the system where the server writes a sentence, and it is
+/// here under protest. Everywhere else — the API, the socket — the server
+/// sends a type and some ids and the client does the writing, because only
+/// the client knows the reader's language.
+/// <para>
+/// A push banner cannot work that way. On iOS it is drawn by the operating
+/// system from text inside the payload, and a data-only message shows nothing
+/// at all: it is not even guaranteed to be delivered once the app has been
+/// closed. Anything that must reach a phone in a pocket has to arrive with
+/// its words already written.
+/// </para>
+/// <para>
+/// So the device tells us its language when it registers, and this writes in
+/// that language. Short strings, no arguments beyond a name — the banner is a
+/// nudge towards the app, and the list inside it is where the detail lives.
+/// </para>
+/// </remarks>
+public static class PushWording
+{
+    public static (string Title, string Body) For(
+        NotificationType type,
+        string actorName,
+        string language)
+    {
+        var turkish = language.StartsWith("tr", StringComparison.OrdinalIgnoreCase);
+
+        return type switch
+        {
+            NotificationType.FriendRequest => turkish
+                ? ("Arkadaşlık isteği", $"{actorName} sana arkadaşlık isteği gönderdi.")
+                : ("Friend request", $"{actorName} sent you a friend request."),
+
+            NotificationType.FriendAccepted => turkish
+                ? ("Yeni arkadaş 🫂", $"{actorName} arkadaşlık isteğini kabul etti.")
+                : ("New friend 🫂", $"{actorName} accepted your friend request."),
+
+            NotificationType.MessageRequest => turkish
+                ? ("Mesaj isteği", $"{actorName} sana bir mesaj isteği gönderdi.")
+                : ("Message request", $"{actorName} sent you a message request."),
+
+            NotificationType.PostLiked => turkish
+                ? ("Yeni beğeni", $"{actorName} gönderini beğendi.")
+                : ("New like", $"{actorName} liked your post."),
+
+            NotificationType.GiftboxOpened => turkish
+                ? ("Giftbox açıldı 🎁", $"{actorName} giftbox'ını açtı.")
+                : ("Giftbox opened 🎁", $"{actorName} opened your Giftbox."),
+
+            // An enum value this build does not know. Saying something plain
+            // beats saying nothing, which is what an unhandled case would do.
+            _ => turkish
+                ? ("Giftbox", "Yeni bir bildirimin var.")
+                : ("Giftbox", "You have a new notification.")
+        };
+    }
+}

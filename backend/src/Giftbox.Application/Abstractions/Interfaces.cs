@@ -588,7 +588,12 @@ public interface IDeviceTokenRepository
     /// account signs in. Adding a row instead of moving one sends the first
     /// person's notifications to the second person's phone.
     /// </remarks>
-    Task RegisterAsync(Guid userId, string token, DevicePlatform platform, CancellationToken ct);
+    Task RegisterAsync(
+        Guid userId,
+        string token,
+        DevicePlatform platform,
+        string language,
+        CancellationToken ct);
 
     Task<IReadOnlyList<DeviceToken>> ForUserAsync(Guid userId, CancellationToken ct);
 
