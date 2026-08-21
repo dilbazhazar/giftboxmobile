@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -108,6 +109,58 @@ void main() {
       final settings = read('backend/src/Giftbox.Api/appsettings.json');
       expect(settings, contains('AppleAuth'));
       expect(settings, contains('com.dropgiftbox'));
+    });
+  });
+
+  group('the app icon', () {
+    test('the App Store icon is 1024 and carries no alpha', () {
+      // Apple refuses a transparent icon, and refuses it at upload time —
+      // after the whole build has already run.
+      final bytes = File(
+        'ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png',
+      ).readAsBytesSync();
+
+      final width = ByteData.sublistView(bytes, 16, 20).getUint32(0);
+      final height = ByteData.sublistView(bytes, 20, 24).getUint32(0);
+      final colourType = bytes[25];
+
+      expect(width, 1024);
+      expect(height, 1024);
+      // 2 is RGB. 4 and 6 carry alpha; 3 is a palette, which can carry tRNS.
+      expect(colourType, 2, reason: 'the icon must be opaque RGB');
+    });
+
+    test('every size the platforms ask for was generated', () {
+      final ios = Directory(
+        'ios/Runner/Assets.xcassets/AppIcon.appiconset',
+      ).listSync().where((f) => f.path.endsWith('.png'));
+      expect(ios.length, greaterThanOrEqualTo(15));
+
+      for (final density in const [
+        'mdpi',
+        'hdpi',
+        'xhdpi',
+        'xxhdpi',
+        'xxxhdpi',
+      ]) {
+        expect(
+          File('android/app/src/main/res/mipmap-$density/ic_launcher.png').existsSync(),
+          isTrue,
+          reason: '$density is missing',
+        );
+      }
+    });
+
+    test('android has an adaptive icon, not just a square', () {
+      // Without this the launcher draws a plain square on every modern
+      // Android and the icon looks a decade old.
+      final xml = File(
+        'android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml',
+      ).readAsStringSync();
+
+      expect(xml, contains('adaptive-icon'));
+      expect(xml, contains('ic_launcher_background'));
+      expect(xml, contains('ic_launcher_foreground'));
     });
   });
 

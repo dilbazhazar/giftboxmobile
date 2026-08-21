@@ -61,6 +61,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  # Generates every icon size both platforms ask for. A build-time tool, so
+  # it stays out of the shipped app.
+  flutter_launcher_icons: ^0.14.3
 
 flutter:
   uses-material-design: true
@@ -82,3 +85,32 @@ flutter:
           weight: 700
         - asset: assets/fonts/Inter-800.ttf
           weight: 800
+
+# App icon generation: `dart run flutter_launcher_icons`
+#
+# Sources live in `giftboxicon/` and are prepared once rather than left to the
+# generator: the artwork arrived at 512 and the App Store wants 1024, and
+# Android crops an adaptive icon hard enough that edge-to-edge artwork loses
+# its edges.
+flutter_launcher_icons:
+  # Edge to edge. iOS applies its own rounded mask, so a full-bleed square is
+  # what it wants.
+  image_path: "giftboxicon/appicon_1024.png"
+
+  ios: true
+  # Apple refuses an icon with an alpha channel, and refuses it at upload
+  # time — after the whole build has run.
+  remove_alpha_ios: true
+
+  android: "ic_launcher"
+  # The same picture at 88%, over a plate in the artwork's own background
+  # colour. Both layers share that colour, so the join cannot be seen.
+  #
+  # 88 rather than 100 because the generated ic_launcher.xml insets the
+  # foreground another 16% a side: the art ends up at ~60% of the adaptive
+  # canvas, filling most of Android's 66% safe zone without reaching its edge.
+  # Handing it full-bleed artwork instead would put the box corners exactly on
+  # the line the circular mask cuts.
+  adaptive_icon_background: "#222121"
+  adaptive_icon_foreground: "giftboxicon/adaptive_foreground.png"
+  min_sdk_android: 23
