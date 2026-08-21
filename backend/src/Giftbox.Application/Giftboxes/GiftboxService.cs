@@ -349,7 +349,8 @@ public sealed class GiftboxService(
                         v.ViewerId.ToString(),
                         v.Viewer?.Username ?? "unknown",
                         MediaMapper.ToResponse(v.Viewer),
-                        v.OpenedAt))
+                        v.OpenedAt,
+                        IsPremium: v.Viewer?.IsPremium ?? false))
                     .ToList()
                 : []);
     }

@@ -228,6 +228,11 @@ class _FriendList extends ConsumerWidget {
                     size: 44,
                     isOnline: friend.isOnline,
                     showOnlineDot: friend.isOnline,
+                    isPremium: friend.isPremium,
+                    // Presence lives in this corner on this list, so the tick
+                    // stays off for everyone on it — otherwise it would come
+                    // and go as people connect, which reads as a glitch.
+                    showPremiumTick: false,
                   ),
                 ),
               ),
@@ -324,6 +329,7 @@ class _RequestList extends ConsumerWidget {
                     media: request.avatar,
                     fallbackLabel: request.displayName,
                     size: 44,
+                    isPremium: request.isPremium,
                   ),
                 ),
               ),

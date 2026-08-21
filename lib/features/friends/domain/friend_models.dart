@@ -17,6 +17,7 @@ class Friend {
     this.state = FriendshipState.friends,
     this.isOnline = false,
     this.mutualCount = 0,
+    this.isPremium = false,
   });
 
   final String id;
@@ -26,6 +27,7 @@ class Friend {
   final FriendshipState state;
   final bool isOnline;
   final int mutualCount;
+  final bool isPremium;
 
   factory Friend.fromJson(Map<String, dynamic> json) => Friend(
     id: json['id'] as String,
@@ -38,6 +40,7 @@ class Friend {
     state: friendshipStateFromWire(json['state'] as String?),
     isOnline: json['isOnline'] as bool? ?? false,
     mutualCount: json['mutualCount'] as int? ?? 0,
+    isPremium: json['isPremium'] as bool? ?? false,
   );
 
   Friend copyWith({bool? isOnline, FriendshipState? state}) => Friend(
@@ -48,6 +51,7 @@ class Friend {
     state: state ?? this.state,
     isOnline: isOnline ?? this.isOnline,
     mutualCount: mutualCount,
+    isPremium: isPremium,
   );
 }
 

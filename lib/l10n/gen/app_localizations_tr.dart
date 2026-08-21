@@ -1083,7 +1083,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notifications => 'Bildirimler';
 
   @override
-  String get premiumTagline => 'Şehrin Hakimi Ol';
+  String get premiumTagline => 'ile Şehrin Hakimi Ol';
 
   @override
   String get premiumClose => 'Kapat';

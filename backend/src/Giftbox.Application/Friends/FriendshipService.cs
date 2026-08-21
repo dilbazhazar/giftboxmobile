@@ -282,7 +282,8 @@ public sealed class FriendshipService(
                 // Presence arrives with the realtime hub. Until it does this
                 // stays false rather than being guessed from a last-seen
                 // column that nothing updates.
-                IsOnline: false))
+                IsOnline: false,
+                IsPremium: u.IsPremium))
             .ToList();
 
         return new FriendListResponse(
@@ -303,7 +304,8 @@ public sealed class FriendshipService(
                 r.Other.DisplayName,
                 MediaMapper.ToResponse(r.Other),
                 r.MutualCount,
-                r.Friendship.CreatedAt)).ToList());
+                r.Friendship.CreatedAt,
+                IsPremium: r.Other.IsPremium)).ToList());
     }
 
     /// <summary>Someone else's profile, as the caller is allowed to see it.</summary>

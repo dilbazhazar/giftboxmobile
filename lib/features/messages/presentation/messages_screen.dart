@@ -262,6 +262,8 @@ class _RequestCard extends ConsumerWidget {
                 media: request.peer.avatar,
                 fallbackLabel: request.peer.displayName,
                 size: 44,
+                isPremium: request.peer.isPremium,
+                showPremiumTick: false,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -429,6 +431,8 @@ class _ConversationTile extends ConsumerWidget {
               size: 48,
               isOnline: conversation.peer.isOnline,
               showOnlineDot: conversation.peer.isOnline,
+              isPremium: conversation.peer.isPremium,
+              showPremiumTick: false,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(

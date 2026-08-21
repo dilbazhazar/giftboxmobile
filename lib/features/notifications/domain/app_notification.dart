@@ -35,12 +35,14 @@ class NotificationActor {
     required this.username,
     this.displayName,
     this.avatar,
+    this.isPremium = false,
   });
 
   final String id;
   final String username;
   final String? displayName;
   final Media? avatar;
+  final bool isPremium;
 
   String get name => displayName?.isNotEmpty == true ? displayName! : username;
 
@@ -52,6 +54,7 @@ class NotificationActor {
         avatar: json['avatar'] == null
             ? null
             : Media.fromJson(json['avatar'] as Map<String, dynamic>),
+        isPremium: json['isPremium'] as bool? ?? false,
       );
 }
 

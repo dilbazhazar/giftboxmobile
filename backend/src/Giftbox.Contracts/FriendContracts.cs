@@ -18,7 +18,8 @@ public record FriendResponse(
     string? DisplayName,
     MediaResponse? Avatar,
     string State,
-    bool IsOnline);
+    bool IsOnline,
+    bool IsPremium);
 
 public record FriendListResponse(List<FriendResponse> Items, string? NextCursor);
 
@@ -51,7 +52,8 @@ public record FriendRequestResponse(
     string? DisplayName,
     MediaResponse? Avatar,
     int MutualCount,
-    DateTimeOffset RequestedAt);
+    DateTimeOffset RequestedAt,
+    bool IsPremium);
 
 public record FriendRequestListResponse(List<FriendRequestResponse> Items);
 

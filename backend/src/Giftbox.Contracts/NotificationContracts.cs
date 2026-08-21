@@ -5,7 +5,8 @@ public record NotificationActorResponse(
     string Id,
     string Username,
     string? DisplayName,
-    MediaResponse? Avatar);
+    MediaResponse? Avatar,
+    bool IsPremium);
 
 /// <summary>
 /// One line in the list.

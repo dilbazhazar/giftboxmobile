@@ -259,6 +259,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   media: conversation?.peer.avatar,
                   fallbackLabel: conversation?.peer.displayName,
                   size: 36,
+                  isPremium: conversation?.peer.isPremium ?? false,
+                  showPremiumTick: false,
                 ),
               ),
             ),

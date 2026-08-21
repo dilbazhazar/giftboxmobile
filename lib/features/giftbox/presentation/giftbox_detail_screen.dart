@@ -422,6 +422,7 @@ class _InfoPanel extends ConsumerWidget {
                         media: giftbox.creator.avatar,
                         fallbackLabel: giftbox.creator.username,
                         size: 40,
+                        isPremium: giftbox.isPremiumCreator,
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Column(
@@ -574,6 +575,10 @@ class _ViewerSummary extends StatelessWidget {
                     size: 26,
                     borderColor: palette.background,
                     borderWidth: 2,
+                    isPremium: giftbox.viewers[i].isPremium,
+                    // These overlap each other. A badge at 26px would land
+                    // under the next face and read as a smudge.
+                    showPremiumTick: false,
                   ),
                 ),
             ],

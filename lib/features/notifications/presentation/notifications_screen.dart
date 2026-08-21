@@ -276,6 +276,8 @@ class _PendingRequests extends StatelessWidget {
                           media: faces[i].avatar,
                           fallbackLabel: '${faces[i].displayName}',
                           size: faces.length > 1 ? 38 : 46,
+                          isPremium: faces[i].isPremium,
+                          showPremiumTick: faces.length == 1,
                         ),
                       ),
                     ),

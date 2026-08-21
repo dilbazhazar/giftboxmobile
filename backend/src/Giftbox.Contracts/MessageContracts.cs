@@ -14,7 +14,8 @@ public record ChatPeerResponse(
     string? DisplayName,
     MediaResponse? Avatar,
     bool IsOnline,
-    DateTimeOffset? LastSeenAt);
+    DateTimeOffset? LastSeenAt,
+    bool IsPremium);
 
 /// <summary>One person's reaction, told from the reader's side.</summary>
 public record MessageReactionResponse(string Emoji, string UserId, bool IsMine);

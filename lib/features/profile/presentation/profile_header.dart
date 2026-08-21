@@ -69,10 +69,12 @@ class ProfileHeader extends StatelessWidget {
       media: avatar,
       fallbackLabel: displayName,
       size: avatarSize,
-      // A hairline in the page's own border colour. A brand ring here reads
-      // as a status badge on a photo that carries no status.
+      // A hairline in the page's own border colour, until there is a status
+      // to carry — at which point the ring becomes the status and this gives
+      // way to it inside UserAvatar.
       borderColor: palette.border,
       borderWidth: 1,
+      isPremium: isPremium,
     );
 
     if (avatarHeroTag != null) {
@@ -139,10 +141,9 @@ class ProfileHeader extends StatelessWidget {
                   ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
-              if (isPremium) ...[
-                const SizedBox(width: 4),
-                Icon(Icons.workspace_premium, size: 17, color: palette.primary),
-              ],
+              // The badge used to sit here. It moved to the picture, which
+              // is the part of a person that appears on every screen — a
+              // name does not follow them into a Giftbox or onto a Post.
             ],
           ),
           if (bio != null && bio!.trim().isNotEmpty) ...[

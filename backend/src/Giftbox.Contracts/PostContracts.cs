@@ -6,7 +6,8 @@ public record PostAuthorResponse(
     string Id,
     string Username,
     string? DisplayName,
-    MediaResponse? Avatar);
+    MediaResponse? Avatar,
+    bool IsPremium);
 
 /// <summary>
 /// A Post as the caller sees it.

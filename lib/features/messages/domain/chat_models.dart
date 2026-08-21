@@ -203,6 +203,7 @@ class ChatPeer {
     this.avatar,
     this.isOnline = false,
     this.lastSeenAt,
+    this.isPremium = false,
   });
 
   final String id;
@@ -211,6 +212,7 @@ class ChatPeer {
   final Media? avatar;
   final bool isOnline;
   final DateTime? lastSeenAt;
+  final bool isPremium;
 
   factory ChatPeer.fromJson(Map<String, dynamic> json) => ChatPeer(
     id: json['id'] as String,
@@ -223,6 +225,7 @@ class ChatPeer {
     lastSeenAt: json['lastSeenAt'] == null
         ? null
         : DateTime.parse(json['lastSeenAt'] as String).toLocal(),
+    isPremium: json['isPremium'] as bool? ?? false,
   );
 
   ChatPeer copyWith({bool? isOnline}) => ChatPeer(
@@ -232,5 +235,6 @@ class ChatPeer {
     avatar: avatar,
     isOnline: isOnline ?? this.isOnline,
     lastSeenAt: lastSeenAt,
+    isPremium: isPremium,
   );
 }

@@ -234,7 +234,8 @@ public sealed class NotificationService(
                     a.Id.ToString(),
                     a.Username,
                     a.DisplayName,
-                    MediaMapper.ToResponse(a)))
+                    MediaMapper.ToResponse(a),
+                    IsPremium: a.IsPremium))
                 .ToList(),
             actors.Count,
             newest.TargetId?.ToString(),

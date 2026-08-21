@@ -239,6 +239,7 @@ class _Header extends StatelessWidget {
                       media: post.author.avatar,
                       fallbackLabel: post.author.name,
                       size: 34,
+                      isPremium: post.author.isPremium,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Flexible(

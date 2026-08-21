@@ -2069,7 +2069,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumTagline.
   ///
   /// In tr, this message translates to:
-  /// **'Şehrin Hakimi Ol'**
+  /// **'ile Şehrin Hakimi Ol'**
   String get premiumTagline;
 
   /// No description provided for @premiumClose.

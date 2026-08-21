@@ -97,6 +97,11 @@ class _PremiumMapEntryState extends State<PremiumMapEntry>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     PremiumWordmark(fontSize: fontSize),
+                    // The line under it completes a sentence — "PREMIUM ile
+                    // şehrin hakimi ol" — so once somebody has premium there
+                    // is no sentence left to finish. The wordmark stands on
+                    // its own as a label rather than an invitation.
+                    if (!widget.isPremium) ...[
                     const SizedBox(height: 3),
                     Text(
                       l10n.premiumTagline,
@@ -120,6 +125,7 @@ class _PremiumMapEntryState extends State<PremiumMapEntry>
                         ],
                       ),
                     ),
+                    ],
                   ],
                 ),
               );

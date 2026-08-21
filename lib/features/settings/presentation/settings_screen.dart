@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../premium/data/premium_controller.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -52,6 +53,9 @@ class SettingsScreen extends ConsumerWidget {
                     media: user?.avatar,
                     fallbackLabel: user?.displayName,
                     size: 30,
+                    // Through the provider rather than off the user, so a
+                    // purchase shows here before the next profile fetch.
+                    isPremium: ref.watch(isPremiumProvider),
                   ),
                   title: l10n.myProfile,
                   subtitle: user == null ? null : '@${user.username}',

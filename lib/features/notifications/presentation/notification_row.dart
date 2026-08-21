@@ -161,6 +161,10 @@ class _Faces extends StatelessWidget {
                     media: actors[i].avatar,
                     fallbackLabel: actors[i].name,
                     size: stacked ? size - 8 : size,
+                    isPremium: actors[i].isPremium,
+                    // Stacked faces overlap; a badge would sit under the one
+                    // in front of it.
+                    showPremiumTick: !stacked,
                   ),
                 ),
               ),

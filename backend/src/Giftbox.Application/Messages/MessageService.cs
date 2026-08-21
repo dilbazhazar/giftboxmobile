@@ -835,7 +835,12 @@ public sealed class MessageService(
                     // Presence lands with the realtime hub; until then this is
                     // false rather than a guess nothing keeps up to date.
                     IsOnline: false,
-                    LastSeenAt: null),
+                    LastSeenAt: null,
+                    // Sent even while the two are apart, unlike the avatar:
+                    // premium is not something a blocked person learns about
+                    // the other, it is something the ring is drawn from and
+                    // there is no avatar to draw it around.
+                    IsPremium: peer?.IsPremium ?? false),
                 WireKind(c, userId),
                 Preview(last),
                 (last?.Kind ?? MessageKind.Text).ToString().ToUpperInvariant(),
@@ -1020,7 +1025,8 @@ public readonly record struct ThreadMarks(
         user?.DisplayName,
         MediaMapper.ToResponse(user),
         IsOnline: false,
-        LastSeenAt: null);
+        LastSeenAt: null,
+        IsPremium: user?.IsPremium ?? false);
 
     /// <summary>
     /// How far a message got, from the sender's side.

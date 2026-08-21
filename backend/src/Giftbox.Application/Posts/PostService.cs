@@ -252,7 +252,8 @@ public sealed class PostService(
                 post.AuthorId.ToString(),
                 post.Author?.Username ?? string.Empty,
                 post.Author?.DisplayName,
-                MediaMapper.ToResponse(post.Author)),
+                MediaMapper.ToResponse(post.Author),
+                IsPremium: post.Author?.IsPremium ?? false),
             post.Caption,
             post.CreatedAt,
             post.Media

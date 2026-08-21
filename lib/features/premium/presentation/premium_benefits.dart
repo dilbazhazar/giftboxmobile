@@ -37,7 +37,9 @@ class PremiumBenefits extends StatelessWidget {
         premium: l10n.premiumValuePremiumRadius(PremiumBenefit.radiusKm),
       ),
       _BenefitRow(
-        icon: const Icon(Icons.workspace_premium, size: 22),
+        // The same mark the badge itself uses, so the row and the thing it
+        // describes are recognisably one thing.
+        icon: const Icon(Icons.verified, size: 22),
         title: l10n.premiumBenefitBadge,
         body: l10n.premiumBenefitBadgeBody,
         free: l10n.premiumValueNone,

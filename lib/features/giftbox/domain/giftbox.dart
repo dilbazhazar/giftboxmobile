@@ -128,12 +128,14 @@ class GiftboxViewer {
     required this.username,
     required this.openedAt,
     this.avatar,
+    this.isPremium = false,
   });
 
   final String id;
   final String username;
   final DateTime openedAt;
   final Media? avatar;
+  final bool isPremium;
 
   factory GiftboxViewer.fromJson(Map<String, dynamic> json) => GiftboxViewer(
     id: json['id'] as String,
@@ -142,6 +144,7 @@ class GiftboxViewer {
     avatar: json['avatar'] == null
         ? null
         : Media.fromJson(json['avatar'] as Map<String, dynamic>),
+    isPremium: json['isPremium'] as bool? ?? false,
   );
 }
 

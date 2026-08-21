@@ -29,7 +29,8 @@ public record GiftboxViewerResponse(
     string Id,
     string Username,
     MediaResponse? Avatar,
-    DateTimeOffset OpenedAt);
+    DateTimeOffset OpenedAt,
+    bool IsPremium);
 
 public record GiftboxResponse(
     string Id,
