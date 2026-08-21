@@ -16,6 +16,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../media/domain/media.dart';
 import '../../friends/data/friendship_repository.dart';
 import '../../profile/presentation/public_profile_screen.dart';
+import '../../notifications/data/notification_controller.dart';
 
 /// Matches the chat route, so the open thread can be read off the router.
 final _chatRoute = RegExp(r'^/chat/([^/]+)$');
@@ -120,6 +121,12 @@ class ChatRealtime {
         _onPresence(event.payload);
       case RealtimeEvent.conversation:
         _onConversationChanged(event.payload);
+      case RealtimeEvent.notification:
+        // The socket says only that something arrived. The list itself is
+        // read from the API, which is the only place that knows how several
+        // events collapse into one line — a socket that carried the line
+        // would have to duplicate that and would drift from it.
+        _ref.read(notificationControllerProvider.notifier).onRealtimeEvent();
       case RealtimeEvent.friendship:
         _onFriendshipChanged();
     }

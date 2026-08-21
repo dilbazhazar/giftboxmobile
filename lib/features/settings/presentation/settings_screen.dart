@@ -111,6 +111,17 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 SettingsTile(
+                  icon: Icons.notifications_active_outlined,
+                  title: l10n.inAppSound,
+                  subtitle: l10n.inAppSoundBody,
+                  trailing: Switch(
+                    value: settings.appSound,
+                    onChanged: (value) => ref
+                        .read(settingsControllerProvider.notifier)
+                        .setAppSound(value),
+                  ),
+                ),
+                SettingsTile(
                   icon: Icons.volume_up_outlined,
                   title: l10n.tapSound,
                   subtitle: l10n.tapSoundBody,

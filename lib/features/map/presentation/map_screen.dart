@@ -22,6 +22,7 @@ import '../../giftbox/domain/giftbox.dart';
 import '../data/map_styles.dart';
 import '../data/marker_icon_factory.dart';
 import '../domain/marker_cluster.dart';
+import '../../notifications/data/notification_controller.dart';
 import 'giftbox_ring.dart';
 import 'hotspot_flame.dart';
 import '../../friends/data/friendship_repository.dart';
@@ -497,8 +498,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     false,
                 onFriends: () => context.push(AppRoutes.friends),
                 onMenu: () => context.push(AppRoutes.settings),
-                onNotifications: () =>
-                    AppFeedback.info(context, l10n.notifications),
+                unreadNotifications: ref.watch(
+                  unreadNotificationCountProvider,
+                ),
+                onNotifications: () => context.push(AppRoutes.notifications),
               ),
 
               Positioned(
@@ -582,6 +585,7 @@ class _TopBar extends StatelessWidget {
     required this.onRefresh,
     required this.refreshing,
     required this.hasFriendRequests,
+    required this.unreadNotifications,
   });
 
   final VoidCallback onMenu;
@@ -590,6 +594,9 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onRefresh;
   final bool refreshing;
   final bool hasFriendRequests;
+
+  /// How many are waiting behind the bell. Zero lights nothing.
+  final int unreadNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -639,7 +646,9 @@ class _TopBar extends StatelessWidget {
                 CircleIconButton(
                   icon: Icons.notifications_none,
                   tooltip: l10n.notifications,
-                  badge: true,
+                  // Was lit unconditionally, which taught the eye to ignore
+                  // it. A badge that is always on says nothing.
+                  badge: unreadNotifications > 0,
                   onPressed: onNotifications,
                 ),
               ],

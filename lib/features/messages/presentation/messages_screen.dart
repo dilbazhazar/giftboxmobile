@@ -27,12 +27,31 @@ class MessagesScreen extends ConsumerStatefulWidget {
   ConsumerState<MessagesScreen> createState() => _MessagesScreenState();
 }
 
+/// Asks the inbox to open on its requests tab.
+///
+/// A one-shot rather than a route: requests are a tab inside the inbox, not a
+/// screen of their own, and giving them a URL would put a second address on
+/// the same place. Whoever sets it hands over the intent; the screen honours
+/// it once and clears it, so coming back later lands on the inbox again.
+final openMessageRequestsProvider = StateProvider<bool>((ref) => false);
+
 class _MessagesScreenState extends ConsumerState<MessagesScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 2,
     vsync: this,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!ref.read(openMessageRequestsProvider)) return;
+      _tabController.index = 1;
+      ref.read(openMessageRequestsProvider.notifier).state = false;
+    });
+  }
   final _searchController = TextEditingController();
   String _query = '';
 

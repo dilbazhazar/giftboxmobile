@@ -81,6 +81,10 @@ ExportOptions.plist
 **/bin/
 **/obj/
 
+# Source audio, kept beside the project. What the app ships lives in
+# assets/sound/ and is derived from these.
+/sound/
+
 # Files that landed in the project folder but are not part of it.
 wiztree_*.exe
 /8295fff1-328e-4131-8914-e36ebee2a25e.png

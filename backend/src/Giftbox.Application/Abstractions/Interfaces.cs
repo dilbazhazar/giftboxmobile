@@ -285,6 +285,15 @@ public interface IChatNotifier
     /// REST. Putting data in the event would create a second source of truth
     /// that can disagree with the first.
     /// </remarks>
+    /// <summary>
+    /// Tells someone their notification list has changed.
+    /// </summary>
+    /// <remarks>
+    /// Carries nothing but the fact. The list is read from the API, which is
+    /// the only place that knows how several events collapse into one line.
+    /// </remarks>
+    Task NotificationAsync(Guid userId, CancellationToken ct);
+
     Task ConversationChangedAsync(
         Guid userId,
         string conversationId,
@@ -530,4 +539,77 @@ public interface IPostRepository
     /// time, because the row already exists.
     /// </remarks>
     Task<int> SetLikeAsync(Guid postId, Guid userId, bool liked, CancellationToken ct);
+}
+
+public interface INotificationRepository
+{
+    /// <summary>One person's notifications, newest first.</summary>
+    Task<IReadOnlyList<Notification>> ForRecipientAsync(
+        Guid recipientId,
+        Guid? before,
+        int limit,
+        CancellationToken ct);
+
+    /// <summary>
+    /// Whether this exact thing has already been recorded.
+    /// </summary>
+    /// <remarks>
+    /// What stops liking, unliking and liking again from ringing someone's
+    /// phone three times.
+    /// </remarks>
+    Task<bool> ExistsAsync(
+        Guid recipientId,
+        Guid actorId,
+        NotificationType type,
+        Guid? targetId,
+        CancellationToken ct);
+
+    Task AddAsync(Notification notification, CancellationToken ct);
+
+    /// <summary>Drops a pending line once it has been answered.</summary>
+    Task<int> RemoveAsync(
+        Guid recipientId,
+        Guid actorId,
+        NotificationType type,
+        CancellationToken ct);
+
+    Task<int> MarkAllReadAsync(Guid recipientId, CancellationToken ct);
+
+    Task<int> UnreadCountAsync(Guid recipientId, CancellationToken ct);
+}
+
+public interface IDeviceTokenRepository
+{
+    /// <summary>
+    /// Records a device against a person, taking it from whoever held it.
+    /// </summary>
+    /// <remarks>
+    /// Tokens move between accounts when a phone is handed over or a second
+    /// account signs in. Adding a row instead of moving one sends the first
+    /// person's notifications to the second person's phone.
+    /// </remarks>
+    Task RegisterAsync(Guid userId, string token, DevicePlatform platform, CancellationToken ct);
+
+    Task<IReadOnlyList<DeviceToken>> ForUserAsync(Guid userId, CancellationToken ct);
+
+    /// <summary>Forgets a token Firebase has told us is dead.</summary>
+    Task RemoveAsync(string token, CancellationToken ct);
+}
+
+/// <summary>
+/// Sends a push to whatever devices a person has.
+/// </summary>
+/// <remarks>
+/// Separate from <see cref="IChatNotifier"/> because the two answer different
+/// questions: the socket reaches an app that is open, push reaches a phone in
+/// a pocket. Something that matters has to do both.
+/// </remarks>
+public interface IPushSender
+{
+    Task SendAsync(
+        Guid recipientId,
+        NotificationType type,
+        Guid actorId,
+        Guid? targetId,
+        CancellationToken ct);
 }

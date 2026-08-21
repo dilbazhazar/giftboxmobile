@@ -1940,6 +1940,114 @@ abstract class AppLocalizations {
   /// **'Kısa bir şey yaz'**
   String get bioHint;
 
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get notificationsTitle;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bildirim yok'**
+  String get noNotifications;
+
+  /// No description provided for @noNotificationsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biri seni eklediğinde, gönderini beğendiğinde ya da giftbox\'ını açtığında burada görürsün.'**
+  String get noNotificationsBody;
+
+  /// No description provided for @notifiedFriendRequest.
+  ///
+  /// In tr, this message translates to:
+  /// **'sana arkadaşlık isteği gönderdi.'**
+  String get notifiedFriendRequest;
+
+  /// No description provided for @notifiedFriendAccepted.
+  ///
+  /// In tr, this message translates to:
+  /// **'arkadaşlık isteğini kabul etti 🫂'**
+  String get notifiedFriendAccepted;
+
+  /// No description provided for @notifiedMessageRequest.
+  ///
+  /// In tr, this message translates to:
+  /// **'sana bir mesaj isteği gönderdi.'**
+  String get notifiedMessageRequest;
+
+  /// No description provided for @notifiedPostLiked.
+  ///
+  /// In tr, this message translates to:
+  /// **'gönderini beğendi.'**
+  String get notifiedPostLiked;
+
+  /// No description provided for @notifiedGiftboxOpened.
+  ///
+  /// In tr, this message translates to:
+  /// **'giftbox\'ını açtı 🎁'**
+  String get notifiedGiftboxOpened;
+
+  /// No description provided for @notifiedSomething.
+  ///
+  /// In tr, this message translates to:
+  /// **'bir şey yaptı.'**
+  String get notifiedSomething;
+
+  /// No description provided for @twoPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'{first} ve {second}'**
+  String twoPeople(Object first, Object second);
+
+  /// No description provided for @oneAndOthers.
+  ///
+  /// In tr, this message translates to:
+  /// **'{first} ve {count} diğer kişi'**
+  String oneAndOthers(Object first, int count);
+
+  /// No description provided for @twoAndOthers.
+  ///
+  /// In tr, this message translates to:
+  /// **'{first}, {second} ve {count} diğer kişi'**
+  String twoAndOthers(Object first, Object second, int count);
+
+  /// No description provided for @pendingFriendRequests.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlık İstekleri'**
+  String get pendingFriendRequests;
+
+  /// No description provided for @pendingFriendRequestsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{first} + {count} diğer'**
+  String pendingFriendRequestsBody(Object first, int count);
+
+  /// No description provided for @lastSevenDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 7 gün'**
+  String get lastSevenDays;
+
+  /// No description provided for @earlier.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha önce'**
+  String get earlier;
+
+  /// No description provided for @inAppSound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama İçi Bildirim Sesi'**
+  String get inAppSound;
+
+  /// No description provided for @inAppSoundBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bir bildirim geldiğinde ve listeler yenilendiğinde kısa bir ses çalar.'**
+  String get inAppSoundBody;
+
   /// No description provided for @retry.
   ///
   /// In tr, this message translates to:

@@ -1,6 +1,7 @@
 using Giftbox.Application.Abstractions;
 using Giftbox.Application.Errors;
 using Giftbox.Application.MediaAssets;
+using Giftbox.Application.Notifications;
 using Giftbox.Contracts;
 using Giftbox.Domain.Entities;
 using Microsoft.Extensions.Logging;
@@ -21,6 +22,7 @@ public sealed class PostService(
     IUserRepository users,
     IUserBlockRepository blocks,
     IReportRepository reports,
+    NotificationService notifications,
     IUnitOfWork unitOfWork,
     ILogger<PostService> logger)
 {
@@ -169,6 +171,19 @@ public sealed class PostService(
     {
         var row = await LoadVisibleAsync(userId, id, ct);
         var count = await posts.SetLikeAsync(id, userId, liked, ct);
+
+        // Only on the way in. Taking a like back does not withdraw the fact
+        // that it was given, and re-giving it does not ring the phone twice —
+        // the notification layer keeps one per person per Post.
+        if (liked)
+        {
+            await notifications.RaiseAsync(
+                row.Post.AuthorId,
+                userId,
+                NotificationType.PostLiked,
+                row.Post.Id,
+                ct);
+        }
 
         return new PostLikeResponse(row.Post.Id.ToString(), count, liked);
     }

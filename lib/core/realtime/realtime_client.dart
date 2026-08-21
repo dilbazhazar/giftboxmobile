@@ -186,6 +186,11 @@ class RealtimeEvent {
   static const friendship = 'friendship';
   static const typing = 'typing';
   static const presence = 'presence';
+
+  /// Something arrived for the bell. Carries no payload on purpose —
+  /// the list is read from the API, which is the only place that knows
+  /// how several events collapse into one line.
+  static const notification = 'notification';
 }
 
 final realtimeClientProvider = Provider<RealtimeClient>((ref) {

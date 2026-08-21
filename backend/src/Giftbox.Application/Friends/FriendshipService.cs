@@ -1,5 +1,6 @@
 using Giftbox.Application.Abstractions;
 using Giftbox.Application.Errors;
+using Giftbox.Application.Notifications;
 using Giftbox.Application.MediaAssets;
 using Giftbox.Contracts;
 using Giftbox.Domain.Entities;
@@ -22,6 +23,7 @@ public sealed class FriendshipService(
     IUserRepository users,
     IGiftboxRepository giftboxes,
     IPostRepository posts,
+    NotificationService notifications,
     IConversationRepository conversations,
     IChatNotifier notifier,
     IUnitOfWork unitOfWork)
@@ -78,6 +80,12 @@ public sealed class FriendshipService(
 
         // The badge on their map lights up now, not on their next refresh.
         await notifier.FriendshipChangedAsync(targetId, ct);
+        await notifications.RaiseAsync(
+            targetId,
+            userId,
+            NotificationType.FriendRequest,
+            targetId: null,
+            ct);
 
         return State(friendship, userId);
     }
@@ -106,6 +114,12 @@ public sealed class FriendshipService(
         await unitOfWork.SaveChangesAsync(ct);
 
         await notifier.FriendshipChangedAsync(existing.OtherId(userId), ct);
+        await notifications.RaiseAsync(
+            existing.OtherId(userId),
+            userId,
+            NotificationType.FriendRequest,
+            targetId: null,
+            ct);
 
         return State(existing, userId);
     }
@@ -132,6 +146,14 @@ public sealed class FriendshipService(
         // changing your mind about asking says nothing about the other person.
         friendships.Remove(existing);
         await unitOfWork.SaveChangesAsync(ct);
+
+        // And no trace in their notifications either. A request that has been
+        // taken back is not a decision anyone still has to make.
+        await notifications.WithdrawAsync(
+            targetId,
+            userId,
+            NotificationType.FriendRequest,
+            ct);
 
         return new FriendshipStateResponse(StateNone);
     }
@@ -165,6 +187,20 @@ public sealed class FriendshipService(
         // giftbox they found you through — learn without being reopened.
         await notifier.FriendshipChangedAsync(requesterId, ct);
 
+        // Their question has been answered, so it stops being a question, and
+        // the answer is worth telling them.
+        await notifications.WithdrawAsync(
+            userId,
+            requesterId,
+            NotificationType.FriendRequest,
+            ct);
+        await notifications.RaiseAsync(
+            requesterId,
+            userId,
+            NotificationType.FriendAccepted,
+            targetId: null,
+            ct);
+
         return State(existing, userId);
     }
 
@@ -185,6 +221,13 @@ public sealed class FriendshipService(
         await unitOfWork.SaveChangesAsync(ct);
 
         await notifier.FriendshipChangedAsync(requesterId, ct);
+
+        // Refused is still answered: it leaves their list either way.
+        await notifications.WithdrawAsync(
+            userId,
+            requesterId,
+            NotificationType.FriendRequest,
+            ct);
 
         return new FriendshipStateResponse(StateNone);
     }

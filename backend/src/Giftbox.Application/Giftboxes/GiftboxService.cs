@@ -1,5 +1,6 @@
 using Giftbox.Application.Abstractions;
 using Giftbox.Application.Errors;
+using Giftbox.Application.Notifications;
 using Giftbox.Application.MediaAssets;
 using Giftbox.Contracts;
 using Giftbox.Domain.Entities;
@@ -28,7 +29,8 @@ public sealed class GiftboxService(
     IFriendshipRepository friendships,
     IUserRepository users,
     IMediaRepository media,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    NotificationService notifications)
 {
     /// <summary>Giftboxes the viewer may see, nearest first.</summary>
     public async Task<GiftboxListResponse> NearbyAsync(
@@ -178,6 +180,16 @@ public sealed class GiftboxService(
             await giftboxes.RecordViewAsync(giftboxId, userId, ct);
             await unitOfWork.SaveChangesAsync(ct);
             giftbox = await giftboxes.FindAsync(giftboxId, ct)!;
+
+            // Somebody walked to it. That is the whole point of the product
+            // and the creator should hear about it — once per person, which
+            // the notification layer already guarantees.
+            await notifications.RaiseAsync(
+                giftbox!.CreatorId,
+                userId,
+                NotificationType.GiftboxOpened,
+                giftboxId,
+                ct);
         }
 
         return Map(

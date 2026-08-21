@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../feedback/app_haptics.dart';
+import '../feedback/app_sounds.dart';
 import '../storage/app_preferences.dart';
 
 /// Overridden in `main()` once SharedPreferences has been loaded.
@@ -17,6 +18,7 @@ class AppSettings {
     required this.locale,
     required this.haptics,
     required this.tapSound,
+    required this.appSound,
   });
 
   final ThemeMode themeMode;
@@ -26,6 +28,7 @@ class AppSettings {
 
   final bool haptics;
   final bool tapSound;
+  final bool appSound;
 
   AppSettings copyWith({
     ThemeMode? themeMode,
@@ -33,12 +36,14 @@ class AppSettings {
     bool clearLocale = false,
     bool? haptics,
     bool? tapSound,
+    bool? appSound,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
       locale: clearLocale ? null : (locale ?? this.locale),
       haptics: haptics ?? this.haptics,
       tapSound: tapSound ?? this.tapSound,
+      appSound: appSound ?? this.appSound,
     );
   }
 }
@@ -51,6 +56,7 @@ class SettingsController extends StateNotifier<AppSettings> {
           locale: _prefs.localeCode == null ? null : Locale(_prefs.localeCode!),
           haptics: _prefs.hapticsEnabled,
           tapSound: _prefs.tapSoundEnabled,
+          appSound: _prefs.appSoundEnabled,
         ),
       ) {
     // Pushed into the feedback layer rather than read from it: haptics fire
@@ -60,6 +66,7 @@ class SettingsController extends StateNotifier<AppSettings> {
       haptics: _prefs.hapticsEnabled,
       sounds: _prefs.tapSoundEnabled,
     );
+    AppSounds.configure(enabled: _prefs.appSoundEnabled);
   }
 
   final AppPreferences _prefs;
@@ -95,6 +102,15 @@ class SettingsController extends StateNotifier<AppSettings> {
     AppHaptics.configure(haptics: state.haptics, sounds: enabled);
     if (enabled) AppHaptics.tap();
     await _prefs.setTapSoundEnabled(enabled);
+  }
+
+  Future<void> setAppSound(bool enabled) async {
+    state = state.copyWith(appSound: enabled);
+    AppSounds.configure(enabled: enabled);
+    // Turning it on plays the thing being turned on. Describing a sound in
+    // words is a poor substitute for it.
+    if (enabled) AppSounds.notification();
+    await _prefs.setAppSoundEnabled(enabled);
   }
 
   Future<void> setLocale(Locale? locale) async {

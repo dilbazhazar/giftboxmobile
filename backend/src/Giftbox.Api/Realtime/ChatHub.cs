@@ -113,6 +113,7 @@ public static class ChatEvents
     public const string Friendship = "friendship";
     public const string Typing = "typing";
     public const string Presence = "presence";
+    public const string Notification = "notification";
 }
 
 /// <summary>
@@ -273,6 +274,15 @@ public sealed class SignalRChatNotifier(
         hub.Clients.Group(ChatHub.Group(userId)).SendAsync(
             ChatEvents.Delivered,
             new { conversationId, until },
+            ct);
+
+    public Task NotificationAsync(Guid userId, CancellationToken ct) =>
+        hub.Clients.Group(ChatHub.Group(userId)).SendAsync(
+            ChatEvents.Notification,
+            // Nothing but the fact that there is something new. The list is
+            // read from the API, which is the only place that knows how
+            // several events collapse into one line.
+            new { },
             ct);
 
     public Task ConversationChangedAsync(

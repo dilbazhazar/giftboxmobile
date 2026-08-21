@@ -22,6 +22,8 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<PostMedia> PostMedia => Set<PostMedia>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -232,6 +234,55 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.HasOne(l => l.User)
                 .WithMany()
                 .HasForeignKey(l => l.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Notification>(entity =>
+        {
+            entity.ToTable("notifications");
+            entity.HasKey(n => n.Id);
+
+            entity.Property(n => n.Type).HasConversion<string>().HasMaxLength(24);
+
+            // The list reads one recipient's rows newest first, and v7 ids
+            // sort by time, so this one index serves the page and its cursor.
+            entity.HasIndex(n => new { n.RecipientId, n.Id });
+
+            // What the bell's badge counts.
+            entity.HasIndex(n => new { n.RecipientId, n.ReadAt });
+
+            // What the "already told them" check reads.
+            entity.HasIndex(n => new { n.RecipientId, n.ActorId, n.Type, n.TargetId });
+
+            entity.HasOne(n => n.Recipient)
+                .WithMany()
+                .HasForeignKey(n => n.RecipientId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(n => n.Actor)
+                .WithMany()
+                .HasForeignKey(n => n.ActorId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DeviceToken>(entity =>
+        {
+            entity.ToTable("device_tokens");
+            entity.HasKey(t => t.Id);
+
+            entity.Property(t => t.Token)
+                .HasMaxLength(DeviceToken.MaxTokenLength)
+                .IsRequired();
+            entity.Property(t => t.Platform).HasConversion<string>().HasMaxLength(12);
+
+            // One row per device. Registering a token that already exists
+            // moves it rather than adding a second.
+            entity.HasIndex(t => t.Token).IsUnique();
+            entity.HasIndex(t => t.UserId);
+
+            entity.HasOne(t => t.User)
+                .WithMany()
+                .HasForeignKey(t => t.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

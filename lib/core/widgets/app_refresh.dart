@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../feedback/app_haptics.dart';
+import '../feedback/app_sounds.dart';
 import '../theme/app_colors.dart';
 
 /// Pull-to-refresh in the app's colour.
@@ -25,6 +26,7 @@ class AppRefresh extends StatelessWidget {
       // what lets someone let go without watching the spinner.
       onRefresh: () {
         AppHaptics.impact();
+        AppSounds.refresh();
         return onRefresh();
       },
       child: child,

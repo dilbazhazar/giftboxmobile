@@ -1,0 +1,186 @@
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using Giftbox.Application.Abstractions;
+using Giftbox.Domain.Entities;
+using Google.Apis.Auth.OAuth2;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Giftbox.Infrastructure.Push;
+
+public sealed class FirebaseOptions
+{
+    public const string SectionName = "Firebase";
+
+    /// <summary>
+    /// Path to the service-account JSON Firebase issues.
+    /// </summary>
+    /// <remarks>
+    /// A file rather than an inline value: it is a private key, it belongs in
+    /// a mounted secret, and a multi-line PEM inside an environment variable
+    /// is a thing that arrives corrupted.
+    /// </remarks>
+    public string? ServiceAccountPath { get; set; }
+
+    /// <summary>The Firebase project id, as it appears in the console.</summary>
+    public string? ProjectId { get; set; }
+}
+
+/// <summary>
+/// Sends push through Firebase Cloud Messaging.
+/// </summary>
+/// <remarks>
+/// The HTTP v1 API, which wants an OAuth token minted from a service account
+/// rather than the old server key. One request per device, because v1 removed
+/// the multicast endpoint.
+/// <para>
+/// The payload carries <c>data</c> only, never a <c>notification</c> block.
+/// That is deliberate: a notification block is drawn by the operating system
+/// with whatever text the server put in it, in whatever language the server
+/// guessed. Data-only hands the app the type and the ids and lets it write the
+/// sentence in the reader's own language — the same reason the API returns no
+/// sentences either.
+/// </para>
+/// <para>
+/// Unconfigured, this does nothing and says so once. Push is the last thing to
+/// be set up and the first thing to be missing on a fresh environment; the app
+/// must not fall over because of it.
+/// </para>
+/// </remarks>
+public sealed class FirebasePushSender(
+    IOptions<FirebaseOptions> options,
+    IDeviceTokenRepository devices,
+    IHttpClientFactory httpClientFactory,
+    ILogger<FirebasePushSender> logger) : IPushSender
+{
+    private readonly FirebaseOptions _options = options.Value;
+    private GoogleCredential? _credential;
+    private bool _warned;
+
+    public async Task SendAsync(
+        Guid recipientId,
+        NotificationType type,
+        Guid actorId,
+        Guid? targetId,
+        CancellationToken ct)
+    {
+        var credential = await CredentialAsync(ct);
+        if (credential is null || string.IsNullOrWhiteSpace(_options.ProjectId))
+        {
+            return;
+        }
+
+        var tokens = await devices.ForUserAsync(recipientId, ct);
+        if (tokens.Count == 0) return;
+
+        string accessToken;
+        try
+        {
+            accessToken = await credential.UnderlyingCredential
+                .GetAccessTokenForRequestAsync(cancellationToken: ct);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Could not mint a Firebase access token.");
+            return;
+        }
+
+        var client = httpClientFactory.CreateClient(nameof(FirebasePushSender));
+        var url = $"https://fcm.googleapis.com/v1/projects/{_options.ProjectId}/messages:send";
+
+        foreach (var device in tokens)
+        {
+            var body = JsonSerializer.Serialize(new
+            {
+                message = new
+                {
+                    token = device.Token,
+                    // Strings only: FCM refuses a data payload with any other
+                    // kind of value, and does so per-message at send time.
+                    data = new Dictionary<string, string>
+                    {
+                        ["type"] = type.ToString().ToUpperInvariant(),
+                        ["actorId"] = actorId.ToString(),
+                        ["targetId"] = targetId?.ToString() ?? string.Empty
+                    },
+                    apns = new
+                    {
+                        headers = new Dictionary<string, string>
+                        {
+                            // Without this iOS may hold a data-only message
+                            // until it feels like delivering it.
+                            ["apns-priority"] = "10"
+                        },
+                        payload = new
+                        {
+                            aps = new { contentAvailable = 1, sound = "default" }
+                        }
+                    },
+                    android = new { priority = "HIGH" }
+                }
+            });
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json")
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+            try
+            {
+                var response = await client.SendAsync(request, ct);
+                if (response.IsSuccessStatusCode) continue;
+
+                // A token that is gone stays gone. Leaving it in the table
+                // means every future notification pays for a request that
+                // cannot succeed.
+                if (response.StatusCode is System.Net.HttpStatusCode.NotFound
+                    or System.Net.HttpStatusCode.BadRequest)
+                {
+                    logger.LogInformation("Dropping a Firebase token FCM refused.");
+                    await devices.RemoveAsync(device.Token, ct);
+                    continue;
+                }
+
+                logger.LogWarning(
+                    "FCM refused a push: {Status}",
+                    response.StatusCode);
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                logger.LogError(e, "Could not reach FCM.");
+            }
+        }
+    }
+
+    private async Task<GoogleCredential?> CredentialAsync(CancellationToken ct)
+    {
+        if (_credential is not null) return _credential;
+
+        var path = _options.ServiceAccountPath;
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            if (!_warned)
+            {
+                _warned = true;
+                logger.LogWarning(
+                    "Firebase is not configured; push is off. In-app notifications are unaffected.");
+            }
+            return null;
+        }
+
+        try
+        {
+            await using var stream = File.OpenRead(path);
+            _credential = (await GoogleCredential.FromStreamAsync(stream, ct))
+                .CreateScoped("https://www.googleapis.com/auth/firebase.messaging");
+            return _credential;
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Could not read the Firebase service account.");
+            return null;
+        }
+    }
+}

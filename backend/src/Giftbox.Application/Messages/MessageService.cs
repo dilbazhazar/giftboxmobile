@@ -1,5 +1,6 @@
 using Giftbox.Application.Abstractions;
 using Giftbox.Application.Errors;
+using Giftbox.Application.Notifications;
 using Giftbox.Application.MediaAssets;
 using Giftbox.Contracts;
 using Giftbox.Domain.Entities;
@@ -23,6 +24,7 @@ public sealed class MessageService(
     IUserBlockRepository blocks,
     IMediaRepository media,
     IChatNotifier notifier,
+    NotificationService notifications,
     IUnitOfWork unitOfWork)
 {
     public async Task<SendMessageResponse> SendAsync(
@@ -186,6 +188,21 @@ public sealed class MessageService(
                 senderId,
                 conversation.Id.ToString(),
                 message.CreatedAt,
+                ct);
+        }
+
+        // A message request is a decision waiting on the recipient, so it
+        // belongs in the notification list. An ordinary message does not: the
+        // inbox already has its own unread count, and a second badge for the
+        // same thing is one badge too many.
+        if (conversation.State == ConversationState.Request &&
+            conversation.InitiatedById == senderId)
+        {
+            await notifications.RaiseAsync(
+                recipientId,
+                senderId,
+                NotificationType.MessageRequest,
+                conversation.Id,
                 ct);
         }
 

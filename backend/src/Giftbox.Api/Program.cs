@@ -11,10 +11,12 @@ using Giftbox.Api.Realtime;
 using Giftbox.Api.Workers;
 using Giftbox.Application.Messages;
 using Giftbox.Application.Moderation;
+using Giftbox.Application.Notifications;
 using Giftbox.Application.Posts;
 using Giftbox.Application.Users;
 using Giftbox.Infrastructure.Auth;
 using Giftbox.Infrastructure.Persistence;
+using Giftbox.Infrastructure.Push;
 using Giftbox.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -64,6 +66,8 @@ builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
 builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
 
 // ----------------------------------------------------------------- domain ---
 builder.Services.AddSingleton<IJwtService, JwtService>();
@@ -79,6 +83,13 @@ builder.Services.AddScoped<FriendshipService>();
 builder.Services.AddScoped<MessageService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<PostService>();
+builder.Services.AddScoped<NotificationService>();
+// Firebase needs a service account to reach FCM; without one this logs once
+// and does nothing, and the in-app notifications carry on regardless.
+builder.Services.Configure<FirebaseOptions>(
+    builder.Configuration.GetSection(FirebaseOptions.SectionName));
+builder.Services.AddHttpClient(nameof(FirebasePushSender));
+builder.Services.AddScoped<IPushSender, FirebasePushSender>();
 
 // Housekeeping. Neither is on a user's path, so both are best-effort
 // and a missed pass costs nothing but a later one.

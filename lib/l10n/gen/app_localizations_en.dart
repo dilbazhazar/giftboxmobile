@@ -1008,6 +1008,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bioHint => 'Say something short';
 
   @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get noNotifications => 'Nothing yet';
+
+  @override
+  String get noNotificationsBody =>
+      'When someone adds you, likes a post or opens your Giftbox, it shows up here.';
+
+  @override
+  String get notifiedFriendRequest => 'sent you a friend request.';
+
+  @override
+  String get notifiedFriendAccepted => 'accepted your friend request 🫂';
+
+  @override
+  String get notifiedMessageRequest => 'sent you a message request.';
+
+  @override
+  String get notifiedPostLiked => 'liked your post.';
+
+  @override
+  String get notifiedGiftboxOpened => 'opened your Giftbox 🎁';
+
+  @override
+  String get notifiedSomething => 'did something.';
+
+  @override
+  String twoPeople(Object first, Object second) {
+    return '$first and $second';
+  }
+
+  @override
+  String oneAndOthers(Object first, int count) {
+    return '$first and $count others';
+  }
+
+  @override
+  String twoAndOthers(Object first, Object second, int count) {
+    return '$first, $second and $count others';
+  }
+
+  @override
+  String get pendingFriendRequests => 'Friend Requests';
+
+  @override
+  String pendingFriendRequestsBody(Object first, int count) {
+    return '$first + $count others';
+  }
+
+  @override
+  String get lastSevenDays => 'Last 7 days';
+
+  @override
+  String get earlier => 'Earlier';
+
+  @override
+  String get inAppSound => 'In-app notification sound';
+
+  @override
+  String get inAppSoundBody =>
+      'A short sound plays when a notification arrives and when a list refreshes.';
+
+  @override
   String get retry => 'Retry';
 
   @override

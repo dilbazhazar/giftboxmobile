@@ -15,6 +15,7 @@ import '../../features/messages/presentation/messages_screen.dart';
 import '../../features/onboarding/presentation/location_permission_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/friend_code_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/posts/presentation/create_post_screen.dart';
 import '../../features/posts/presentation/post_detail_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -187,6 +188,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           authorId: state.pathParameters['authorId']!,
           postId: state.pathParameters['id']!,
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const NotificationsScreen(),
       ),
       GoRoute(
         path: AppRoutes.friends,

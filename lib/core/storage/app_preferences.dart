@@ -152,6 +152,15 @@ class AppPreferences {
       _prefs.setBool(_kHaptics, value);
 
   bool get tapSoundEnabled => _prefs.getBool(_kTapSound) ?? true;
+
+  /// The notification chime and the refresh tick. Separate from the tap
+  /// sound: one is the app talking, the other is the app answering, and
+  /// people who want one often do not want the other.
+  static const _kAppSound = 'app_sound_enabled';
+
+  bool get appSoundEnabled => _prefs.getBool(_kAppSound) ?? true;
+  Future<void> setAppSoundEnabled(bool value) =>
+      _prefs.setBool(_kAppSound, value);
   Future<void> setTapSoundEnabled(bool value) =>
       _prefs.setBool(_kTapSound, value);
 

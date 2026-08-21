@@ -41,6 +41,11 @@ dependencies:
   # UI
   qr_flutter: ^4.1.0
 
+  # Short interface sounds. `audioplayers` keeps a pool of players, which is
+  # what a tick that may fire twice in a second needs — a package that spins
+  # up a decoder per play stutters exactly when it is noticed.
+  audioplayers: ^6.1.0
+
   # i18n
   intl: any
 
@@ -71,6 +76,7 @@ flutter:
   assets:
     - assets/images/
     - assets/brand/
+    - assets/sound/
 
   fonts:
     - family: Inter

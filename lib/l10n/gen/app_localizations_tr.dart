@@ -1010,6 +1010,70 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bioHint => 'Kısa bir şey yaz';
 
   @override
+  String get notificationsTitle => 'Bildirimler';
+
+  @override
+  String get noNotifications => 'Henüz bildirim yok';
+
+  @override
+  String get noNotificationsBody =>
+      'Biri seni eklediğinde, gönderini beğendiğinde ya da giftbox\'ını açtığında burada görürsün.';
+
+  @override
+  String get notifiedFriendRequest => 'sana arkadaşlık isteği gönderdi.';
+
+  @override
+  String get notifiedFriendAccepted => 'arkadaşlık isteğini kabul etti 🫂';
+
+  @override
+  String get notifiedMessageRequest => 'sana bir mesaj isteği gönderdi.';
+
+  @override
+  String get notifiedPostLiked => 'gönderini beğendi.';
+
+  @override
+  String get notifiedGiftboxOpened => 'giftbox\'ını açtı 🎁';
+
+  @override
+  String get notifiedSomething => 'bir şey yaptı.';
+
+  @override
+  String twoPeople(Object first, Object second) {
+    return '$first ve $second';
+  }
+
+  @override
+  String oneAndOthers(Object first, int count) {
+    return '$first ve $count diğer kişi';
+  }
+
+  @override
+  String twoAndOthers(Object first, Object second, int count) {
+    return '$first, $second ve $count diğer kişi';
+  }
+
+  @override
+  String get pendingFriendRequests => 'Arkadaşlık İstekleri';
+
+  @override
+  String pendingFriendRequestsBody(Object first, int count) {
+    return '$first + $count diğer';
+  }
+
+  @override
+  String get lastSevenDays => 'Son 7 gün';
+
+  @override
+  String get earlier => 'Daha önce';
+
+  @override
+  String get inAppSound => 'Uygulama İçi Bildirim Sesi';
+
+  @override
+  String get inAppSoundBody =>
+      'Yeni bir bildirim geldiğinde ve listeler yenilendiğinde kısa bir ses çalar.';
+
+  @override
   String get retry => 'Tekrar dene';
 
   @override
