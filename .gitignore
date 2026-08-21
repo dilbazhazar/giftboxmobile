@@ -61,8 +61,11 @@ android/key.properties
 **/ios/Flutter/flutter_export_environment.sh
 **/ios/Flutter/Secrets.xcconfig
 
-# Signing material. None of it belongs in a repository, and the cheapest way
-# to keep it out is to make committing it impossible.
+# Service accounts and signing material. None of it belongs in a repository,
+# and the cheapest way to keep it out is to make committing it impossible.
+/keyS/
+/keys/
+*-firebase-adminsdk-*.json
 *.p8
 *.p12
 *.pem

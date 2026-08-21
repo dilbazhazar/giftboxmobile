@@ -54,11 +54,17 @@ services:
       GoogleAuth__AllowedAudiences__1: ${GOOGLE_IOS_CLIENT_ID}
       GoogleAuth__AllowedAudiences__2: ${GOOGLE_ANDROID_CLIENT_ID}
       MediaStorage__RootPath: /data/media
+      # Push. The project id is public; the key beside it is not, which is
+      # why it arrives as a mounted file rather than as a variable.
+      Firebase__ProjectId: ${FIREBASE_PROJECT_ID:-}
     ports:
       # Localhost only: nginx terminates TLS and proxies in.
       - "127.0.0.1:5090:8080"
     volumes:
       - media-data:/data/media
+      # Read-only, and absent on a machine that has not been given one — the
+      # sender logs once and stays quiet rather than failing to start.
+      - ./firebase.json:/run/secrets/firebase.json:ro
     networks: [giftbox]
     deploy:
       resources:
