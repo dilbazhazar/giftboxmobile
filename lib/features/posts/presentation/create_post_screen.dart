@@ -55,9 +55,16 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
 
   bool get _canPublish => _photos.length >= PostFormat.minMedia && !_publishing;
 
-  Future<void> _pick() async {
+  /// Opens the grid.
+  ///
+  /// [replace] is what "back" means: the grid opens on a fresh choice rather
+  /// than adding to the one already made. Backing out of it keeps what was
+  /// there, so changing your mind and then changing it back costs nothing.
+  Future<void> _pick({bool replace = false}) async {
     final l10n = AppLocalizations.of(context);
-    final remaining = PostFormat.maxMedia - _photos.length;
+    final remaining = replace
+        ? PostFormat.maxMedia
+        : PostFormat.maxMedia - _photos.length;
     if (remaining <= 0) return;
 
     final picked = await Navigator.of(context).push<PickedPhotos>(
@@ -80,7 +87,10 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       return;
     }
 
-    setState(() => _started = true);
+    setState(() {
+      _started = true;
+      if (replace) _photos.clear();
+    });
 
     for (var i = 0; i < picked.files.length; i++) {
       if (!mounted) return;
@@ -96,6 +106,12 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     }
 
     if (mounted && _photos.isEmpty) context.pop();
+  }
+
+  void _remove(int index) {
+    setState(() => _photos.removeAt(index));
+    // Emptying the strip used to leave a spinner with nothing behind it.
+    if (_photos.isEmpty) _pick();
   }
 
   Future<void> _publish() async {
@@ -159,7 +175,8 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       actionLabel: l10n.share,
       busy: _publishing,
       onAction: _canPublish ? _publish : null,
-      onBack: _publishing ? null : () => context.pop(),
+      // Back goes to the grid, not out of the flow.
+      onBack: _publishing ? null : () => _pick(replace: true),
       children: [
         ComposeField(
           controller: _caption,
@@ -173,9 +190,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
           onAdd: _photos.length < PostFormat.maxMedia && !_publishing
               ? _pick
               : null,
-          onRemove: _publishing
-              ? null
-              : (i) => setState(() => _photos.removeAt(i)),
+          onRemove: _publishing ? null : _remove,
           onReorder: _publishing
               ? null
               : (from, to) => setState(() {
@@ -218,26 +233,32 @@ class _PhotoStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 74,
-      child: ReorderableListView.builder(
-        scrollDirection: Axis.horizontal,
-        buildDefaultDragHandles: false,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-        onReorder: onReorder ?? (_, __) {},
-        footer: onAdd == null
-            ? null
-            : Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.sm),
-                child: _AddTile(onTap: onAdd!),
+      // Pinned to the right, and still in order. Reversing the list would put
+      // it on the right too and renumber the carousel while it was there.
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: ReorderableListView.builder(
+          shrinkWrap: true,
+          scrollDirection: Axis.horizontal,
+          buildDefaultDragHandles: false,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          onReorder: onReorder ?? (_, __) {},
+          footer: onAdd == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(left: AppSpacing.sm),
+                  child: _AddTile(onTap: onAdd!),
+                ),
+          itemCount: photos.length,
+          itemBuilder: (context, i) => Padding(
+            key: ValueKey(photos[i]),
+            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            child: ReorderableDragStartListener(
+              index: i,
+              child: _StripTile(
+                bytes: photos[i],
+                onRemove: onRemove == null ? null : () => onRemove!(i),
               ),
-        itemCount: photos.length,
-        itemBuilder: (context, i) => Padding(
-          key: ValueKey(photos[i]),
-          padding: const EdgeInsets.only(right: AppSpacing.sm),
-          child: ReorderableDragStartListener(
-            index: i,
-            child: _StripTile(
-              bytes: photos[i],
-              onRemove: onRemove == null ? null : () => onRemove!(i),
             ),
           ),
         ),
@@ -284,11 +305,7 @@ class _StripTile extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.25),
                     ),
                   ),
-                  child: const Icon(
-                    Icons.close,
-                    size: 13,
-                    color: Colors.white,
-                  ),
+                  child: const Icon(Icons.close, size: 13, color: Colors.white),
                 ),
               ),
             ),

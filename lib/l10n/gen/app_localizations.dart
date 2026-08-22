@@ -2437,6 +2437,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İleri'**
   String get pickerNext;
+
+  /// No description provided for @dropAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bırak'**
+  String get dropAction;
+
+  /// No description provided for @fullScreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekran'**
+  String get fullScreen;
 }
 
 class _AppLocalizationsDelegate

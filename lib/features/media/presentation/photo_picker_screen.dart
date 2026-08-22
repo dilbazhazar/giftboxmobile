@@ -202,6 +202,46 @@ class _PhotoPickerScreenState extends State<PhotoPickerScreen> {
     Navigator.of(context).pop(PickedPhotos(files));
   }
 
+  /// The photo on its own, whole, over everything.
+  ///
+  /// The preview is capped so the grid stays reachable, and a cap means a tall
+  /// photo is shown cropped. This is where you check the part that was cut off
+  /// — which for a portrait Giftbox photo is most of it.
+  void _expand() {
+    final bytes = _previewBytes;
+    if (bytes == null) return;
+
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black,
+      builder: (context) => GestureDetector(
+        onTap: () => Navigator.of(context).pop(),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: InteractiveViewer(
+                maxScale: 4,
+                child: Center(
+                  child: Image.memory(bytes, fit: BoxFit.contain),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 16,
+              right: 16,
+              child: SafeArea(
+                child: _GlassButton(
+                  icon: Icons.close,
+                  onTap: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -245,6 +285,7 @@ class _PhotoPickerScreenState extends State<PhotoPickerScreen> {
           child: _Preview(
             bytes: _previewBytes,
             aspectRatio: widget.aspectRatio,
+            onExpand: _previewBytes == null ? null : _expand,
           ),
         ),
         SliverToBoxAdapter(
@@ -398,25 +439,66 @@ class _GlassButton extends StatelessWidget {
 }
 
 class _Preview extends StatelessWidget {
-  const _Preview({required this.bytes, required this.aspectRatio});
+  const _Preview({
+    required this.bytes,
+    required this.aspectRatio,
+    required this.onExpand,
+  });
 
   final Uint8List? bytes;
   final double aspectRatio;
+  final VoidCallback? onExpand;
+
+  /// The most of the screen the preview may take.
+  ///
+  /// A square photo on a tall phone happens to leave room underneath. A 9:16
+  /// one does not: at its true aspect it is taller than the screen, so the
+  /// grid was there and simply could not be reached. The picture is worth more
+  /// space than the grid, but not all of it.
+  static const _maxFraction = 0.46;
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: aspectRatio,
-      child: Container(
-        color: const Color(0xFF141416),
-        child: bytes == null
-            ? const Center(
-                child: SizedBox.square(
-                  dimension: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
-            : Image.memory(bytes!, fit: BoxFit.cover, gaplessPlayback: true),
+    final size = MediaQuery.sizeOf(context);
+    final natural = size.width / aspectRatio;
+    final height = natural.clamp(0.0, size.height * _maxFraction);
+    final cropped = natural > height + 1;
+
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(
+            color: const Color(0xFF141416),
+            child: bytes == null
+                ? const Center(
+                    child: SizedBox.square(
+                      dimension: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                : Image.memory(
+                    bytes!,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                  ),
+          ),
+
+          // Only when there is something to expand *to*. A button that opens
+          // the same picture at the same size is a button that teaches people
+          // to stop pressing buttons.
+          if (onExpand != null && cropped)
+            Positioned(
+              right: AppSpacing.md,
+              bottom: AppSpacing.md,
+              child: _GlassButton(
+                icon: Icons.open_in_full,
+                onTap: onExpand!,
+              ),
+            ),
+        ],
       ),
     );
   }

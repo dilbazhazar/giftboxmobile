@@ -626,5 +626,7 @@
   "photoAccessBody": "To choose photos here, Giftbox needs to see your library. You can allow it from Settings.",
   "addCaption": "Add a caption...",
   "recents": "Recents",
-  "pickerNext": "Next"
+  "pickerNext": "Next",
+  "dropAction": "Drop",
+  "fullScreen": "Full screen"
 }

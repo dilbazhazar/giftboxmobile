@@ -1306,4 +1306,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickerNext => 'Next';
+
+  @override
+  String get dropAction => 'Drop';
+
+  @override
+  String get fullScreen => 'Full screen';
 }

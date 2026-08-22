@@ -41,31 +41,44 @@ class ComposeScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: composeCanvas,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _Bar(
-                title: title,
-                onBack: busy ? null : (onBack ?? () => Navigator.of(context).pop()),
-                actionLabel: actionLabel,
-                onAction: onAction,
-                busy: busy,
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
-                  children: [
-                    _Photos(photos: photos, aspectRatio: aspectRatio),
-                    const SizedBox(height: AppSpacing.lg),
-                    ...children,
-                  ],
+    final back = onBack;
+
+    return PopScope(
+      // The gesture and the button do the same thing, which is go back to the
+      // grid. Letting the system pop this route would quietly discard a
+      // caption and a set of chosen photos.
+      canPop: back == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !busy) back?.call();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: composeCanvas,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _Bar(
+                  title: title,
+                  onBack: busy
+                      ? null
+                      : (onBack ?? () => Navigator.of(context).pop()),
+                  actionLabel: actionLabel,
+                  onAction: onAction,
+                  busy: busy,
                 ),
-              ),
-            ],
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+                    children: [
+                      _Photos(photos: photos, aspectRatio: aspectRatio),
+                      const SizedBox(height: AppSpacing.lg),
+                      ...children,
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -101,12 +114,21 @@ class _Bar extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+          // Kept clear of both sides. A centred title in a Stack will happily
+          // slide underneath a button and read as one long word, which is
+          // exactly what it did.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 96),
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
             ),
           ),
           Align(
@@ -274,6 +296,11 @@ class ComposeField extends StatelessWidget {
         style: const TextStyle(fontSize: 16, height: 1.4, color: Colors.white),
         cursorColor: composeAccent,
         decoration: InputDecoration(
+          // Everything the app's theme would otherwise supply, undone. This
+          // page is dark on a phone set to light as well, so it cannot inherit
+          // a fill, a border or a padding chosen for a white background.
+          filled: false,
+          fillColor: Colors.transparent,
           hintText: hint,
           hintStyle: const TextStyle(fontSize: 16, color: Colors.white38),
           border: InputBorder.none,

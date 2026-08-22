@@ -1307,4 +1307,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pickerNext => 'İleri';
+
+  @override
+  String get dropAction => 'Bırak';
+
+  @override
+  String get fullScreen => 'Tam ekran';
 }

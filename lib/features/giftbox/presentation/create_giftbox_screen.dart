@@ -48,9 +48,15 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
     super.dispose();
   }
 
-  Future<void> _pickMedia() async {
+  /// Opens the grid.
+  ///
+  /// [replace] is what "back" means: a fresh choice rather than an addition to
+  /// the one already made. Backing out keeps what was there.
+  Future<void> _pickMedia({bool replace = false}) async {
     final l10n = AppLocalizations.of(context);
-    final remaining = Giftbox.maxMedia - _media.length;
+    final remaining = replace
+        ? Giftbox.maxMedia
+        : Giftbox.maxMedia - _media.length;
     if (remaining <= 0) return;
 
     final picked = await Navigator.of(context).push<PickedPhotos>(
@@ -75,11 +81,18 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
 
     setState(() {
       _started = true;
+      if (replace) _media.clear();
       _media.addAll(picked.files.take(remaining));
     });
   }
 
-  void _removeMedia(int index) => setState(() => _media.removeAt(index));
+  void _removeMedia(int index) {
+    setState(() => _media.removeAt(index));
+    // Nothing left to compose. Sitting on a spinner forever is what it did
+    // before; the grid is where somebody who just deleted everything wants to
+    // be anyway.
+    if (_media.isEmpty) _pickMedia();
+  }
 
   /// The bytes on disk, because the upload takes paths.
   ///
@@ -155,10 +168,13 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
       title: l10n.createGiftboxTitle,
       photos: _media,
       aspectRatio: giftboxAspect,
-      actionLabel: l10n.dropGiftbox,
+      actionLabel: l10n.dropAction,
       busy: _publishing,
       onAction: canPublish ? _publish : null,
-      onBack: _publishing ? null : () => context.pop(),
+      // Back goes to the grid, not out of the flow. Losing a caption and
+      // two chosen photos because you wanted to swap one of them is the kind
+      // of thing people only forgive once.
+      onBack: _publishing ? null : () => _pickMedia(replace: true),
       children: [
         ComposeField(
           controller: _captionController,
@@ -213,72 +229,77 @@ class _Strip extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 74,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-        children: [
-          for (var i = 0; i < photos.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: SizedBox(
-                width: 46,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      child: Image.memory(
-                        photos[i],
-                        width: 46,
-                        height: 74,
-                        fit: BoxFit.cover,
+      // Pinned to the right, and still in order.
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: ListView(
+          shrinkWrap: true,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          children: [
+            for (var i = 0; i < photos.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: SizedBox(
+                  width: 46,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        child: Image.memory(
+                          photos[i],
+                          width: 46,
+                          height: 74,
+                          fit: BoxFit.cover,
+                        ),
                       ),
-                    ),
-                    if (onRemove != null)
-                      Positioned(
-                        top: -4,
-                        right: -4,
-                        child: GestureDetector(
-                          onTap: () => onRemove!(i),
-                          child: Container(
-                            width: 22,
-                            height: 22,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.black.withValues(alpha: 0.75),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.25),
+                      if (onRemove != null)
+                        Positioned(
+                          top: -4,
+                          right: -4,
+                          child: GestureDetector(
+                            onTap: () => onRemove!(i),
+                            child: Container(
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.black.withValues(alpha: 0.75),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.25),
+                                ),
                               ),
-                            ),
-                            child: const Icon(
-                              Icons.close,
-                              size: 13,
-                              color: Colors.white,
+                              child: const Icon(
+                                Icons.close,
+                                size: 13,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          if (onAdd != null)
-            GestureDetector(
-              onTap: onAdd,
-              child: Container(
-                width: 46,
-                height: 74,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  color: Colors.white.withValues(alpha: 0.06),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    ],
                   ),
                 ),
-                child: const Icon(Icons.add, color: Colors.white70),
               ),
-            ),
-        ],
+            if (onAdd != null)
+              GestureDetector(
+                onTap: onAdd,
+                child: Container(
+                  width: 46,
+                  height: 74,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    color: Colors.white.withValues(alpha: 0.06),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.14),
+                    ),
+                  ),
+                  child: const Icon(Icons.add, color: Colors.white70),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -318,11 +339,7 @@ class _Note extends StatelessWidget {
 }
 
 class _Locked extends StatelessWidget {
-  const _Locked({
-    required this.icon,
-    required this.title,
-    required this.value,
-  });
+  const _Locked({required this.icon, required this.title, required this.value});
 
   final IconData icon;
   final String title;
@@ -372,6 +389,3 @@ class _Locked extends StatelessWidget {
     );
   }
 }
-
-
-
