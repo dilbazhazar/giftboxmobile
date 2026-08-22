@@ -201,6 +201,44 @@ void main() {
     });
   });
 
+  group('the visitor count is asked for again', () {
+    // The profile lives in an IndexedStack, so its initState runs once per
+    // launch. Read once and never again, the footprint's count is whatever it
+    // was when the app started — which is exactly how it behaved, and the
+    // symptom is a number that is simply wrong with nothing to indicate it.
+    String read(String path) => File(path).readAsStringSync();
+
+    test('on entering the profile tab', () {
+      final shell = read('lib/core/routing/app_shell.dart');
+      expect(
+        shell,
+        contains('ref.invalidate(profileVisitorsProvider)'),
+        reason: 'entering the tab is the moment somebody checks the number',
+      );
+    });
+
+    test('on pulling the profile down', () {
+      final profile = read(
+        'lib/features/profile/presentation/profile_screen.dart',
+      );
+      expect(profile, contains('ref.invalidate(profileVisitorsProvider)'));
+      expect(
+        profile,
+        contains('ref.read(profileVisitorsProvider.future)'),
+        reason: 'the pull must wait for it, or the spinner lies',
+      );
+    });
+
+    test('on opening the list itself', () {
+      // The badge keeps the provider alive, so the screen would open on
+      // whatever the badge was already holding.
+      final screen = read(
+        'lib/features/premium/presentation/visitors_screen.dart',
+      );
+      expect(screen, contains('ref.invalidate(profileVisitorsProvider)'));
+    });
+  });
+
   group('the map reaches the same distance for everybody', () {
     late String service;
 

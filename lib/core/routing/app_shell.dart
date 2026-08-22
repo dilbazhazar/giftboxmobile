@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../feedback/app_haptics.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../features/premium/data/visitors_repository.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_routes.dart';
@@ -107,6 +108,10 @@ class AppShell extends ConsumerWidget {
         // The profile reads its own Giftboxes now; the map's answer no longer
         // contains them.
         ref.invalidate(myGiftboxesProvider);
+        // And who has been round since. This is the number the tab is opened
+        // to check, and it lives in an IndexedStack — without this it is
+        // whatever it was when the app started.
+        ref.invalidate(profileVisitorsProvider);
     }
   }
 }

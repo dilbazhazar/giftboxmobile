@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
+import '../../premium/data/visitors_repository.dart';
 import '../../premium/presentation/visitors_button.dart';
 import '../../premium/data/premium_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -169,10 +170,14 @@ class ProfileScreen extends ConsumerWidget {
   Future<void> _refresh(WidgetRef ref) async {
     await ref.read(authControllerProvider.notifier).refreshUser();
     ref.invalidate(myGiftboxesProvider);
+    // Pulled from any of the three tabs, so the footprint's count is refreshed
+    // from any of them too — it sits in the bar above all three.
+    ref.invalidate(profileVisitorsProvider);
 
     final me = ref.read(currentUserProvider);
     await Future.wait([
       ref.read(myGiftboxesProvider.future),
+      ref.read(profileVisitorsProvider.future),
       if (me != null) ref.read(postWallProvider(me.id).notifier).refresh(),
     ]);
   }

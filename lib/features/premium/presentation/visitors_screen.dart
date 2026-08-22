@@ -22,11 +22,27 @@ import 'premium_gate.dart';
 /// difference between paying and not shows. The numbers do not: how many people
 /// and how many visits are true for everybody, because a count that is hidden
 /// teaches nothing except that something is being hidden.
-class VisitorsScreen extends ConsumerWidget {
+class VisitorsScreen extends ConsumerStatefulWidget {
   const VisitorsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<VisitorsScreen> createState() => _VisitorsScreenState();
+}
+
+class _VisitorsScreenState extends ConsumerState<VisitorsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // The button in the profile bar keeps this alive, so opening the screen
+    // would otherwise show whatever the badge was already holding. Somebody
+    // who taps a count is asking whether it has changed.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(profileVisitorsProvider);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
     final async = ref.watch(profileVisitorsProvider);
