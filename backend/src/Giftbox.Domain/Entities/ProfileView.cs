@@ -28,10 +28,36 @@ public class ProfileView
 
     public DateTimeOffset ViewedAt { get; set; } = DateTimeOffset.UtcNow;
 
+    /// <summary>Which slot of the day this visit falls in.</summary>
+    /// <remarks>
+    /// The debounce used to be "has this person looked in the last quarter of
+    /// an hour", read and then written — and two requests arriving together
+    /// both read "no" and both wrote. It happened in production within four
+    /// hundred microseconds, and the only symptom is a visit count that reads
+    /// a little high, which nobody would ever report.
+    /// <para>
+    /// Storing the slot instead makes the duplicate impossible rather than
+    /// unlikely: one row per person per profile per slot, enforced by a unique
+    /// index, so the database settles it and the application does not have to.
+    /// The semantics shift slightly — two visits fourteen minutes apart can
+    /// straddle a boundary and count twice — which is the honest trade for a
+    /// count that is never wrong in the other direction.
+    /// </para>
+    /// </remarks>
+    public DateTimeOffset Window { get; set; }
+
+    /// <summary>The slot an instant belongs to.</summary>
+    public static DateTimeOffset SlotOf(DateTimeOffset at)
+    {
+        var utc = at.ToUniversalTime();
+        var ticks = utc.Ticks - (utc.Ticks % Debounce.Ticks);
+        return new DateTimeOffset(ticks, TimeSpan.Zero);
+    }
+
     public User? Profile { get; set; }
     public User? Viewer { get; set; }
 
-    /// <summary>How soon the same person looking again is the same visit.</summary>
+    /// <summary>How long one slot lasts.</summary>
     public static readonly TimeSpan Debounce = TimeSpan.FromMinutes(15);
 
     /// <summary>

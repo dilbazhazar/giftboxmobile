@@ -277,8 +277,11 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             // cursor together.
             entity.HasIndex(v => new { v.ProfileId, v.Id });
 
-            // What the debounce reads, and what collapses rows into visitors.
-            entity.HasIndex(v => new { v.ProfileId, v.ViewerId, v.ViewedAt });
+            // One visit per person per profile per slot. A unique index
+            // rather than a check-then-insert, because two requests arriving
+            // together both pass a check and only one can win an index.
+            entity.HasIndex(v => new { v.ProfileId, v.ViewerId, v.Window })
+                .IsUnique();
 
             entity.HasOne(v => v.Profile)
                 .WithMany()

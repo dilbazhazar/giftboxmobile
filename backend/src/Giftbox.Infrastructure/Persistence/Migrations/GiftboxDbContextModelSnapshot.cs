@@ -522,13 +522,17 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ViewerId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset>("Window")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ViewerId");
 
                     b.HasIndex("ProfileId", "Id");
 
-                    b.HasIndex("ProfileId", "ViewerId", "ViewedAt");
+                    b.HasIndex("ProfileId", "ViewerId", "Window")
+                        .IsUnique();
 
                     b.ToTable("profile_views", (string)null);
                 });

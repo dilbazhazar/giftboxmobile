@@ -164,6 +164,43 @@ void main() {
     });
   });
 
+  group('a visit is counted once', () {
+    test('the database refuses the duplicate rather than the code', () {
+      // The debounce used to read "has this person looked recently" and then
+      // insert. Two requests arriving together both read no, and both wrote —
+      // which happened in production twice, inside half a millisecond. The
+      // only symptom is a visit count reading high, which nobody reports.
+      final entity = File(
+        'backend/src/Giftbox.Domain/Entities/ProfileView.cs',
+      ).readAsStringSync();
+      expect(entity, contains('SlotOf'));
+
+      final context = File(
+        'backend/src/Giftbox.Infrastructure/Persistence/GiftboxDbContext.cs',
+      ).readAsStringSync();
+      expect(context, contains('v.ProfileId, v.ViewerId, v.Window }'));
+      expect(
+        context,
+        contains('.IsUnique()'),
+        reason: 'without the unique index the race is back',
+      );
+
+      final repository = File(
+        'backend/src/Giftbox.Infrastructure/Persistence/PremiumRepositories.cs',
+      ).readAsStringSync();
+      expect(
+        repository,
+        contains('ON CONFLICT'),
+        reason: 'the insert must be one statement, not check-then-write',
+      );
+      expect(
+        repository,
+        isNot(contains('if (recent) return false;')),
+        reason: 'the check-then-write version is back',
+      );
+    });
+  });
+
   group('the map reaches the same distance for everybody', () {
     late String service;
 

@@ -13,25 +13,30 @@ public sealed class ProfileViewRepository(GiftboxDbContext db) : IProfileViewRep
         DateTimeOffset now,
         CancellationToken ct)
     {
-        var since = now - ProfileView.Debounce;
+        // One statement, so there is no window between deciding and writing.
+        // This used to read "has anyone looked recently" and then insert, and
+        // two requests arriving together both read no — which is not
+        // theoretical: it happened in production twice, inside half a
+        // millisecond, and the only symptom was a visit count reading high.
+        // The unique index on the slot is what turns the second insert into a
+        // no-op rather than a second visit.
+        var sql =
+            "INSERT INTO profile_views (\"Id\", \"ProfileId\", \"ViewerId\", " +
+            "\"ViewedAt\", \"Window\") VALUES ({0}, {1}, {2}, {3}, {4}) " +
+            "ON CONFLICT (\"ProfileId\", \"ViewerId\", \"Window\") DO NOTHING";
 
-        var recent = await db.ProfileViews
-            .AnyAsync(
-                v => v.ProfileId == profileId
-                    && v.ViewerId == viewerId
-                    && v.ViewedAt >= since,
-                ct);
+        var written = await db.Database.ExecuteSqlRawAsync(
+            sql,
+            [
+                Guid.CreateVersion7(),
+                profileId,
+                viewerId,
+                now.ToUniversalTime(),
+                ProfileView.SlotOf(now)
+            ],
+            ct);
 
-        if (recent) return false;
-
-        db.ProfileViews.Add(new ProfileView
-        {
-            ProfileId = profileId,
-            ViewerId = viewerId,
-            ViewedAt = now
-        });
-        await db.SaveChangesAsync(ct);
-        return true;
+        return written > 0;
     }
 
     public Task<int> TotalVisitsAsync(Guid profileId, CancellationToken ct) =>
