@@ -489,7 +489,7 @@
       }
     }
   },
-  "premiumValueLimited": "Sınırlı",
+  "premiumValueLimited": "Günde 5 kişi",
   "premiumValueUnlimited": "Sınırsız",
   "premiumValueNone": "Yok",
   "premiumPlanWeekly": "Haftalık",
@@ -588,19 +588,8 @@
       }
     }
   },
-  "limitConversationsFull": "Sohbet kutun dolu",
-  "limitConversationsFullBody": "Ücretsiz sürümde aynı anda {limit} sohbet açık kalabilir. Birini kapatarak yer açabilir ya da Premium'a geçebilirsin.",
-  "@limitConversationsFullBody": {
-    "placeholders": {
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
-  "limitRecipientFull": "Bu kişi şu an yeni sohbet kabul edemiyor",
-  "limitRecipientFullBody": "Sohbet kutusu dolu. Bir yer açıldığında yazabilirsin.",
-  "limitConversationsDaily": "Bugünlük yeni sohbet hakkın doldu",
-  "limitConversationsDailyBody": "Ücretsiz sürümde günde {limit} yeni kişiyle sohbet başlatabilirsin. Premium ile sınır yok.",
+  "limitConversationsDaily": "Günlük hakkını doldurdun",
+  "limitConversationsDailyBody": "Ücretsiz sürümde günde {limit} kişiyle sohbet edebilirsin. Yazıştığın kişilere yazmaya devam edebilirsin.",
   "@limitConversationsDailyBody": {
     "placeholders": {
       "limit": {
@@ -608,12 +597,23 @@
       }
     }
   },
-  "limitResetsAt": "{time} yenilenir",
-  "@limitResetsAt": {
+  "goPremium": "Premium'a Geç",
+  "later": "Daha sonra",
+  "limitResetsIn": "Yenilenmesine {duration} kaldı",
+  "@limitResetsIn": {
     "placeholders": {
-      "time": {}
+      "duration": {}
     }
   },
-  "goPremium": "Premium'a Geç",
-  "later": "Daha sonra"
+  "limitConversationsLeft": "{used}/{limit} kişi",
+  "@limitConversationsLeft": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  }
 }

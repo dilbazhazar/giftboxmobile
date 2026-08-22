@@ -352,9 +352,9 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ReplyToMessageId");
 
-                    b.HasIndex("SenderId");
-
                     b.HasIndex("ConversationId", "Id");
+
+                    b.HasIndex("SenderId", "CreatedAt");
 
                     b.HasIndex("ConversationId", "SenderId", "ClientMessageId")
                         .IsUnique();

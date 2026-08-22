@@ -54,8 +54,6 @@ public record AllowanceResponse(
     bool IsPremium,
     int FriendRequestsUsed,
     int FriendRequestsLimit,
-    int NewConversationsUsed,
-    int NewConversationsLimit,
-    int OpenConversations,
-    int OpenConversationsLimit,
+    int ConversationsUsed,
+    int ConversationsLimit,
     DateTimeOffset ResetsAt);

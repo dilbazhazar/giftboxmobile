@@ -1137,7 +1137,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get premiumValueLimited => 'Sınırlı';
+  String get premiumValueLimited => 'Günde 5 kişi';
 
   @override
   String get premiumValueUnlimited => 'Sınırsız';
@@ -1264,31 +1264,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get limitConversationsFull => 'Sohbet kutun dolu';
-
-  @override
-  String limitConversationsFullBody(int limit) {
-    return 'Ücretsiz sürümde aynı anda $limit sohbet açık kalabilir. Birini kapatarak yer açabilir ya da Premium\'a geçebilirsin.';
-  }
-
-  @override
-  String get limitRecipientFull => 'Bu kişi şu an yeni sohbet kabul edemiyor';
-
-  @override
-  String get limitRecipientFullBody =>
-      'Sohbet kutusu dolu. Bir yer açıldığında yazabilirsin.';
-
-  @override
-  String get limitConversationsDaily => 'Bugünlük yeni sohbet hakkın doldu';
+  String get limitConversationsDaily => 'Günlük hakkını doldurdun';
 
   @override
   String limitConversationsDailyBody(int limit) {
-    return 'Ücretsiz sürümde günde $limit yeni kişiyle sohbet başlatabilirsin. Premium ile sınır yok.';
-  }
-
-  @override
-  String limitResetsAt(Object time) {
-    return '$time yenilenir';
+    return 'Ücretsiz sürümde günde $limit kişiyle sohbet edebilirsin. Yazıştığın kişilere yazmaya devam edebilirsin.';
   }
 
   @override
@@ -1296,4 +1276,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get later => 'Daha sonra';
+
+  @override
+  String limitResetsIn(Object duration) {
+    return 'Yenilenmesine $duration kaldı';
+  }
+
+  @override
+  String limitConversationsLeft(int used, int limit) {
+    return '$used/$limit kişi';
+  }
 }

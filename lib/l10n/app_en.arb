@@ -489,7 +489,7 @@
       }
     }
   },
-  "premiumValueLimited": "Limited",
+  "premiumValueLimited": "5 people a day",
   "premiumValueUnlimited": "Unlimited",
   "premiumValueNone": "No",
   "premiumPlanWeekly": "Weekly",
@@ -588,19 +588,8 @@
       }
     }
   },
-  "limitConversationsFull": "Your conversations are full",
-  "limitConversationsFullBody": "The free plan keeps {limit} conversations open at once. End one to make room, or go Premium.",
-  "@limitConversationsFullBody": {
-    "placeholders": {
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
-  "limitRecipientFull": "They cannot take a new conversation right now",
-  "limitRecipientFullBody": "Their conversations are full. You can write once one frees up.",
-  "limitConversationsDaily": "You are out of new conversations for today",
-  "limitConversationsDailyBody": "The free plan starts {limit} a day. Premium has no limit.",
+  "limitConversationsDaily": "You are out of people for today",
+  "limitConversationsDailyBody": "The free plan talks to {limit} people a day. You can keep writing to the ones you already have.",
   "@limitConversationsDailyBody": {
     "placeholders": {
       "limit": {
@@ -608,12 +597,23 @@
       }
     }
   },
-  "limitResetsAt": "resets {time}",
-  "@limitResetsAt": {
+  "goPremium": "Go Premium",
+  "later": "Later",
+  "limitResetsIn": "Renews in {duration}",
+  "@limitResetsIn": {
     "placeholders": {
-      "time": {}
+      "duration": {}
     }
   },
-  "goPremium": "Go Premium",
-  "later": "Later"
+  "limitConversationsLeft": "{used}/{limit} people",
+  "@limitConversationsLeft": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  }
 }

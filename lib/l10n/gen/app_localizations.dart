@@ -2159,7 +2159,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumValueLimited.
   ///
   /// In tr, this message translates to:
-  /// **'Sınırlı'**
+  /// **'Günde 5 kişi'**
   String get premiumValueLimited;
 
   /// No description provided for @premiumValueUnlimited.
@@ -2366,47 +2366,17 @@ abstract class AppLocalizations {
   /// **'Ücretsiz sürümde günde {limit} istek gönderebilirsin. Premium ile sınır yok.'**
   String limitFriendRequestsBody(int limit);
 
-  /// No description provided for @limitConversationsFull.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sohbet kutun dolu'**
-  String get limitConversationsFull;
-
-  /// No description provided for @limitConversationsFullBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ücretsiz sürümde aynı anda {limit} sohbet açık kalabilir. Birini kapatarak yer açabilir ya da Premium\'a geçebilirsin.'**
-  String limitConversationsFullBody(int limit);
-
-  /// No description provided for @limitRecipientFull.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu kişi şu an yeni sohbet kabul edemiyor'**
-  String get limitRecipientFull;
-
-  /// No description provided for @limitRecipientFullBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sohbet kutusu dolu. Bir yer açıldığında yazabilirsin.'**
-  String get limitRecipientFullBody;
-
   /// No description provided for @limitConversationsDaily.
   ///
   /// In tr, this message translates to:
-  /// **'Bugünlük yeni sohbet hakkın doldu'**
+  /// **'Günlük hakkını doldurdun'**
   String get limitConversationsDaily;
 
   /// No description provided for @limitConversationsDailyBody.
   ///
   /// In tr, this message translates to:
-  /// **'Ücretsiz sürümde günde {limit} yeni kişiyle sohbet başlatabilirsin. Premium ile sınır yok.'**
+  /// **'Ücretsiz sürümde günde {limit} kişiyle sohbet edebilirsin. Yazıştığın kişilere yazmaya devam edebilirsin.'**
   String limitConversationsDailyBody(int limit);
-
-  /// No description provided for @limitResetsAt.
-  ///
-  /// In tr, this message translates to:
-  /// **'{time} yenilenir'**
-  String limitResetsAt(Object time);
 
   /// No description provided for @goPremium.
   ///
@@ -2419,6 +2389,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Daha sonra'**
   String get later;
+
+  /// No description provided for @limitResetsIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenilenmesine {duration} kaldı'**
+  String limitResetsIn(Object duration);
+
+  /// No description provided for @limitConversationsLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'{used}/{limit} kişi'**
+  String limitConversationsLeft(int used, int limit);
 }
 
 class _AppLocalizationsDelegate

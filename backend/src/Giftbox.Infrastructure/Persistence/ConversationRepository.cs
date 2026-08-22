@@ -155,12 +155,6 @@ public sealed class ConversationRepository(GiftboxDbContext db) : IConversationR
             .Select(c => c.UserAId == userId ? c.UserBId : c.UserAId)
             .ToListAsync(ct);
 
-    public Task<int> OpenCountAsync(Guid userId, CancellationToken ct) =>
-        db.Conversations.CountAsync(
-            c => (c.UserAId == userId || c.UserBId == userId)
-                && c.State != ConversationState.Declined,
-            ct);
-
     public Task<bool> HasMessagesAsync(Guid conversationId, CancellationToken ct) =>
         db.Messages.AnyAsync(
             m => m.ConversationId == conversationId && m.DeletedAt == null,
@@ -177,6 +171,31 @@ public sealed class ConversationRepository(GiftboxDbContext db) : IConversationR
 
 public sealed class MessageRepository(GiftboxDbContext db) : IMessageRepository
 {
+    public async Task<IReadOnlyList<Guid>> PeersWrittenToAsync(
+        Guid userId,
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken ct)
+    {
+        // The bounds arrive carrying Turkey's offset, because that is the
+        // whole point of them — the day turns at midnight there. Npgsql will
+        // not write anything but UTC into a timestamptz, so they are converted
+        // here rather than at the four call sites that would each have to
+        // remember. Same instant either way; only the spelling changes.
+        var fromUtc = from.ToUniversalTime();
+        var toUtc = to.ToUniversalTime();
+
+        return await db.Messages
+            .Where(m => m.SenderId == userId
+                && m.CreatedAt >= fromUtc
+                && m.CreatedAt < toUtc)
+            .Select(m => m.Conversation!.UserAId == userId
+                ? m.Conversation.UserBId
+                : m.Conversation.UserAId)
+            .Distinct()
+            .ToListAsync(ct);
+    }
+
     public Task<Message?> FindAsync(Guid id, CancellationToken ct) =>
         db.Messages
             .Include(m => m.Media)

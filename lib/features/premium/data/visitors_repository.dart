@@ -58,10 +58,8 @@ class MockVisitorsRepository implements VisitorsRepository {
     isPremium: false,
     friendRequestsUsed: 0,
     friendRequestsLimit: 10,
-    newConversationsUsed: 0,
-    newConversationsLimit: 5,
-    openConversations: 0,
-    openConversationsLimit: 3,
+    conversationsUsed: 0,
+    conversationsLimit: 5,
     resetsAt: DateTime.now(),
   );
 }

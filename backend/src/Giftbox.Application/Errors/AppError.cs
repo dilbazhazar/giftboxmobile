@@ -70,8 +70,6 @@ public static class ErrorCodes
     // about the reader at all.
     public const string FriendRequestDailyLimit = "FRIEND_REQUEST_DAILY_LIMIT";
     public const string ConversationDailyLimit = "CONVERSATION_DAILY_LIMIT";
-    public const string ConversationsFull = "CONVERSATIONS_FULL";
-    public const string RecipientConversationsFull = "RECIPIENT_CONVERSATIONS_FULL";
     public const string PremiumRequired = "PREMIUM_REQUIRED";
 }
 

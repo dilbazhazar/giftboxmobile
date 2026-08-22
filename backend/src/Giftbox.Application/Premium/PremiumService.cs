@@ -15,7 +15,7 @@ namespace Giftbox.Application.Premium;
 /// </remarks>
 public sealed class PremiumService(
     IProfileViewRepository views,
-    IConversationRepository conversations,
+    IMessageRepository messages,
     IQuotaRepository quotas,
     IUserRepository users)
 {
@@ -97,11 +97,11 @@ public sealed class PremiumService(
             FriendRequestsUsed: await quotas.UsedAsync(
                 userId, QuotaKind.FriendRequests, day, ct),
             FriendRequestsLimit: Quotas.FreeFriendRequestsPerDay,
-            NewConversationsUsed: await quotas.UsedAsync(
-                userId, QuotaKind.NewConversations, day, ct),
-            NewConversationsLimit: Quotas.FreeNewConversationsPerDay,
-            OpenConversations: await conversations.OpenCountAsync(userId, ct),
-            OpenConversationsLimit: Quotas.FreeOpenConversations,
+            // Counted the same way the check counts it, so the number the
+            // app shows and the number that refuses a message cannot disagree.
+            ConversationsUsed: (await messages.PeersWrittenToAsync(
+                userId, Quotas.DayStart(now), Quotas.NextReset(now), ct)).Count,
+            ConversationsLimit: Quotas.FreeConversationsPerDay,
             ResetsAt: Quotas.NextReset(now));
     }
 }

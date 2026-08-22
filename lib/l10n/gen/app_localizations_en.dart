@@ -1136,7 +1136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get premiumValueLimited => 'Limited';
+  String get premiumValueLimited => '5 people a day';
 
   @override
   String get premiumValueUnlimited => 'Unlimited';
@@ -1263,33 +1263,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get limitConversationsFull => 'Your conversations are full';
-
-  @override
-  String limitConversationsFullBody(int limit) {
-    return 'The free plan keeps $limit conversations open at once. End one to make room, or go Premium.';
-  }
-
-  @override
-  String get limitRecipientFull =>
-      'They cannot take a new conversation right now';
-
-  @override
-  String get limitRecipientFullBody =>
-      'Their conversations are full. You can write once one frees up.';
-
-  @override
-  String get limitConversationsDaily =>
-      'You are out of new conversations for today';
+  String get limitConversationsDaily => 'You are out of people for today';
 
   @override
   String limitConversationsDailyBody(int limit) {
-    return 'The free plan starts $limit a day. Premium has no limit.';
-  }
-
-  @override
-  String limitResetsAt(Object time) {
-    return 'resets $time';
+    return 'The free plan talks to $limit people a day. You can keep writing to the ones you already have.';
   }
 
   @override
@@ -1297,4 +1275,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get later => 'Later';
+
+  @override
+  String limitResetsIn(Object duration) {
+    return 'Renews in $duration';
+  }
+
+  @override
+  String limitConversationsLeft(int used, int limit) {
+    return '$used/$limit people';
+  }
 }

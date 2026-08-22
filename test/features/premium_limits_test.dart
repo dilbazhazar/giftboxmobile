@@ -131,12 +131,30 @@ void main() {
       expect(constant('FreeFriendRequestsPerDay'), 10);
     });
 
-    test('five new conversations a day', () {
-      expect(constant('FreeNewConversationsPerDay'), 5);
+    test('five people a day', () {
+      expect(constant('FreeConversationsPerDay'), 5);
     });
 
-    test('three conversations open at once', () {
-      expect(constant('FreeOpenConversations'), 3);
+    test('there is no second conversation limit', () {
+      // There were two — a daily count and a cap on how many threads could be
+      // open at once — and the second was dropped because a cap you can free
+      // by ending a conversation limits nothing on its own and the pair of
+      // them could not be explained in one sentence.
+      expect(server, isNot(contains('FreeOpenConversations')));
+    });
+
+    test('the allowance is read from the messages, not a counter', () {
+      // A counter says "four used". It cannot say "and one of them was
+      // Ahmet", which is what makes the second message to Ahmet free.
+      final service = File(
+        'backend/src/Giftbox.Application/Messages/MessageService.cs',
+      ).readAsStringSync();
+      expect(service, contains('PeersWrittenToAsync'));
+      expect(
+        service,
+        contains('peers.Contains(recipientId)'),
+        reason: 'writing again to somebody already counted must cost nothing',
+      );
     });
 
     test('the day turns in Turkey', () {

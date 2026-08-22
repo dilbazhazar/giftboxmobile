@@ -329,20 +329,6 @@ public interface IConversationRepository
     /// <summary>Everyone somebody has a thread with, refused ones aside.</summary>
     Task<IReadOnlyList<Guid>> PeerIdsAsync(Guid userId, CancellationToken ct);
 
-    /// <summary>How many threads are taking up one of someone's slots.</summary>
-    /// <remarks>
-    /// Counted rather than stored. The number a free account is allowed is a
-    /// stock they occupy and release, so the only reliable answer is the one
-    /// the conversations themselves give — a column would have to be
-    /// decremented by every path that ends a thread, and the first one anybody
-    /// forgot would lock somebody out with no way to tell why.
-    /// <para>
-    /// A refused thread is not occupying anything: refusing is how the slot is
-    /// released. Everything else counts, including a request that has not been
-    /// answered yet, because otherwise the limit would not survive strangers.
-    /// </para>
-    /// </remarks>
-    Task<int> OpenCountAsync(Guid userId, CancellationToken ct);
 
     /// <summary>Unread counts for several threads at once.</summary>
     Task<Dictionary<Guid, int>> UnreadCountsAsync(
@@ -396,6 +382,19 @@ public interface IMessageRepository
         Guid conversationId,
         Guid senderId,
         string clientMessageId,
+        CancellationToken ct);
+
+    /// <summary>Everyone somebody has written to between two instants.</summary>
+    /// <remarks>
+    /// The day's allowance, read from what actually happened. A stored counter
+    /// could say "four used" but not "and one of them was Ahmet", so it could
+    /// not tell a second message to Ahmet from a fifth person — and charging
+    /// for the second message is the one thing this limit must not do.
+    /// </remarks>
+    Task<IReadOnlyList<Guid>> PeersWrittenToAsync(
+        Guid userId,
+        DateTimeOffset from,
+        DateTimeOffset to,
         CancellationToken ct);
 
     /// <summary>A page of history, walking backwards from <paramref name="before"/>.</summary>

@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../data/visitors_repository.dart';
 
 /// The way out of a locked list.
 ///
@@ -92,15 +96,8 @@ class LimitNotice {
 
   static const friendRequestsDaily = 'FRIEND_REQUEST_DAILY_LIMIT';
   static const conversationsDaily = 'CONVERSATION_DAILY_LIMIT';
-  static const conversationsFull = 'CONVERSATIONS_FULL';
-  static const recipientFull = 'RECIPIENT_CONVERSATIONS_FULL';
 
-  static const codes = {
-    friendRequestsDaily,
-    conversationsDaily,
-    conversationsFull,
-    recipientFull,
-  };
+  static const codes = {friendRequestsDaily, conversationsDaily};
 
   /// Whether this code is one of the free-plan limits.
   static bool handles(String code) => codes.contains(code);
@@ -112,56 +109,70 @@ class LimitNotice {
 
     final l10n = AppLocalizations.of(context);
 
-    final (title, body, offersPremium) = switch (code) {
+    final (title, body) = switch (code) {
       friendRequestsDaily => (
         l10n.limitFriendRequests,
         l10n.limitFriendRequestsBody(10),
-        true,
       ),
-      conversationsDaily => (
+      _ => (
         l10n.limitConversationsDaily,
         l10n.limitConversationsDailyBody(5),
-        true,
       ),
-      conversationsFull => (
-        l10n.limitConversationsFull,
-        l10n.limitConversationsFullBody(3),
-        true,
-      ),
-      // Not the reader's limit and not something premium fixes for them —
-      // offering an upgrade here would be selling a solution to somebody
-      // else's problem.
-      _ => (l10n.limitRecipientFull, l10n.limitRecipientFullBody, false),
     };
 
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (sheetContext) => _LimitSheet(
-        title: title,
-        body: body,
-        offersPremium: offersPremium,
-      ),
+      builder: (_) => _LimitSheet(title: title, body: body),
     );
     return true;
   }
 }
 
-class _LimitSheet extends StatelessWidget {
-  const _LimitSheet({
-    required this.title,
-    required this.body,
-    required this.offersPremium,
-  });
+/// What a limit looks like when you hit it.
+///
+/// The countdown is the part that matters. "You are out" invites the reader to
+/// wonder whether it is minutes or days, and a reader who cannot tell assumes
+/// the worst; "renews in 4h 12m" is a thing they can decide about. It is read
+/// from the server rather than worked out here, because midnight belongs to a
+/// time zone the reader may not be in.
+class _LimitSheet extends ConsumerStatefulWidget {
+  const _LimitSheet({required this.title, required this.body});
 
   final String title;
   final String body;
-  final bool offersPremium;
+
+  @override
+  ConsumerState<_LimitSheet> createState() => _LimitSheetState();
+}
+
+class _LimitSheetState extends ConsumerState<_LimitSheet> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    // Once a minute is enough for a countdown measured in hours, and it keeps
+    // the last minute from sitting on "1m" while it expires.
+    _tick = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final allowance = ref.watch(allowanceProvider).valueOrNull;
+    final title = widget.title;
+    final body = widget.body;
 
     return SafeArea(
       child: Padding(
@@ -188,8 +199,12 @@ class _LimitSheet extends StatelessWidget {
                 color: theme.textTheme.bodySmall?.color,
               ),
             ),
+            if (allowance != null && !allowance.isPremium) ...[
+              const SizedBox(height: AppSpacing.md),
+              _Countdown(until: allowance.resetsAt),
+            ],
             const SizedBox(height: AppSpacing.xl),
-            if (offersPremium) ...[
+            ...[
               FilledButton(
                 onPressed: () {
                   Navigator.of(context).pop();
@@ -207,17 +222,48 @@ class _LimitSheet extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(l10n.later),
               ),
-            ] else
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                ),
-                child: Text(l10n.premiumClose),
-              ),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// How long until the allowance comes back, in the reader's own units.
+class _Countdown extends StatelessWidget {
+  const _Countdown({required this.until});
+
+  final DateTime until;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    final left = until.difference(DateTime.now());
+
+    // Already past, and the app has not noticed yet. Saying "0m" would be
+    // wrong in the direction that makes somebody stop waiting.
+    if (left.isNegative) return const SizedBox.shrink();
+
+    final hours = left.inHours;
+    final minutes = left.inMinutes % 60;
+    final duration = hours > 0 ? '${hours}s ${minutes}dk' : '${minutes}dk';
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.schedule, size: 15, color: palette.mutedText),
+        const SizedBox(width: 6),
+        Text(
+          l10n.limitResetsIn(duration),
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: palette.mutedText,
+          ),
+        ),
+      ],
     );
   }
 }

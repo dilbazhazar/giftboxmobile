@@ -36,7 +36,16 @@ public enum QuotaKind
     /// <summary>Friend requests sent.</summary>
     FriendRequests,
 
-    /// <summary>Threads opened with somebody new.</summary>
+    /// <summary>
+    /// No longer written.
+    /// </summary>
+    /// <remarks>
+    /// Conversations were once counted here and are now counted from the
+    /// messages, which is the only way to tell a second message to the same
+    /// person from a sixth person. The value stays because it is persisted as
+    /// a string: removing it would turn any row this outlives into a parse
+    /// failure.
+    /// </remarks>
     NewConversations
 }
 
@@ -59,6 +68,13 @@ public static class Quotas
     public static DateOnly Today(DateTimeOffset now) =>
         DateOnly.FromDateTime(now.ToOffset(Zone).DateTime);
 
+    /// <summary>When the day started, as an instant.</summary>
+    public static DateTimeOffset DayStart(DateTimeOffset now)
+    {
+        var local = now.ToOffset(Zone);
+        return new DateTimeOffset(local.Date, Zone);
+    }
+
     /// <summary>When the allowance comes back, as an instant.</summary>
     /// <remarks>
     /// Sent to the client so it can say "tomorrow at midnight" in the reader's
@@ -75,18 +91,27 @@ public static class Quotas
     /// <summary>Friend requests a free account may send in a day.</summary>
     public const int FreeFriendRequestsPerDay = 10;
 
-    /// <summary>People a free account may open a new thread with in a day.</summary>
-    public const int FreeNewConversationsPerDay = 5;
-
     /// <summary>
-    /// Threads a free account may have open at once.
+    /// People a free account may write to in a day.
     /// </summary>
     /// <remarks>
-    /// A stock, not a flow: it is not spent and refilled at midnight, it is
-    /// occupied and released. Ending a conversation frees the slot immediately,
-    /// which is why the number is counted from the conversations themselves
-    /// rather than kept in a column that something would have to remember to
-    /// decrement.
+    /// <para>
+    /// Distinct people, not messages: once somebody is one of today's five you
+    /// may write to them as much as you like. Being written *to* costs
+    /// nothing — the allowance is about how many conversations you start
+    /// carrying, not how popular you are.
+    /// </para>
+    /// <para>
+    /// It is also not "new" conversations. Writing to Ahmet tomorrow counts
+    /// again even though the thread already exists, because the thing being
+    /// limited is how much of the day you spend talking to people rather than
+    /// how many address-book entries you accumulate.
+    /// </para>
+    /// <para>
+    /// Counted from the messages themselves rather than from a counter. A
+    /// counter cannot answer "have I already written to this person today",
+    /// which is the question that makes the second message to Ahmet free.
+    /// </para>
     /// </remarks>
-    public const int FreeOpenConversations = 3;
+    public const int FreeConversationsPerDay = 5;
 }

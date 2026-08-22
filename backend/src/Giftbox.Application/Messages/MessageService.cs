@@ -94,13 +94,14 @@ public sealed class MessageService(
 
         var mayReachInbox = await MayReachInboxAsync(senderId, recipient, ct);
 
+        // Checked for every message, not only the first: the allowance is a
+        // count of people, and yesterday's thread does not make today's message
+        // free. Writing again to somebody already counted today does, which is
+        // why this reads the day's messages rather than a counter.
+        await EnsureAllowanceAsync(senderId, recipientId, ct);
+
         if (conversation is null)
         {
-            // Everything below is about opening a thread that does not exist
-            // yet. Once one exists it costs nothing to keep writing in it —
-            // the slot is already taken and the day's allowance already spent.
-            await EnsureCanOpenThreadAsync(senderId, recipientId, ct);
-
             var (a, b) = Conversation.Pair(senderId, recipientId);
             conversation = new Conversation
             {
@@ -112,7 +113,6 @@ public sealed class MessageService(
                     : ConversationState.Request
             };
             await conversations.AddAsync(conversation, ct);
-            await SpendThreadAsync(senderId, ct);
         }
         else if (conversation.State != ConversationState.Direct && mayReachInbox)
         {
@@ -244,67 +244,44 @@ public sealed class MessageService(
     }
 
     /// <summary>
-    /// Whether a new thread may be opened at all, on either side.
+    /// Whether the sender has anyone left to talk to today.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Three questions, and they fail differently on purpose. The sender may be
-    /// out of slots, which they fix by ending a conversation. They may be out
-    /// of new people for today, which they fix by waiting. Or the recipient may
-    /// be full — which the sender cannot fix at all, and being told the truth
-    /// about that is better than a message that appears to send and reaches
-    /// nobody.
+    /// One rule: five people a day. Somebody already among today's five is
+    /// free to keep writing to — the limit counts people, not messages — and
+    /// being written to costs nothing at all, so nobody can spend somebody
+    /// else's allowance.
     /// </para>
     /// <para>
-    /// The recipient's limit holds regardless of who is writing. A paid account
-    /// buys its own allowances; it does not buy the right to fill somebody
-    /// else's inbox past what they agreed to.
+    /// Read from the messages rather than a counter, because the question is
+    /// "have I written to this person today", and a number cannot answer it.
+    /// It also means nothing has to be spent, rolled back on failure, or reset
+    /// at midnight: the messages already say what happened and when.
     /// </para>
     /// </remarks>
-    private async Task EnsureCanOpenThreadAsync(
+    private async Task EnsureAllowanceAsync(
         Guid senderId,
         Guid recipientId,
         CancellationToken ct)
     {
         var sender = await users.FindByIdAsync(senderId, ct);
-        var recipient = await users.FindByIdAsync(recipientId, ct);
-
-        if (recipient?.IsPremium != true)
-        {
-            var theirs = await conversations.OpenCountAsync(recipientId, ct);
-            if (theirs >= Quotas.FreeOpenConversations)
-            {
-                throw AppException.Forbidden(ErrorCodes.RecipientConversationsFull);
-            }
-        }
-
         if (sender?.IsPremium == true) return;
 
-        var mine = await conversations.OpenCountAsync(senderId, ct);
-        if (mine >= Quotas.FreeOpenConversations)
-        {
-            throw AppException.Forbidden(ErrorCodes.ConversationsFull);
-        }
+        var now = DateTimeOffset.UtcNow;
+        var peers = await messages.PeersWrittenToAsync(
+            senderId,
+            Quotas.DayStart(now),
+            Quotas.NextReset(now),
+            ct);
 
-        var day = Quotas.Today(DateTimeOffset.UtcNow);
-        var used = await quotas.UsedAsync(senderId, QuotaKind.NewConversations, day, ct);
-        if (used >= Quotas.FreeNewConversationsPerDay)
+        // Already one of today's, so this costs nothing.
+        if (peers.Contains(recipientId)) return;
+
+        if (peers.Count >= Quotas.FreeConversationsPerDay)
         {
             throw AppException.TooManyRequests(ErrorCodes.ConversationDailyLimit);
         }
-    }
-
-    /// <summary>Takes one off the day's new-thread allowance.</summary>
-    private async Task SpendThreadAsync(Guid senderId, CancellationToken ct)
-    {
-        var sender = await users.FindByIdAsync(senderId, ct);
-        if (sender?.IsPremium == true) return;
-
-        await quotas.SpendAsync(
-            senderId,
-            QuotaKind.NewConversations,
-            Quotas.Today(DateTimeOffset.UtcNow),
-            ct);
     }
 
     /// <summary>

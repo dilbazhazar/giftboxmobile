@@ -99,20 +99,18 @@ class Allowance {
     required this.isPremium,
     required this.friendRequestsUsed,
     required this.friendRequestsLimit,
-    required this.newConversationsUsed,
-    required this.newConversationsLimit,
-    required this.openConversations,
-    required this.openConversationsLimit,
+    required this.conversationsUsed,
+    required this.conversationsLimit,
     required this.resetsAt,
   });
 
   final bool isPremium;
   final int friendRequestsUsed;
   final int friendRequestsLimit;
-  final int newConversationsUsed;
-  final int newConversationsLimit;
-  final int openConversations;
-  final int openConversationsLimit;
+  /// Distinct people written to today. Being written to costs nothing, and a
+  /// second message to somebody already counted costs nothing either.
+  final int conversationsUsed;
+  final int conversationsLimit;
 
   /// An instant, not a wall-clock time. The day turns in Turkey; the reader
   /// may not be there, and should be told when that is for them.
@@ -125,10 +123,8 @@ class Allowance {
     isPremium: json['isPremium'] as bool? ?? false,
     friendRequestsUsed: json['friendRequestsUsed'] as int? ?? 0,
     friendRequestsLimit: json['friendRequestsLimit'] as int? ?? 0,
-    newConversationsUsed: json['newConversationsUsed'] as int? ?? 0,
-    newConversationsLimit: json['newConversationsLimit'] as int? ?? 0,
-    openConversations: json['openConversations'] as int? ?? 0,
-    openConversationsLimit: json['openConversationsLimit'] as int? ?? 0,
+    conversationsUsed: json['conversationsUsed'] as int? ?? 0,
+    conversationsLimit: json['conversationsLimit'] as int? ?? 0,
     resetsAt: DateTime.parse(json['resetsAt'] as String).toLocal(),
   );
 }

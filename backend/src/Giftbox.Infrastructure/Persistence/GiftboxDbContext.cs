@@ -421,6 +421,11 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             // The history page walks this index backwards.
             entity.HasIndex(m => new { m.ConversationId, m.Id });
 
+            // The day's allowance: everyone this person wrote to since
+            // midnight. Without it the check is a scan of every message they
+            // have ever sent, on every message they send.
+            entity.HasIndex(m => new { m.SenderId, m.CreatedAt });
+
             // Idempotency. A retry after a dropped connection collides here
             // instead of writing the same message twice.
             entity.HasIndex(m => new { m.ConversationId, m.SenderId, m.ClientMessageId })
