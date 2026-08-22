@@ -615,5 +615,11 @@
         "type": "int"
       }
     }
+  },
+  "unlockWithPremium": "Premium ile {radius} yarıçapta aç",
+  "@unlockWithPremium": {
+    "placeholders": {
+      "radius": {}
+    }
   }
 }

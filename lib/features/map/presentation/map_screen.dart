@@ -765,7 +765,7 @@ class _NearbyBanner extends StatelessWidget {
 /// Shown in place of the nearby banner when the user taps a Giftbox they are
 /// not close enough to open. It states the two numbers that matter: how far it
 /// is, and how far they are allowed to reach.
-class _OutOfRangeCard extends StatelessWidget {
+class _OutOfRangeCard extends ConsumerWidget {
   const _OutOfRangeCard({
     required this.giftbox,
     required this.radiusMeters,
@@ -777,9 +777,17 @@ class _OutOfRangeCard extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
+
+    // The map reaches as far as a subscription does, so anything with a pin on
+    // it is something premium could open. Offered only to somebody who has not
+    // already paid — a premium reader standing too far away needs to walk, and
+    // being sold something they own would read as a bug.
+    final offerPremium =
+        !ref.watch(isPremiumProvider) &&
+        giftbox.distanceMeters <= AccessRadius.premium;
 
     return Positioned(
       left: AppSpacing.lg,
@@ -855,6 +863,48 @@ class _OutOfRangeCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    // Walking stays the first suggestion. This is the second
+                    // one, and it is a line rather than a button because the
+                    // card is an answer to "why can I not open this", not a
+                    // place to sell from.
+                    if (offerPremium) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      InkWell(
+                        onTap: () => context.push(AppRoutes.premium),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.lock_open_outlined,
+                                size: 14,
+                                color: AppColors.premium,
+                              ),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  l10n.unlockWithPremium(
+                                    Formatters.distance(AccessRadius.premium),
+                                  ),
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        color: AppColors.premium,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              const Icon(
+                                Icons.arrow_forward_ios,
+                                size: 10,
+                                color: AppColors.premium,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

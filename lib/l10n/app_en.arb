@@ -615,5 +615,11 @@
         "type": "int"
       }
     }
+  },
+  "unlockWithPremium": "Open anything within {radius} with Premium",
+  "@unlockWithPremium": {
+    "placeholders": {
+      "radius": {}
+    }
   }
 }

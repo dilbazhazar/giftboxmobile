@@ -2401,6 +2401,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{used}/{limit} kişi'**
   String limitConversationsLeft(int used, int limit);
+
+  /// No description provided for @unlockWithPremium.
+  ///
+  /// In tr, this message translates to:
+  /// **'Premium ile {radius} yarıçapta aç'**
+  String unlockWithPremium(Object radius);
 }
 
 class _AppLocalizationsDelegate

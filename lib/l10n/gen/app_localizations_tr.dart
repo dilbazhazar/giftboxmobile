@@ -1286,4 +1286,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String limitConversationsLeft(int used, int limit) {
     return '$used/$limit kişi';
   }
+
+  @override
+  String unlockWithPremium(Object radius) {
+    return 'Premium ile $radius yarıçapta aç';
+  }
 }

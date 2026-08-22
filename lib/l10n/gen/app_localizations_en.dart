@@ -1285,4 +1285,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String limitConversationsLeft(int used, int limit) {
     return '$used/$limit people';
   }
+
+  @override
+  String unlockWithPremium(Object radius) {
+    return 'Open anything within $radius with Premium';
+  }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../premium/data/premium_controller.dart';
 import '../../premium/presentation/premium_gate.dart';
 import '../../premium/presentation/locked_face.dart';
 import '../../../core/location/location_service.dart';
@@ -799,6 +800,23 @@ class _LockedGiftbox extends ConsumerWidget {
                           '${Formatters.distance(radius)}',
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(color: palette.primary),
+                        ),
+                      ],
+                      // The map only ever shows what a subscription could
+                      // open, so a locked pin is always within premium's
+                      // reach. Offered to anybody who has not already paid —
+                      // for them the answer is to walk, and selling them what
+                      // they own would read as a bug.
+                      if (summary != null &&
+                          !expired &&
+                          !ref.watch(isPremiumProvider) &&
+                          summary.distanceMeters <= AccessRadius.premium) ...[
+                        const SizedBox(height: AppSpacing.xl),
+                        PremiumGate(
+                          label: l10n.unlockWithPremium(
+                            Formatters.distance(AccessRadius.premium),
+                          ),
+                          dense: true,
                         ),
                       ],
                       const SizedBox(height: AppSpacing.xxl),

@@ -164,6 +164,38 @@ void main() {
     });
   });
 
+  group('the map reaches the same distance for everybody', () {
+    late String service;
+
+    setUp(() {
+      service = File(
+        'backend/src/Giftbox.Application/Giftboxes/GiftboxService.cs',
+      ).readAsStringSync();
+    });
+
+    test('the search radius does not shrink with the reader', () {
+      // It used to be five times the reader's access radius: five kilometres
+      // on a free account and a hundred and fifty on a paid one. Two people
+      // standing together saw different cities, and a free reader could not
+      // see the thing they were being asked to pay for.
+      expect(service, contains('AccessRadius.Map'));
+      expect(
+        service,
+        isNot(contains('radius * 5')),
+        reason: 'the map is bounded by the reader again',
+      );
+    });
+
+    test('the map reaches exactly as far as a subscription opens', () {
+      expect(service, contains('public const int Map = Premium;'));
+    });
+
+    test('only opening is gated', () {
+      // canOpen is what the free plan changes; whether a pin exists is not.
+      expect(service, contains('distanceMeters <= radiusMeters'));
+    });
+  });
+
   test('nobody is told about a Giftbox being opened any more', () {
     // It became something you read on the Giftbox. If the notification came
     // back, a busy Giftbox would ring its owner's phone all afternoon about

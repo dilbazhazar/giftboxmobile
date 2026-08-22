@@ -21,6 +21,21 @@ public static class AccessRadius
     public const int Free = 1000;
     public const int Premium = 30_000;
 
+    /// <summary>How far the map reaches, for everybody.</summary>
+    /// <remarks>
+    /// The same distance whether or not somebody pays, because what premium
+    /// buys is the reach to open a Giftbox, not the ability to know one is
+    /// there. A free map that stopped at the free radius showed an empty city
+    /// and made the paid one look like a different product rather than the
+    /// same one with the walls moved.
+    /// <para>
+    /// Set to <see cref="Premium"/> on purpose: a free reader sees exactly
+    /// what a subscription would let them open, which is a far better argument
+    /// for it than any sentence on the paywall.
+    /// </para>
+    /// </remarks>
+    public const int Map = Premium;
+
     public static int For(User user) => user.IsPremium ? Premium : Free;
 }
 
@@ -44,12 +59,17 @@ public sealed class GiftboxService(
         ValidateCoordinates(latitude, longitude);
 
         var radius = AccessRadius.For(user);
-        // Locked boxes are still shown, a little beyond the radius, because
-        // seeing one you cannot open yet is the thing that makes people walk.
-        var searchRadius = radius * 5;
 
+        // Everything within the map's reach, not within the reader's. A locked
+        // pin is the point: seeing one you cannot open yet is what makes people
+        // walk, and on a free account it is also the only honest way to show
+        // what the subscription is for.
+        //
+        // This used to be five times the reader's own radius, which meant a
+        // free map stopped at five kilometres and a paid one at a hundred and
+        // fifty. Two people standing together saw different cities.
         var results = await giftboxes.NearbyAsync(
-            userId, latitude, longitude, searchRadius, 100, ct);
+            userId, latitude, longitude, AccessRadius.Map, 100, ct);
 
         // One query for every creator on the map. Without it the finder's
         // "add friend" button offers to add people they are already friends
