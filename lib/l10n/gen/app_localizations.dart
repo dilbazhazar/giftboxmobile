@@ -2407,6 +2407,36 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Premium ile {radius} yarıçapta aç'**
   String unlockWithPremium(Object radius);
+
+  /// No description provided for @photoAccessTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriye erişim gerekiyor'**
+  String get photoAccessTitle;
+
+  /// No description provided for @photoAccessBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflarını buradan seçebilmek için Giftbox\'ın galerine bakabilmesi gerekiyor. Ayarlardan izin verebilirsin.'**
+  String get photoAccessBody;
+
+  /// No description provided for @addCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir açıklama ekle...'**
+  String get addCaption;
+
+  /// No description provided for @recents.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son Kaydedilenler'**
+  String get recents;
+
+  /// No description provided for @pickerNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleri'**
+  String get pickerNext;
 }
 
 class _AppLocalizationsDelegate

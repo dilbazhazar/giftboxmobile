@@ -6,6 +6,15 @@
     <!-- Android 13 and up ask before showing anything. Declared here and
          requested at runtime; without it the app is silently muted. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- The picker is a grid of the gallery rather than the system sheet, and
+         a grid cannot be drawn from photos the app is not allowed to read.
+         Two permissions because Android split them at 13: below that there is
+         only the one blunt storage permission, and it is capped so a modern
+         device is never asked for it. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 

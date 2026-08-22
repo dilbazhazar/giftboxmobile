@@ -1291,4 +1291,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String unlockWithPremium(Object radius) {
     return 'Premium ile $radius yarıçapta aç';
   }
+
+  @override
+  String get photoAccessTitle => 'Galeriye erişim gerekiyor';
+
+  @override
+  String get photoAccessBody =>
+      'Fotoğraflarını buradan seçebilmek için Giftbox\'ın galerine bakabilmesi gerekiyor. Ayarlardan izin verebilirsin.';
+
+  @override
+  String get addCaption => 'Bir açıklama ekle...';
+
+  @override
+  String get recents => 'Son Kaydedilenler';
+
+  @override
+  String get pickerNext => 'İleri';
 }

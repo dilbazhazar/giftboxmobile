@@ -447,7 +447,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grantPermission => 'Grant permission';
 
   @override
-  String get openSettings => 'Open settings';
+  String get openSettings => 'Open Settings';
 
   @override
   String get myLocation => 'My location';
@@ -1290,4 +1290,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String unlockWithPremium(Object radius) {
     return 'Open anything within $radius with Premium';
   }
+
+  @override
+  String get photoAccessTitle => 'Photo access is needed';
+
+  @override
+  String get photoAccessBody =>
+      'To choose photos here, Giftbox needs to see your library. You can allow it from Settings.';
+
+  @override
+  String get addCaption => 'Add a caption...';
+
+  @override
+  String get recents => 'Recents';
+
+  @override
+  String get pickerNext => 'Next';
 }

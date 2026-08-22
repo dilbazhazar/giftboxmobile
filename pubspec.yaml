@@ -32,6 +32,15 @@ dependencies:
   # Media
   cached_network_image: ^3.4.1
   image_picker: ^1.1.2
+  # Reads the device gallery so the picker can be ours rather than the
+  # system sheet's. The sheet asks for nothing and shows nothing; a grid with
+  # a preview above it is the shape people already know, and it cannot be
+  # built without library access.
+  photo_manager: ^3.6.4
+  # The ImageProvider that draws a gallery entry without copying it to a file
+  # first. Split out of photo_manager so an app that never shows a thumbnail
+  # does not carry it.
+  photo_manager_image_provider: ^2.2.0
   # A photo cropped on the canvas can only come back as PNG, which for a
   # photograph is megabytes of losslessly-stored grain. This re-encodes it to
   # JPEG natively, which is the difference between a post that uploads on a

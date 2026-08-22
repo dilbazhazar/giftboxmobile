@@ -179,7 +179,7 @@
   "locationPermissionTitle": "Location permission needed",
   "locationPermissionBody": "Giftbox is map-based. We need your location to show boxes around you.",
   "grantPermission": "Grant permission",
-  "openSettings": "Open settings",
+  "openSettings": "Open Settings",
   "myLocation": "My location",
   "locationPermissionPrimary": "Allow location access",
   "locationPermissionPrivacy": "Your location is never shared. It is only used to find Giftboxes near you and to place the one you drop.",
@@ -621,5 +621,10 @@
     "placeholders": {
       "radius": {}
     }
-  }
+  },
+  "photoAccessTitle": "Photo access is needed",
+  "photoAccessBody": "To choose photos here, Giftbox needs to see your library. You can allow it from Settings.",
+  "addCaption": "Add a caption...",
+  "recents": "Recents",
+  "pickerNext": "Next"
 }

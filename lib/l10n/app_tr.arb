@@ -621,5 +621,10 @@
     "placeholders": {
       "radius": {}
     }
-  }
+  },
+  "photoAccessTitle": "Galeriye erişim gerekiyor",
+  "photoAccessBody": "Fotoğraflarını buradan seçebilmek için Giftbox'ın galerine bakabilmesi gerekiyor. Ayarlardan izin verebilirsin.",
+  "addCaption": "Bir açıklama ekle...",
+  "recents": "Son Kaydedilenler",
+  "pickerNext": "İleri"
 }

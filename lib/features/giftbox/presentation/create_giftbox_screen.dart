@@ -1,19 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../media/presentation/photo_picker_screen.dart';
+import '../../media/presentation/compose_scaffold.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../core/location/location_service.dart';
 import '../../../core/routing/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
-import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/app_widgets.dart';
-import '../../../core/widgets/gift_glyph.dart';
-import '../../../core/widgets/responsive.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/giftbox_repository.dart';
 import '../domain/giftbox.dart';
@@ -32,8 +29,18 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
   final _captionController = TextEditingController();
 
   /// One photo minimum, two maximum — see [Giftbox.maxMedia].
-  final List<XFile> _media = [];
+  final List<Uint8List> _media = [];
   bool _publishing = false;
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Straight into the grid, the same as a Post. Landing on an empty form and
+    // being asked to press a dashed square is a step that existed because it
+    // was easier to build.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _pickMedia());
+  }
 
   @override
   void dispose() {
@@ -41,43 +48,54 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
     super.dispose();
   }
 
-  Future<void> _pickMedia({int? replaceIndex}) async {
+  Future<void> _pickMedia() async {
     final l10n = AppLocalizations.of(context);
-    final choice = await showAppActionSheet(
-      context: context,
-      title: l10n.media,
-      cancelLabel: l10n.cancel,
-      actions: [
-        AppSheetAction(
-          label: l10n.addPhoto,
-          icon: Icons.photo_camera_outlined,
-          value: 'camera',
-        ),
-        AppSheetAction(
-          label: l10n.media,
-          icon: Icons.photo_library_outlined,
-          value: 'gallery',
-        ),
-      ],
-    );
-    if (choice == null) return;
+    final remaining = Giftbox.maxMedia - _media.length;
+    if (remaining <= 0) return;
 
-    final picked = await ImagePicker().pickImage(
-      source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
-      maxWidth: 2000,
-      imageQuality: 85,
+    final picked = await Navigator.of(context).push<PickedPhotos>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => PhotoPickerScreen(
+          title: l10n.createGiftboxTitle,
+          maxSelection: remaining,
+          // Portrait, because that is the shape a Giftbox is opened in.
+          aspectRatio: giftboxAspect,
+        ),
+      ),
     );
-    if (picked == null || !mounted) return;
+
+    if (!mounted) return;
+
+    // Backing out on the way in means there was never a Giftbox.
+    if (picked == null || picked.files.isEmpty) {
+      if (!_started && _media.isEmpty && mounted) context.pop();
+      return;
+    }
+
     setState(() {
-      if (replaceIndex != null && replaceIndex < _media.length) {
-        _media[replaceIndex] = picked;
-      } else if (_media.length < Giftbox.maxMedia) {
-        _media.add(picked);
-      }
+      _started = true;
+      _media.addAll(picked.files.take(remaining));
     });
   }
 
   void _removeMedia(int index) => setState(() => _media.removeAt(index));
+
+  /// The bytes on disk, because the upload takes paths.
+  ///
+  /// Written under the system temp directory and left there: the OS clears it,
+  /// and holding them open until the upload finishes is the only reason they
+  /// exist.
+  Future<List<String>> _spill() async {
+    final directory = await Directory.systemTemp.createTemp('giftbox');
+    final paths = <String>[];
+    for (var i = 0; i < _media.length; i++) {
+      final file = File('${directory.path}/$i.jpg');
+      await file.writeAsBytes(_media[i]);
+      paths.add(file.path);
+    }
+    return paths;
+  }
 
   Future<void> _publish() async {
     final l10n = AppLocalizations.of(context);
@@ -104,7 +122,7 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
               latitude: location.latitude,
               longitude: location.longitude,
               caption: caption.isEmpty ? null : caption,
-              localMediaPaths: [for (final file in _media) file.path],
+              localMediaPaths: await _spill(),
             ),
           );
       // The new Giftbox lands on the profile, not on the map — the map
@@ -123,334 +141,237 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final palette = context.palette;
     final canPublish = _media.length >= Giftbox.minMedia && !_publishing;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(l10n.createGiftboxTitle),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: PageWidth(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.page,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: AppSpacing.lg),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _MediaSlot(
-                              media: _media.isNotEmpty ? _media[0] : null,
-                              label: l10n.addPhoto,
-                              onTap: () => _pickMedia(
-                                replaceIndex: _media.isNotEmpty ? 0 : null,
-                              ),
-                              onRemove: _media.isNotEmpty
-                                  ? () => _removeMedia(0)
-                                  : null,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: _MediaSlot(
-                              media: _media.length > 1 ? _media[1] : null,
-                              label: l10n.addSecondPhoto,
-                              // The second slot unlocks once the first is set.
-                              onTap: _media.isEmpty
-                                  ? null
-                                  : () => _pickMedia(
-                                      replaceIndex: _media.length > 1
-                                          ? 1
-                                          : null,
-                                    ),
-                              onRemove: _media.length > 1
-                                  ? () => _removeMedia(1)
-                                  : null,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        l10n.photoCountHint,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: palette.mutedText,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                      Text(
-                        l10n.messageOptional,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      TextField(
-                        controller: _captionController,
-                        maxLines: 3,
-                        maxLength: 280,
-                        textInputAction: TextInputAction.newline,
-                        decoration: InputDecoration(
-                          hintText: l10n.writeSomething,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _InfoRow(
-                        icon: Icons.place_outlined,
-                        title: l10n.location,
-                        value: l10n.currentLocation,
-                        // Locked on purpose: the location is immutable.
-                        trailing: Icon(
-                          Icons.lock_outline,
-                          size: 18,
-                          color: palette.mutedText,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            size: 16,
-                            color: palette.mutedText,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              l10n.locationImmutableNotice,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: palette.mutedText),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            PageWidth(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.page,
-                  AppSpacing.sm,
-                  AppSpacing.page,
-                  AppSpacing.lg,
-                ),
-                child: ElevatedButton(
-                  onPressed: canPublish ? _publish : null,
-                  child: _publishing
-                      ? SizedBox.square(
-                          dimension: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: palette.onPrimary,
-                          ),
-                        )
-                      : Text(l10n.dropGiftbox),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Portrait media slot. Giftbox photos are 1080x1920, so the picker preview
-/// uses the same aspect ratio the viewer will see.
-class _MediaSlot extends StatelessWidget {
-  const _MediaSlot({
-    required this.media,
-    required this.label,
-    required this.onTap,
-    this.onRemove,
-  });
-
-  final XFile? media;
-  final String label;
-  final VoidCallback? onTap;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final enabled = onTap != null;
-
-    return AspectRatio(
-      aspectRatio: 1080 / 1920,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              child: media == null
-                  ? DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: palette.surface,
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                      child: CustomPaint(
-                        painter: _DashedBorderPainter(
-                          color: enabled
-                              ? palette.radiusStroke
-                              : palette.border,
-                          radius: AppRadius.lg,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Opacity(
-                              opacity: enabled ? 1 : 0.4,
-                              child: const GiftGlyph(size: 54),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                              ),
-                              child: Text(
-                                label,
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(
-                                      color: enabled
-                                          ? palette.mutedText
-                                          : palette.border,
-                                    ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : Image.file(File(media!.path), fit: BoxFit.cover),
-            ),
-            if (media != null && onRemove != null)
-              Positioned(
-                top: AppSpacing.sm,
-                right: AppSpacing.sm,
-                child: Material(
-                  color: Colors.black54,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onRemove,
-                    child: const SizedBox(
-                      width: 30,
-                      height: 30,
-                      child: Icon(Icons.close, size: 17, color: Colors.white),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DashedBorderPainter extends CustomPainter {
-  const _DashedBorderPainter({required this.color, required this.radius});
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round
-      ..color = color;
-
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(0.7, 0.7, size.width - 1.4, size.height - 1.4),
-          Radius.circular(radius),
-        ),
+    // Before the picker has answered there is nothing to compose.
+    if (_media.isEmpty) {
+      return const Scaffold(
+        backgroundColor: composeCanvas,
+        body: Center(child: CircularProgressIndicator()),
       );
-
-    const dash = 7.0;
-    const gap = 5.0;
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        canvas.drawPath(
-          metric.extractPath(
-            distance,
-            (distance + dash).clamp(0, metric.length),
-          ),
-          paint,
-        );
-        distance += dash + gap;
-      }
     }
-  }
 
-  @override
-  bool shouldRepaint(_DashedBorderPainter old) => old.color != color;
+    return ComposeScaffold(
+      title: l10n.createGiftboxTitle,
+      photos: _media,
+      aspectRatio: giftboxAspect,
+      actionLabel: l10n.dropGiftbox,
+      busy: _publishing,
+      onAction: canPublish ? _publish : null,
+      onBack: _publishing ? null : () => context.pop(),
+      children: [
+        ComposeField(
+          controller: _captionController,
+          hint: l10n.writeSomething,
+          enabled: !_publishing,
+          maxLength: 280,
+          minLines: 2,
+          maxLines: 6,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _Strip(
+          photos: _media,
+          onAdd: _media.length < Giftbox.maxMedia && !_publishing
+              ? _pickMedia
+              : null,
+          onRemove: _publishing ? null : _removeMedia,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _Note(text: l10n.photoCountHint),
+        const SizedBox(height: AppSpacing.xl),
+
+        // Where it lands, said plainly rather than as a field. The location is
+        // taken from the device at publish time; drawing it as an input would
+        // invite somebody to try changing it.
+        _Locked(
+          icon: Icons.place_outlined,
+          title: l10n.location,
+          value: l10n.currentLocation,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _Note(text: l10n.locationImmutableNotice, icon: Icons.info_outline),
+      ],
+    );
+  }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.icon,
-    required this.title,
-    required this.value,
-    this.trailing,
+/// 1080x1920 is what a Giftbox photo becomes, so it is previewed that way.
+const giftboxAspect = 9 / 16;
+
+class _Strip extends StatelessWidget {
+  const _Strip({
+    required this.photos,
+    required this.onAdd,
+    required this.onRemove,
   });
 
-  final IconData icon;
-  final String title;
-  final String value;
-  final Widget? trailing;
+  final List<Uint8List> photos;
+  final VoidCallback? onAdd;
+  final ValueChanged<int>? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    return SurfaceCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      child: Row(
+    return SizedBox(
+      height: 74,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
         children: [
-          Icon(icon, size: 20, color: palette.mutedText),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: palette.mutedText),
+          for (var i = 0; i < photos.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: SizedBox(
+                width: 46,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      child: Image.memory(
+                        photos[i],
+                        width: 46,
+                        height: 74,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    if (onRemove != null)
+                      Positioned(
+                        top: -4,
+                        right: -4,
+                        child: GestureDetector(
+                          onTap: () => onRemove!(i),
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black.withValues(alpha: 0.75),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-          if (trailing != null) trailing!,
+          if (onAdd != null)
+            GestureDetector(
+              onTap: onAdd,
+              child: Container(
+                width: 46,
+                height: 74,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  color: Colors.white.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14),
+                  ),
+                ),
+                child: const Icon(Icons.add, color: Colors.white70),
+              ),
+            ),
         ],
       ),
     );
   }
 }
+
+class _Note extends StatelessWidget {
+  const _Note({required this.text, this.icon});
+
+  final String text;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: Colors.white38),
+            const SizedBox(width: 6),
+          ],
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.35,
+                color: Colors.white38,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Locked extends StatelessWidget {
+  const _Locked({
+    required this.icon,
+    required this.title,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          color: Colors.white.withValues(alpha: 0.05),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 19, color: Colors.white70),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontSize: 11, color: Colors.white38),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.lock_outline, size: 17, color: Colors.white38),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+
