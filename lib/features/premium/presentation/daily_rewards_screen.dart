@@ -7,11 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/widgets/giftcoin.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
-import '../../../core/widgets/giftcoin_glyph.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/visitors_repository.dart';
 import '../domain/daily_reward.dart';
@@ -199,22 +199,12 @@ class _Header extends StatelessWidget {
                       ? Colors.white.withValues(alpha: 0.08)
                       : Colors.black.withValues(alpha: 0.05),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const GiftCoinGlyph(size: 20),
-                    const SizedBox(width: 7),
-                    Text(
-                      '$balance',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: text,
-                      ),
-                    ),
-                  ],
-                ),
+                child: GiftCoinBalance(amount: balance, color: text),
               ),
+              const SizedBox(width: AppSpacing.sm),
+              // Beside the balance rather than at the bottom of the page: it
+              // is the answer to the number next to it.
+              _AddCoins(onTap: () => context.push(AppRoutes.buyGiftCoins)),
               const Spacer(),
               _GlassClose(onTap: onClose, label: l10n.premiumClose),
             ],
@@ -240,6 +230,34 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AddCoins extends StatelessWidget {
+  const _AddCoins({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: l10n.buyGiftCoins,
+      child: Material(
+        color: const Color(0xFFFFD976),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: const SizedBox(
+            width: 30,
+            height: 30,
+            child: Icon(Icons.add, size: 19, color: Color(0xFF3A2708)),
+          ),
+        ),
       ),
     );
   }
@@ -521,9 +539,11 @@ class _Slot extends StatelessWidget {
           Stack(
             alignment: Alignment.center,
             children: [
-              GiftCoinGlyph(
-                size: big ? 34 : 26,
-                colors: enabled ? GiftCoinColors.gold : GiftCoinColors.spent,
+              // Greyed rather than a second drawing: one mark, dimmed when
+              // it is not for you, is easier to recognise than two.
+              Opacity(
+                opacity: enabled ? 1 : 0.55,
+                child: GiftCoinMark(size: big ? 40 : 30),
               ),
               if (premium && !enabled)
                 const Icon(Icons.lock, size: 12, color: Colors.white),
@@ -803,7 +823,7 @@ class _CelebrationState extends State<_Celebration>
                       children: [
                         Transform.rotate(
                           angle: math.sin(t * math.pi * 3) * 0.12,
-                          child: const GiftCoinGlyph(size: 84),
+                          child: const GiftCoinMark(size: 96),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Text(

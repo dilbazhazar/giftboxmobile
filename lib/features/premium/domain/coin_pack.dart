@@ -1,0 +1,64 @@
+import 'package:flutter/foundation.dart';
+
+/// A bag of GiftCoins, as sold.
+///
+/// Consumable rather than a subscription: bought once, added to a balance, and
+/// gone when it is spent. That distinction is the whole product description —
+/// people have been trained by a decade of apps to assume anything they buy
+/// might quietly renew, and the only cure is saying plainly that this one does
+/// not.
+enum CoinPack {
+  small(coins: 180, price: 29.99, art: '180'),
+  medium(coins: 300, price: 49.99, art: '300'),
+  large(coins: 500, price: 79.99, art: '500'),
+  huge(coins: 1000, price: 119.99, art: '1000');
+
+  const CoinPack({
+    required this.coins,
+    required this.price,
+    required this.art,
+  });
+
+  /// What lands in the balance.
+  final int coins;
+
+  /// Turkish lira. Mock until the stores are wired: these have to match the
+  /// products created in App Store Connect and Play Console exactly, and once
+  /// they exist the price shown must come from the store rather than from
+  /// here — a store localises, discounts, and is the only thing that knows
+  /// what the buyer will actually be charged.
+  final double price;
+
+  final String art;
+
+  String get asset => 'assets/brand/coins/$art.png';
+
+  /// What the store will call it. Written down now so the products can be
+  /// created against something rather than invented twice.
+  String get productId => 'giftcoins_$coins';
+
+  /// How much better value than the smallest bag, 0–1.
+  ///
+  /// Computed rather than written on the tiles by hand, for the same reason
+  /// the subscription savings are: a price change that leaves a stale badge
+  /// behind turns a discount into a false claim.
+  double get valueOverSmallest {
+    const base = CoinPack.small;
+    if (this == base) return 0;
+    final mine = price / coins;
+    final theirs = base.price / base.coins;
+    return 1 - (mine / theirs);
+  }
+
+  int get valuePercent => (valueOverSmallest * 100).round();
+
+  bool get hasValueBadge => valuePercent > 0;
+}
+
+@immutable
+class CoinPurchaseResult {
+  const CoinPurchaseResult({required this.pack, required this.balance});
+
+  final CoinPack pack;
+  final int balance;
+}

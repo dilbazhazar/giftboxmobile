@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../core/location/location_permission_controller.dart';
-import '../../premium/data/visitors_repository.dart';
+import '../../premium/presentation/reward_dock.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
@@ -16,7 +16,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/responsive.dart';
-import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../giftbox/data/giftbox_repository.dart';
 import '../../giftbox/domain/giftbox.dart';
@@ -360,7 +359,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final giftboxes = nearby.valueOrNull ?? _lastGiftboxes;
     if (nearby.valueOrNull != null) _lastGiftboxes = nearby.valueOrNull!;
     final radius = ref.watch(accessRadiusProvider);
-    final nearest = ref.watch(nearestGiftboxProvider);
 
     // One clock drives every ring on the map.
     final now = ref.watch(countdownTickProvider).valueOrNull ?? DateTime.now();
@@ -369,8 +367,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final permissionMissing =
         locationAsync.valueOrNull?.status == LocationStatus.denied ||
         locationAsync.valueOrNull?.status == LocationStatus.deniedForever;
-    final showsBottomCard =
-        permissionMissing || _outOfRange != null || nearest != null;
+    final showsBottomCard = permissionMissing || _outOfRange != null;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _syncMarkers(giftboxes, now);
@@ -494,12 +491,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   }(),
 
               _TopBar(
-                // Lit while there is something waiting. A daily reward nobody
-                // is told about is a daily reward nobody takes.
-                hasReward:
-                    ref.watch(dailyRewardsProvider).valueOrNull?.hasClaim ??
-                    false,
-                onRewards: () => context.push(AppRoutes.dailyRewards),
                 isPremium: ref.watch(isPremiumProvider),
                 onPremium: () => context.push(AppRoutes.premium),
                 onRefresh: _refresh,
@@ -509,10 +500,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     false,
                 onFriends: () => context.push(AppRoutes.friends),
                 onMenu: () => context.push(AppRoutes.settings),
-                unreadNotifications: ref.watch(
-                  unreadNotificationCountProvider,
-                ),
+                unreadNotifications: ref.watch(unreadNotificationCountProvider),
                 onNotifications: () => context.push(AppRoutes.notifications),
+              ),
+
+              Positioned(
+                left: AppSpacing.lg,
+                bottom: showsBottomCard ? 190 : 110,
+                child: const RewardDock(),
               ),
 
               Positioned(
@@ -549,12 +544,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   giftbox: _outOfRange!,
                   radiusMeters: radius,
                   onClose: () => setState(() => _outOfRange = null),
-                )
-              else if (nearest != null)
-                _NearbyBanner(
-                  giftbox: nearest,
-                  now: now,
-                  onTap: () => context.push(AppRoutes.giftbox(nearest.id)),
                 ),
 
               if (_openCluster != null)
@@ -590,8 +579,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
 class _TopBar extends StatelessWidget {
   const _TopBar({
-    required this.hasReward,
-    required this.onRewards,
     required this.isPremium,
     required this.onPremium,
     required this.onMenu,
@@ -603,8 +590,6 @@ class _TopBar extends StatelessWidget {
     required this.unreadNotifications,
   });
 
-  final bool hasReward;
-  final VoidCallback onRewards;
   final bool isPremium;
   final VoidCallback onPremium;
   final VoidCallback onMenu;
@@ -653,13 +638,6 @@ class _TopBar extends StatelessWidget {
                       busy: refreshing,
                       onPressed: onRefresh,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    CircleIconButton(
-                      icon: Icons.card_giftcard,
-                      tooltip: l10n.dailyRewards,
-                      badge: hasReward,
-                      onPressed: onRewards,
-                    ),
                   ],
                 ),
                 Row(
@@ -693,13 +671,9 @@ class _TopBar extends StatelessWidget {
             // allowed to slide underneath them.
             ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth:
-                    MediaQuery.sizeOf(context).width - _sideRoom,
+                maxWidth: MediaQuery.sizeOf(context).width - _sideRoom,
               ),
-              child: PremiumMapEntry(
-                isPremium: isPremium,
-                onTap: onPremium,
-              ),
+              child: PremiumMapEntry(isPremium: isPremium, onTap: onPremium),
             ),
           ],
         ),
@@ -713,71 +687,7 @@ class _TopBar extends StatelessWidget {
   /// pass every frame the map moves, to arrive at a number that only changes
   /// when somebody edits this file.
   static const double _sideRoom =
-      2 * (3 * 44 + 2 * AppSpacing.sm + AppSpacing.lg) + 24;
-}
-
-class _NearbyBanner extends StatelessWidget {
-  const _NearbyBanner({
-    required this.giftbox,
-    required this.now,
-    required this.onTap,
-  });
-
-  final Giftbox giftbox;
-  final DateTime now;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final palette = context.palette;
-    final locale = Localizations.localeOf(context);
-    final progress = Countdown.progress(
-      createdAt: giftbox.createdAt,
-      expiresAt: giftbox.expiresAt,
-      now: now,
-    );
-
-    return Positioned(
-      left: AppSpacing.lg,
-      right: AppSpacing.lg,
-      bottom: 96,
-      child: PageWidth(
-        alignment: Alignment.center,
-        child: SurfaceCard(
-          onTap: onTap,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              GiftboxCountdownMark(progress: progress, size: 46),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.nearbyBannerTitle,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${l10n.nearbyBannerDistance(Formatters.distance(giftbox.distanceMeters))}'
-                      '  ·  '
-                      '${l10n.timeLeft(Formatters.remaining(giftbox.expiresAt.difference(now), locale))}',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: palette.mutedText),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: palette.mutedText),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+      2 * (2 * 44 + AppSpacing.sm + AppSpacing.lg) + 24;
 }
 
 /// Shown in place of the nearby banner when the user taps a Giftbox they are

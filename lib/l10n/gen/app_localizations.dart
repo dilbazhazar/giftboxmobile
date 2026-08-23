@@ -2515,6 +2515,54 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{amount} GiftCoin'**
   String giftCoinBalance(int amount);
+
+  /// No description provided for @dailyRewardsNextShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ödül'**
+  String get dailyRewardsNextShort;
+
+  /// No description provided for @buyGiftCoins.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftCoin Al'**
+  String get buyGiftCoins;
+
+  /// No description provided for @buyGiftCoinsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bakiyene ekle, istediğin zaman kullan'**
+  String get buyGiftCoinsSubtitle;
+
+  /// No description provided for @giftCoinProductNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek seferlik satın alımdır. Yüklenen GiftCoin\'ler hesabında kalır, süresi dolmaz ve otomatik yenilenmez.'**
+  String get giftCoinProductNote;
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alımları geri yükle'**
+  String get restorePurchases;
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alma işlemi hazırlanıyor…'**
+  String get purchasePending;
+
+  /// No description provided for @purchaseSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alma yakında açılacak'**
+  String get purchaseSoon;
+
+  /// No description provided for @purchaseSoonBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftCoin paketleri mağaza bağlantısı tamamlandığında alınabilecek.'**
+  String get purchaseSoonBody;
 }
 
 class _AppLocalizationsDelegate

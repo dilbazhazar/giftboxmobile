@@ -1360,4 +1360,30 @@ class AppLocalizationsTr extends AppLocalizations {
   String giftCoinBalance(int amount) {
     return '$amount GiftCoin';
   }
+
+  @override
+  String get dailyRewardsNextShort => 'Sonraki ödül';
+
+  @override
+  String get buyGiftCoins => 'GiftCoin Al';
+
+  @override
+  String get buyGiftCoinsSubtitle => 'Bakiyene ekle, istediğin zaman kullan';
+
+  @override
+  String get giftCoinProductNote =>
+      'Tek seferlik satın alımdır. Yüklenen GiftCoin\'ler hesabında kalır, süresi dolmaz ve otomatik yenilenmez.';
+
+  @override
+  String get restorePurchases => 'Satın alımları geri yükle';
+
+  @override
+  String get purchasePending => 'Satın alma işlemi hazırlanıyor…';
+
+  @override
+  String get purchaseSoon => 'Satın alma yakında açılacak';
+
+  @override
+  String get purchaseSoonBody =>
+      'GiftCoin paketleri mağaza bağlantısı tamamlandığında alınabilecek.';
 }

@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:giftbox/core/widgets/giftcoin.dart';
+import 'package:giftbox/features/premium/domain/coin_pack.dart';
 import 'package:giftbox/features/premium/domain/daily_reward.dart';
 
 /// The run, and what the app is allowed to know about it.
@@ -117,6 +119,73 @@ void main() {
       // same way and would be lying about the stakes.
       expect(server, contains('return 1;'));
       expect(server, contains('last == today.AddDays(-1)'));
+    });
+  });
+
+  group('the shop', () {
+    test('the packs are what the user priced them at', () {
+      expect(CoinPack.small.coins, 180);
+      expect(CoinPack.small.price, 29.99);
+      expect(CoinPack.medium.coins, 300);
+      expect(CoinPack.medium.price, 49.99);
+      expect(CoinPack.large.coins, 500);
+      expect(CoinPack.large.price, 79.99);
+      expect(CoinPack.huge.coins, 1000);
+      expect(CoinPack.huge.price, 119.99);
+    });
+
+    test('a bigger bag is never worse value than a smaller one', () {
+      // The badges say "+%N better", so a bag that cost more per coin than a
+      // smaller one would leave the badge claiming the opposite and nothing
+      // else would notice.
+      //
+      // Not strictly better, though: at the prices set, 300 works out a
+      // hundredth of a percent worse than 180 — the same value, effectively,
+      // and it carries no badge because the figure rounds to zero. The
+      // tolerance is what separates that from a price edit that actually made
+      // a bigger bag a worse deal.
+      const tolerance = 0.01;
+      final perCoin = CoinPack.values.map((p) => p.price / p.coins).toList();
+      for (var i = 1; i < perCoin.length; i++) {
+        expect(
+          perCoin[i],
+          lessThan(perCoin[i - 1] * (1 + tolerance)),
+          reason: '${CoinPack.values[i].name} costs meaningfully more per coin '
+              'than ${CoinPack.values[i - 1].name}',
+        );
+      }
+    });
+
+    test('the badge only appears where there is something to claim', () {
+      // 300 is the same value as 180, so it says nothing rather than "+%0".
+      expect(CoinPack.small.hasValueBadge, isFalse);
+      expect(CoinPack.medium.hasValueBadge, isFalse);
+      expect(CoinPack.large.valuePercent, 4);
+      expect(CoinPack.huge.valuePercent, 28);
+    });
+
+    test('every pack has artwork that exists', () {
+      for (final pack in CoinPack.values) {
+        expect(
+          File(pack.asset).existsSync(),
+          isTrue,
+          reason: '${pack.asset} is missing, and the tile would be empty',
+        );
+      }
+      expect(File(GiftCoinMark.asset).existsSync(), isTrue);
+    });
+
+    test('the artwork is declared, or it ships as a blank square', () {
+      expect(
+        File('pubspec.yaml').readAsStringSync(),
+        contains('assets/brand/coins/'),
+      );
+    });
+
+    test('a pack knows what the store will call it', () {
+      // Written down now so the products are created against something rather
+      // than invented twice, in two places, differently.
+      expect(CoinPack.huge.productId, 'giftcoins_1000');
     });
   });
 

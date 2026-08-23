@@ -679,5 +679,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "dailyRewardsNextShort": "Sonraki ödül",
+  "buyGiftCoins": "GiftCoin Al",
+  "buyGiftCoinsSubtitle": "Bakiyene ekle, istediğin zaman kullan",
+  "giftCoinProductNote": "Tek seferlik satın alımdır. Yüklenen GiftCoin'ler hesabında kalır, süresi dolmaz ve otomatik yenilenmez.",
+  "restorePurchases": "Satın alımları geri yükle",
+  "purchasePending": "Satın alma işlemi hazırlanıyor…",
+  "purchaseSoon": "Satın alma yakında açılacak",
+  "purchaseSoonBody": "GiftCoin paketleri mağaza bağlantısı tamamlandığında alınabilecek."
 }

@@ -19,6 +19,7 @@ import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/posts/presentation/create_post_screen.dart';
 import '../../features/posts/presentation/post_detail_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/premium/presentation/buy_giftcoins_screen.dart';
 import '../../features/premium/presentation/daily_rewards_screen.dart';
 import '../../features/premium/presentation/premium_screen.dart';
 import '../../features/giftbox/presentation/giftbox_viewers_screen.dart';
@@ -210,6 +211,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.visitors,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const VisitorsScreen(),
+      ),
+      GoRoute(
+        // Before the run's own route, so "buy" is not read as part of it.
+        path: AppRoutes.buyGiftCoins,
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (_, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: const BuyGiftCoinsScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.dailyRewards,

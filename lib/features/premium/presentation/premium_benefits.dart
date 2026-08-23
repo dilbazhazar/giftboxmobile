@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/giftcoin_glyph.dart';
+import '../../../core/widgets/giftcoin.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../domain/premium_plan.dart';
 
@@ -53,7 +53,7 @@ class PremiumBenefits extends StatelessWidget {
         premium: l10n.premiumValueUnlimited,
       ),
       _BenefitRow(
-        icon: const GiftCoinGlyph(size: 22),
+        icon: const GiftCoinMark(size: 24),
         title: l10n.premiumBenefitCoins(PremiumBenefit.dailyCoins),
         body: l10n.premiumBenefitCoinsBody,
         free: l10n.premiumValueNone,

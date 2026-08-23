@@ -94,6 +94,7 @@ flutter:
   assets:
     - assets/images/
     - assets/brand/
+    - assets/brand/coins/
     - assets/sound/
 
   fonts:

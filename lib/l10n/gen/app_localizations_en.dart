@@ -1359,4 +1359,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String giftCoinBalance(int amount) {
     return '$amount GiftCoins';
   }
+
+  @override
+  String get dailyRewardsNextShort => 'Next reward';
+
+  @override
+  String get buyGiftCoins => 'Get GiftCoins';
+
+  @override
+  String get buyGiftCoinsSubtitle =>
+      'Added to your balance, used whenever you like';
+
+  @override
+  String get giftCoinProductNote =>
+      'A one-time purchase. GiftCoins stay on your account, never expire and do not renew.';
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get purchasePending => 'Preparing the purchase…';
+
+  @override
+  String get purchaseSoon => 'Purchases are not open yet';
+
+  @override
+  String get purchaseSoonBody =>
+      'GiftCoin packs become buyable once the store connection is finished.';
 }

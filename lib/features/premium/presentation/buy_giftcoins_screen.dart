@@ -1,0 +1,492 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/app_feedback.dart';
+import '../../../core/widgets/giftcoin.dart';
+import '../../../l10n/gen/app_localizations.dart';
+import '../data/visitors_repository.dart';
+import '../domain/coin_pack.dart';
+
+/// The shop.
+///
+/// Four bags and a balance, and the balance is at the top because it is the
+/// question somebody arrives with. Everything below it is one decision made
+/// once — these are consumables, not a subscription, and the page says so in
+/// words rather than leaving it to be inferred from the absence of the word
+/// "monthly".
+class BuyGiftCoinsScreen extends ConsumerStatefulWidget {
+  const BuyGiftCoinsScreen({super.key});
+
+  @override
+  ConsumerState<BuyGiftCoinsScreen> createState() =>
+      _BuyGiftCoinsScreenState();
+}
+
+class _BuyGiftCoinsScreenState extends ConsumerState<BuyGiftCoinsScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _aurora = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 22),
+  )..repeat();
+
+  CoinPack? _busy;
+
+  @override
+  void initState() {
+    super.initState();
+    // Arrived to spend, so the balance is asked for rather than remembered.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(dailyRewardsProvider);
+    });
+  }
+
+  @override
+  void dispose() {
+    _aurora.dispose();
+    super.dispose();
+  }
+
+  Future<void> _buy(CoinPack pack) async {
+    if (_busy != null) return;
+    AppHaptics.impact();
+    setState(() => _busy = pack);
+
+    // Mock. The real one hands pack.productId to in_app_purchase, waits for
+    // the platform, sends the receipt to the server and re-reads the balance —
+    // the coins are credited there, never here, because a client that can add
+    // to its own balance is a client that will.
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+
+    setState(() => _busy = null);
+    final l10n = AppLocalizations.of(context);
+    AppFeedback.info(
+      context,
+      l10n.purchaseSoon,
+      description: l10n.purchaseSoonBody,
+    );
+  }
+
+  Future<void> _restore() async {
+    AppHaptics.tap();
+    final l10n = AppLocalizations.of(context);
+    AppFeedback.info(context, l10n.purchaseSoon);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    final balance = ref.watch(dailyRewardsProvider).valueOrNull?.balance ?? 0;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: onDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: onDark
+            ? const Color(0xFF120C06)
+            : const Color(0xFFFDF8F0),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _aurora,
+                  builder: (context, _) => CustomPaint(
+                    painter: _GoldGlow(phase: _aurora.value, onDark: onDark),
+                  ),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Column(
+                children: [
+                  _Header(balance: balance, onClose: () => context.pop()),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.page,
+                        0,
+                        AppSpacing.page,
+                        AppSpacing.xxxl,
+                      ),
+                      children: [
+                        GridView.count(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: AppSpacing.md,
+                          mainAxisSpacing: AppSpacing.md,
+                          childAspectRatio: 0.82,
+                          children: [
+                            for (final pack in CoinPack.values)
+                              _PackTile(
+                                pack: pack,
+                                busy: _busy == pack,
+                                enabled: _busy == null,
+                                onTap: () => _buy(pack),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        _Note(text: l10n.giftCoinProductNote),
+                        const SizedBox(height: AppSpacing.lg),
+                        _LegalRow(onRestore: _restore),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.balance, required this.onClose});
+
+  final int balance;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    final text = onDark ? Colors.white : Colors.black;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Spacer(),
+              _GlassClose(onTap: onClose, label: l10n.premiumClose),
+            ],
+          ),
+          // The balance, big, with its mark beside it. This is what somebody
+          // came to change, so it is the largest thing on the page.
+          GiftCoinBalance(
+            amount: balance,
+            size: 42,
+            fontSize: 34,
+            color: text,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.buyGiftCoinsSubtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: text.withValues(alpha: 0.55),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassClose extends StatelessWidget {
+  const _GlassClose({required this.onTap, required this.label});
+
+  final VoidCallback onTap;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: onDark
+            ? Colors.white.withValues(alpha: 0.09)
+            : Colors.black.withValues(alpha: 0.05),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(
+              Icons.close,
+              size: 20,
+              color: (onDark ? Colors.white : Colors.black).withValues(
+                alpha: 0.8,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PackTile extends StatelessWidget {
+  const _PackTile({
+    required this.pack,
+    required this.busy,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final CoinPack pack;
+  final bool busy;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    final text = onDark ? Colors.white : Colors.black;
+
+    final money = NumberFormat.currency(
+      locale: Localizations.localeOf(context).toString(),
+      symbol: '₺',
+      decimalDigits: 2,
+    );
+
+    return Material(
+      color: onDark
+          ? Colors.white.withValues(alpha: 0.05)
+          : Colors.white.withValues(alpha: 0.8),
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            border: Border.all(
+              color: onDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.06),
+            ),
+          ),
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Image.asset(pack.asset, fit: BoxFit.contain),
+                    if (pack.hasValueBadge)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: _ValueBadge(percent: pack.valuePercent),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                formatGiftCoins(context, pack.coins),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: text,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              // The price is the button. A tile with a separate "buy" under it
+              // makes the reader choose twice.
+              Container(
+                width: double.infinity,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFFD976), Color(0xFFE8A426)],
+                  ),
+                ),
+                child: busy
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          valueColor: AlwaysStoppedAnimation(Colors.black87),
+                        ),
+                      )
+                    : Text(
+                        money.format(pack.price),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF3A2708),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ValueBadge extends StatelessWidget {
+  const _ValueBadge({required this.percent});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    final green = onDark ? AppColors.darkSuccess : AppColors.lightSuccess;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: green.withValues(alpha: onDark ? 0.25 : 0.16),
+      ),
+      child: Text(
+        '+%$percent',
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: green,
+        ),
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    final colour = (onDark ? Colors.white : Colors.black).withValues(
+      alpha: 0.5,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.info_outline, size: 15, color: colour),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 11.5, height: 1.4, color: colour),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// What both stores require to be reachable from a page that takes money.
+class _LegalRow extends StatelessWidget {
+  const _LegalRow({required this.onRestore});
+
+  final VoidCallback onRestore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    final colour = (onDark ? Colors.white : Colors.black).withValues(
+      alpha: 0.55,
+    );
+
+    Widget link(String label, VoidCallback onTap) => TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 36),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: colour,
+        ),
+      ),
+    );
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        link(l10n.premiumTerms, () => AppFeedback.info(context, l10n.premiumTerms)),
+        Text('·', style: TextStyle(color: colour.withValues(alpha: 0.5))),
+        link(
+          l10n.premiumPrivacy,
+          () => AppFeedback.info(context, l10n.premiumPrivacy),
+        ),
+        Text('·', style: TextStyle(color: colour.withValues(alpha: 0.5))),
+        link(l10n.restorePurchases, onRestore),
+      ],
+    );
+  }
+}
+
+/// Gold rather than the premium purple: this page sells coins, and a shop that
+/// looks like the subscription page invites somebody to think they have bought
+/// the subscription.
+class _GoldGlow extends CustomPainter {
+  const _GoldGlow({required this.phase, required this.onDark});
+
+  final double phase;
+  final bool onDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const blobs = [
+      (Color(0xFFFFD976), 0.15, 0.08, 0.0),
+      (Color(0xFFE8A426), 0.9, 0.35, 0.45),
+      (Color(0xFFB8791C), 0.35, 0.85, 0.75),
+    ];
+
+    for (final (colour, x, y, drift) in blobs) {
+      final angle = (phase + drift) * math.pi * 2;
+      final centre = Offset(
+        size.width * x + math.cos(angle) * size.width * 0.05,
+        size.height * y + math.sin(angle * 1.3) * size.height * 0.03,
+      );
+      final radius = size.width * 0.7;
+
+      canvas.drawCircle(
+        centre,
+        radius,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              colour.withValues(alpha: onDark ? 0.2 : 0.16),
+              colour.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: centre, radius: radius)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GoldGlow old) =>
+      old.phase != phase || old.onDark != onDark;
+}

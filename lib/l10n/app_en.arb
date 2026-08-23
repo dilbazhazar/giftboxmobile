@@ -679,5 +679,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "dailyRewardsNextShort": "Next reward",
+  "buyGiftCoins": "Get GiftCoins",
+  "buyGiftCoinsSubtitle": "Added to your balance, used whenever you like",
+  "giftCoinProductNote": "A one-time purchase. GiftCoins stay on your account, never expire and do not renew.",
+  "restorePurchases": "Restore purchases",
+  "purchasePending": "Preparing the purchase…",
+  "purchaseSoon": "Purchases are not open yet",
+  "purchaseSoonBody": "GiftCoin packs become buyable once the store connection is finished."
 }

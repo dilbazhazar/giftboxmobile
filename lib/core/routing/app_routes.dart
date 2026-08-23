@@ -31,6 +31,10 @@ abstract final class AppRoutes {
   /// a board and a board needs room.
   static const dailyRewards = '/rewards';
 
+  /// The shop. Its own screen rather than a sheet inside the run,
+  /// because a page that takes money has to carry its own terms.
+  static const buyGiftCoins = '/rewards/buy';
+
   /// Who has looked at the reader's own profile. Never anybody
   /// else's — the feature is that it is private to the person being
   /// looked at, and a route that took an id would undo that.
