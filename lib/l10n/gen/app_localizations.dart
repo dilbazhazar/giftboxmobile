@@ -2453,13 +2453,13 @@ abstract class AppLocalizations {
   /// No description provided for @dailyRewards.
   ///
   /// In tr, this message translates to:
-  /// **'Günlük Ödül'**
+  /// **'GiftCoin Topla'**
   String get dailyRewards;
 
   /// No description provided for @dailyRewardsSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'7 gün üst üste giriş yap, her gün daha fazla kazan'**
+  /// **'7 gün üst üste giriş yap — bir gün kaçırırsan seri başa döner'**
   String get dailyRewardsSubtitle;
 
   /// No description provided for @dailyRewardsDay.
@@ -2497,12 +2497,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Premium\'a geçerek günlük ekstra GiftCoin topla'**
   String get dailyRewardsPremiumLocked;
-
-  /// No description provided for @dailyRewardsMissWarning.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bir gün kaçırırsan seri başa döner'**
-  String get dailyRewardsMissWarning;
 
   /// No description provided for @dailyRewardsGot.
   ///
@@ -2563,6 +2557,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'GiftCoin paketleri mağaza bağlantısı tamamlandığında alınabilecek.'**
   String get purchaseSoonBody;
+
+  /// No description provided for @popular.
+  ///
+  /// In tr, this message translates to:
+  /// **'POPÜLER'**
+  String get popular;
 }
 
 class _AppLocalizationsDelegate

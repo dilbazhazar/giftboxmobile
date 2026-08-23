@@ -53,6 +53,15 @@ enum CoinPack {
   int get valuePercent => (valueOverSmallest * 100).round();
 
   bool get hasValueBadge => valuePercent > 0;
+
+  /// The one the tile is drawn around.
+  ///
+  /// Not the cheapest and not the biggest: the pack somebody who has decided
+  /// to buy something usually lands on. Marking it is a recommendation, and a
+  /// recommendation is only worth anything if it is one thing.
+  static const popular = CoinPack.large;
+
+  bool get isPopular => this == popular;
 }
 
 @immutable

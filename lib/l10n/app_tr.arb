@@ -629,8 +629,8 @@
   "pickerNext": "İleri",
   "dropAction": "Bırak",
   "fullScreen": "Tam ekran",
-  "dailyRewards": "Günlük Ödül",
-  "dailyRewardsSubtitle": "7 gün üst üste giriş yap, her gün daha fazla kazan",
+  "dailyRewards": "GiftCoin Topla",
+  "dailyRewardsSubtitle": "7 gün üst üste giriş yap — bir gün kaçırırsan seri başa döner",
   "dailyRewardsDay": "{day}. Gün",
   "@dailyRewardsDay": {
     "placeholders": {
@@ -663,7 +663,6 @@
     }
   },
   "dailyRewardsPremiumLocked": "Premium'a geçerek günlük ekstra GiftCoin topla",
-  "dailyRewardsMissWarning": "Bir gün kaçırırsan seri başa döner",
   "dailyRewardsGot": "+{amount} GiftCoin",
   "@dailyRewardsGot": {
     "placeholders": {
@@ -687,5 +686,6 @@
   "restorePurchases": "Satın alımları geri yükle",
   "purchasePending": "Satın alma işlemi hazırlanıyor…",
   "purchaseSoon": "Satın alma yakında açılacak",
-  "purchaseSoonBody": "GiftCoin paketleri mağaza bağlantısı tamamlandığında alınabilecek."
+  "purchaseSoonBody": "GiftCoin paketleri mağaza bağlantısı tamamlandığında alınabilecek.",
+  "popular": "POPÜLER"
 }

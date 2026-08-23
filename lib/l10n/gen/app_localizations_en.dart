@@ -1314,11 +1314,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullScreen => 'Full screen';
 
   @override
-  String get dailyRewards => 'Daily Reward';
+  String get dailyRewards => 'Collect GiftCoins';
 
   @override
   String get dailyRewardsSubtitle =>
-      'Come back seven days running and each one pays more';
+      'Seven days running — miss one and the run starts again';
 
   @override
   String dailyRewardsDay(int day) {
@@ -1346,9 +1346,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyRewardsPremiumLocked =>
       'Go Premium to collect extra GiftCoins every day';
-
-  @override
-  String get dailyRewardsMissWarning => 'Miss a day and the run starts again';
 
   @override
   String dailyRewardsGot(int amount) {
@@ -1386,4 +1383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get purchaseSoonBody =>
       'GiftCoin packs become buyable once the store connection is finished.';
+
+  @override
+  String get popular => 'POPULAR';
 }

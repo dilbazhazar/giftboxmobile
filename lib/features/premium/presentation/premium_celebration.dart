@@ -169,7 +169,7 @@ class _Spark {
       AppColors.premium,
       AppColors.premiumGlow,
       AppColors.premiumDeep,
-      Color(0xFFFFD976),
+      AppColors.premiumGlow,
     ];
 
     return List.generate(count, (i) {

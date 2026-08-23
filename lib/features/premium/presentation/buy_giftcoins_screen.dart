@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/giftcoin.dart';
+import '../../../core/widgets/tracing_border.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/visitors_repository.dart';
 import '../domain/coin_pack.dart';
@@ -90,8 +91,8 @@ class _BuyGiftCoinsScreenState extends ConsumerState<BuyGiftCoinsScreen>
       value: onDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: onDark
-            ? const Color(0xFF120C06)
-            : const Color(0xFFFDF8F0),
+            ? const Color(0xFF0A0710)
+            : const Color(0xFFFBF7FD),
         body: Stack(
           children: [
             Positioned.fill(
@@ -262,7 +263,7 @@ class _PackTile extends StatelessWidget {
       decimalDigits: 2,
     );
 
-    return Material(
+    final tile = Material(
       color: onDark
           ? Colors.white.withValues(alpha: 0.05)
           : Colors.white.withValues(alpha: 0.8),
@@ -315,7 +316,7 @@ class _PackTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFFD976), Color(0xFFE8A426)],
+                    colors: [AppColors.premium, AppColors.premiumDeep],
                   ),
                 ),
                 child: busy
@@ -323,7 +324,7 @@ class _PackTile extends StatelessWidget {
                         dimension: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.2,
-                          valueColor: AlwaysStoppedAnimation(Colors.black87),
+                          valueColor: AlwaysStoppedAnimation(Colors.white),
                         ),
                       )
                     : Text(
@@ -331,7 +332,7 @@ class _PackTile extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF3A2708),
+                          color: Colors.white,
                         ),
                       ),
               ),
@@ -339,6 +340,20 @@ class _PackTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    if (!pack.isPopular) return tile;
+
+    // Drawn rather than outlined. A static frame says "this one is different";
+    // one still being drawn says the same thing and keeps saying it, so the
+    // eye comes back to it without being asked.
+    //
+    // In the app's own colour rather than the page's — on a purple page the
+    // recommendation has to be something other than more purple.
+    return TracingBorder(
+      colour: context.palette.primary,
+      label: AppLocalizations.of(context).popular,
+      child: tile,
     );
   }
 }
@@ -447,9 +462,9 @@ class _LegalRow extends StatelessWidget {
   }
 }
 
-/// Gold rather than the premium purple: this page sells coins, and a shop that
-/// looks like the subscription page invites somebody to think they have bought
-/// the subscription.
+/// The same light the run and the subscription stand in. Coins, the run and
+/// premium are one economy, and giving the shop its own colour made it read as
+/// a different product.
 class _GoldGlow extends CustomPainter {
   const _GoldGlow({required this.phase, required this.onDark});
 
@@ -459,9 +474,9 @@ class _GoldGlow extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const blobs = [
-      (Color(0xFFFFD976), 0.15, 0.08, 0.0),
-      (Color(0xFFE8A426), 0.9, 0.35, 0.45),
-      (Color(0xFFB8791C), 0.35, 0.85, 0.75),
+      (AppColors.premium, 0.15, 0.08, 0.0),
+      (AppColors.premiumGlow, 0.9, 0.35, 0.45),
+      (AppColors.premiumDeep, 0.35, 0.85, 0.75),
     ];
 
     for (final (colour, x, y, drift) in blobs) {

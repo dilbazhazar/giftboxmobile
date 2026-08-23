@@ -629,8 +629,8 @@
   "pickerNext": "Next",
   "dropAction": "Drop",
   "fullScreen": "Full screen",
-  "dailyRewards": "Daily Reward",
-  "dailyRewardsSubtitle": "Come back seven days running and each one pays more",
+  "dailyRewards": "Collect GiftCoins",
+  "dailyRewardsSubtitle": "Seven days running — miss one and the run starts again",
   "dailyRewardsDay": "Day {day}",
   "@dailyRewardsDay": {
     "placeholders": {
@@ -663,7 +663,6 @@
     }
   },
   "dailyRewardsPremiumLocked": "Go Premium to collect extra GiftCoins every day",
-  "dailyRewardsMissWarning": "Miss a day and the run starts again",
   "dailyRewardsGot": "+{amount} GiftCoins",
   "@dailyRewardsGot": {
     "placeholders": {
@@ -687,5 +686,6 @@
   "restorePurchases": "Restore purchases",
   "purchasePending": "Preparing the purchase…",
   "purchaseSoon": "Purchases are not open yet",
-  "purchaseSoonBody": "GiftCoin packs become buyable once the store connection is finished."
+  "purchaseSoonBody": "GiftCoin packs become buyable once the store connection is finished.",
+  "popular": "POPULAR"
 }

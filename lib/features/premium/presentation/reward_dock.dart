@@ -142,14 +142,14 @@ class _Button extends StatelessWidget {
               // A control that glows every day of the week glows on none of
               // them.
               color: ready
-                  ? const Color(0xFFFFD976)
+                  ? AppColors.premium
                   : Colors.white.withValues(alpha: 0.18),
               width: ready ? 2 : 1,
             ),
             boxShadow: ready
                 ? [
                     BoxShadow(
-                      color: const Color(0xFFFFD976).withValues(alpha: 0.35),
+                      color: AppColors.premium.withValues(alpha: 0.45),
                       blurRadius: 16,
                       spreadRadius: -2,
                     ),

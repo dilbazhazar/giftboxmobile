@@ -129,6 +129,7 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
                 children: [
                   _Header(
                     balance: async.valueOrNull?.balance ?? 0,
+                    streak: async.valueOrNull?.streak ?? 1,
                     onClose: () => context.pop(),
                   ),
                   Expanded(
@@ -167,9 +168,14 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.balance, required this.onClose});
+  const _Header({
+    required this.balance,
+    required this.streak,
+    required this.onClose,
+  });
 
   final int balance;
+  final int streak;
   final VoidCallback onClose;
 
   @override
@@ -206,6 +212,11 @@ class _Header extends StatelessWidget {
               // is the answer to the number next to it.
               _AddCoins(onTap: () => context.push(AppRoutes.buyGiftCoins)),
               const Spacer(),
+              // Where in the run today is, centred and at the very top. It was
+              // under the board, which is the one place somebody checking
+              // their streak would not look.
+              _StreakChip(streak: streak),
+              const Spacer(),
               _GlassClose(onTap: onClose, label: l10n.premiumClose),
             ],
           ),
@@ -235,6 +246,46 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// Which day of the run today is.
+class _StreakChip extends StatelessWidget {
+  const _StreakChip({required this.streak});
+
+  final int streak;
+
+  @override
+  Widget build(BuildContext context) {
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    final text = onDark ? Colors.white : Colors.black;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: AppColors.premium.withValues(alpha: onDark ? 0.16 : 0.11),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.local_fire_department,
+            size: 14,
+            color: AppColors.premium,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '$streak/7',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _AddCoins extends StatelessWidget {
   const _AddCoins({required this.onTap});
 
@@ -247,7 +298,7 @@ class _AddCoins extends StatelessWidget {
       button: true,
       label: l10n.buyGiftCoins,
       child: Material(
-        color: const Color(0xFFFFD976),
+        color: AppColors.premium,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -255,7 +306,7 @@ class _AddCoins extends StatelessWidget {
           child: const SizedBox(
             width: 30,
             height: 30,
-            child: Icon(Icons.add, size: 19, color: Color(0xFF3A2708)),
+            child: Icon(Icons.add, size: 19, color: Colors.white),
           ),
         ),
       ),
@@ -314,8 +365,6 @@ class _Board extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final onDark = Theme.of(context).brightness == Brightness.dark;
-    final text = onDark ? Colors.white : Colors.black;
     final today = rewards.days.where((d) => d.day == rewards.streak).firstOrNull;
 
     return ListView(
@@ -326,6 +375,12 @@ class _Board extends StatelessWidget {
         AppSpacing.xxxl,
       ),
       children: [
+        // The offer, at the top. It was under the board, which on a phone
+        // meant it did not exist.
+        if (!rewards.isPremium) ...[
+          _PremiumOffer(label: l10n.dailyRewardsPremiumLocked),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         // Six across the top, the seventh across the bottom. The last day is
         // worth more than the first six together, and a grid that gave it the
         // same square would be hiding the only reason to finish.
@@ -343,36 +398,9 @@ class _Board extends StatelessWidget {
         ),
         if (rewards.days.length >= 7) ...[
           const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            height: 132,
-            child: _DayTile(
-              day: rewards.days[6],
-              isPremium: rewards.isPremium,
-              wide: true,
-            ),
-          ),
+          _FinalDay(day: rewards.days[6], isPremium: rewards.isPremium),
         ],
 
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.local_fire_department,
-              size: 15,
-              color: text.withValues(alpha: 0.5),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              l10n.dailyRewardsStreak(rewards.streak),
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: text.withValues(alpha: 0.55),
-              ),
-            ),
-          ],
-        ),
         const SizedBox(height: AppSpacing.xl),
 
         if (rewards.claimedToday)
@@ -384,20 +412,6 @@ class _Board extends StatelessWidget {
             onPressed: rewards.hasClaim ? onClaim : null,
           ),
 
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          l10n.dailyRewardsMissWarning,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 11.5,
-            color: text.withValues(alpha: 0.42),
-          ),
-        ),
-
-        if (!rewards.isPremium) ...[
-          const SizedBox(height: AppSpacing.xl),
-          _PremiumOffer(label: l10n.dailyRewardsPremiumLocked),
-        ],
       ],
     );
   }
@@ -410,15 +424,10 @@ class _Board extends StatelessWidget {
 /// taking. Greyed out rather than hidden — a locked thing you can see is an
 /// argument, and a hidden one is nothing at all.
 class _DayTile extends StatelessWidget {
-  const _DayTile({
-    required this.day,
-    required this.isPremium,
-    this.wide = false,
-  });
+  const _DayTile({required this.day, required this.isPremium});
 
   final DailyRewardDay day;
   final bool isPremium;
-  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -477,7 +486,6 @@ class _DayTile extends StatelessWidget {
               amount: day.freeAmount,
               enabled: true,
               faded: done,
-              big: wide,
             ),
 
             Container(
@@ -491,7 +499,6 @@ class _DayTile extends StatelessWidget {
               amount: day.premiumAmount,
               enabled: isPremium,
               faded: done,
-              big: wide,
               premium: true,
             ),
 
@@ -510,20 +517,130 @@ class _DayTile extends StatelessWidget {
   }
 }
 
+/// The seventh day, wide, with the two slots beside each other.
+///
+/// Stacked the way the other six are, this tile ran out of height and the two
+/// halves ended up on top of one another. Across is the right answer anyway:
+/// the last day is worth more than the first six together, and a shape nobody
+/// else on the board has is how a board says so.
+class _FinalDay extends StatelessWidget {
+  const _FinalDay({required this.day, required this.isPremium});
+
+  final DailyRewardDay day;
+  final bool isPremium;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onDark = Theme.of(context).brightness == Brightness.dark;
+    final text = onDark ? Colors.white : Colors.black;
+
+    final live = day.claimable;
+    final done = day.claimed;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        color: done
+            ? (onDark
+                  ? Colors.white.withValues(alpha: 0.03)
+                  : Colors.black.withValues(alpha: 0.03))
+            : (onDark
+                  ? Colors.white.withValues(alpha: 0.06)
+                  : Colors.white.withValues(alpha: 0.75)),
+        border: Border.all(
+          color: live
+              ? AppColors.premium
+              : (onDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.black.withValues(alpha: 0.06)),
+          width: live ? 2 : 1,
+        ),
+        boxShadow: live
+            ? [
+                BoxShadow(
+                  color: AppColors.premium.withValues(alpha: 0.25),
+                  blurRadius: 16,
+                  spreadRadius: -4,
+                ),
+              ]
+            : null,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                l10n.dailyRewardsDay(day.day),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: live
+                      ? AppColors.premium
+                      : text.withValues(alpha: 0.5),
+                ),
+              ),
+              if (done) ...[
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.check_circle,
+                  size: 14,
+                  color: AppColors.premium,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _Slot(
+                    amount: day.freeAmount,
+                    enabled: true,
+                    faded: done,
+                    big: true,
+                  ),
+                ),
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: text.withValues(alpha: 0.08),
+                ),
+                Expanded(
+                  child: _Slot(
+                    amount: day.premiumAmount,
+                    enabled: isPremium,
+                    faded: done,
+                    premium: true,
+                    big: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Slot extends StatelessWidget {
   const _Slot({
     required this.amount,
     required this.enabled,
     required this.faded,
-    required this.big,
     this.premium = false,
+    this.big = false,
   });
 
   final int amount;
   final bool enabled;
   final bool faded;
-  final bool big;
   final bool premium;
+  final bool big;
 
   @override
   Widget build(BuildContext context) {
@@ -543,7 +660,7 @@ class _Slot extends StatelessWidget {
               // it is not for you, is easier to recognise than two.
               Opacity(
                 opacity: enabled ? 1 : 0.55,
-                child: GiftCoinMark(size: big ? 40 : 30),
+                child: GiftCoinMark(size: big ? 52 : 40),
               ),
               if (premium && !enabled)
                 const Icon(Icons.lock, size: 12, color: Colors.white),
@@ -553,7 +670,7 @@ class _Slot extends StatelessWidget {
           Text(
             '$amount',
             style: TextStyle(
-              fontSize: big ? 16 : 12.5,
+              fontSize: big ? 18 : 13.5,
               fontWeight: FontWeight.w700,
               color: premium ? AppColors.premium : text,
             ),
@@ -858,7 +975,7 @@ class _AuroraPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final blobs = [
       (AppColors.premium, 0.2, 0.05, 0.0),
-      (const Color(0xFFFFD976), 0.9, 0.42, 0.4),
+      (AppColors.premiumGlow, 0.9, 0.42, 0.4),
       (AppColors.premiumDeep, 0.1, 0.8, 0.7),
     ];
 

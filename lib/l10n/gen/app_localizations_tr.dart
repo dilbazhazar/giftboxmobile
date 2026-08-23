@@ -1315,11 +1315,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fullScreen => 'Tam ekran';
 
   @override
-  String get dailyRewards => 'Günlük Ödül';
+  String get dailyRewards => 'GiftCoin Topla';
 
   @override
   String get dailyRewardsSubtitle =>
-      '7 gün üst üste giriş yap, her gün daha fazla kazan';
+      '7 gün üst üste giriş yap — bir gün kaçırırsan seri başa döner';
 
   @override
   String dailyRewardsDay(int day) {
@@ -1347,9 +1347,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get dailyRewardsPremiumLocked =>
       'Premium\'a geçerek günlük ekstra GiftCoin topla';
-
-  @override
-  String get dailyRewardsMissWarning => 'Bir gün kaçırırsan seri başa döner';
 
   @override
   String dailyRewardsGot(int amount) {
@@ -1386,4 +1383,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get purchaseSoonBody =>
       'GiftCoin paketleri mağaza bağlantısı tamamlandığında alınabilecek.';
+
+  @override
+  String get popular => 'POPÜLER';
 }

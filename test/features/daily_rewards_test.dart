@@ -182,6 +182,31 @@ void main() {
       );
     });
 
+    test('exactly one pack is recommended', () {
+      // A board where three tiles are "popular" recommends nothing.
+      expect(
+        CoinPack.values.where((p) => p.isPopular),
+        hasLength(1),
+      );
+      expect(CoinPack.popular, CoinPack.large);
+    });
+
+    test('nothing on the coin pages is gold any more', () {
+      // Coins, the run and the subscription are one economy. The shop had its
+      // own colour for a while and read as a separate product.
+      for (final path in const [
+        'lib/features/premium/presentation/buy_giftcoins_screen.dart',
+        'lib/features/premium/presentation/daily_rewards_screen.dart',
+        'lib/features/premium/presentation/reward_dock.dart',
+      ]) {
+        expect(
+          File(path).readAsStringSync(),
+          isNot(contains('0xFFFFD976')),
+          reason: '$path still carries the old gold',
+        );
+      }
+    });
+
     test('a pack knows what the store will call it', () {
       // Written down now so the products are created against something rather
       // than invented twice, in two places, differently.
