@@ -2449,6 +2449,72 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Tam ekran'**
   String get fullScreen;
+
+  /// No description provided for @dailyRewards.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Ödül'**
+  String get dailyRewards;
+
+  /// No description provided for @dailyRewardsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'7 gün üst üste giriş yap, her gün daha fazla kazan'**
+  String get dailyRewardsSubtitle;
+
+  /// No description provided for @dailyRewardsDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}. Gün'**
+  String dailyRewardsDay(int day);
+
+  /// No description provided for @dailyRewardsClaim.
+  ///
+  /// In tr, this message translates to:
+  /// **'{amount} GiftCoin Topla'**
+  String dailyRewardsClaim(int amount);
+
+  /// No description provided for @dailyRewardsClaimed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü ödülünü aldın'**
+  String get dailyRewardsClaimed;
+
+  /// No description provided for @dailyRewardsNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ödüle {duration}'**
+  String dailyRewardsNext(Object duration);
+
+  /// No description provided for @dailyRewardsStreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}/7 gün'**
+  String dailyRewardsStreak(int day);
+
+  /// No description provided for @dailyRewardsPremiumLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Premium\'a geçerek günlük ekstra GiftCoin topla'**
+  String get dailyRewardsPremiumLocked;
+
+  /// No description provided for @dailyRewardsMissWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir gün kaçırırsan seri başa döner'**
+  String get dailyRewardsMissWarning;
+
+  /// No description provided for @dailyRewardsGot.
+  ///
+  /// In tr, this message translates to:
+  /// **'+{amount} GiftCoin'**
+  String dailyRewardsGot(int amount);
+
+  /// No description provided for @giftCoinBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'{amount} GiftCoin'**
+  String giftCoinBalance(int amount);
 }
 
 class _AppLocalizationsDelegate

@@ -628,5 +628,56 @@
   "recents": "Son Kaydedilenler",
   "pickerNext": "İleri",
   "dropAction": "Bırak",
-  "fullScreen": "Tam ekran"
+  "fullScreen": "Tam ekran",
+  "dailyRewards": "Günlük Ödül",
+  "dailyRewardsSubtitle": "7 gün üst üste giriş yap, her gün daha fazla kazan",
+  "dailyRewardsDay": "{day}. Gün",
+  "@dailyRewardsDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsClaim": "{amount} GiftCoin Topla",
+  "@dailyRewardsClaim": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsClaimed": "Bugünkü ödülünü aldın",
+  "dailyRewardsNext": "Sonraki ödüle {duration}",
+  "@dailyRewardsNext": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "dailyRewardsStreak": "{day}/7 gün",
+  "@dailyRewardsStreak": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsPremiumLocked": "Premium'a geçerek günlük ekstra GiftCoin topla",
+  "dailyRewardsMissWarning": "Bir gün kaçırırsan seri başa döner",
+  "dailyRewardsGot": "+{amount} GiftCoin",
+  "@dailyRewardsGot": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "giftCoinBalance": "{amount} GiftCoin",
+  "@giftCoinBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  }
 }

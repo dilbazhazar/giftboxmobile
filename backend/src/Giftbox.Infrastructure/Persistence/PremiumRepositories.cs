@@ -124,3 +124,48 @@ public sealed class QuotaRepository(GiftboxDbContext db) : IQuotaRepository
             ct);
     }
 }
+
+public sealed class DailyRewardRepository(GiftboxDbContext db) : IDailyRewardRepository
+{
+    public Task<DailyReward?> LatestAsync(Guid userId, CancellationToken ct) =>
+        db.DailyRewards
+            .AsNoTracking()
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.Day)
+            .FirstOrDefaultAsync(ct);
+
+    public async Task<IReadOnlyList<DailyReward>> SinceAsync(
+        Guid userId,
+        DateOnly from,
+        CancellationToken ct) =>
+        await db.DailyRewards
+            .AsNoTracking()
+            .Where(r => r.UserId == userId && r.Day >= from)
+            .OrderBy(r => r.Day)
+            .ToListAsync(ct);
+
+    /// <inheritdoc />
+    public async Task<bool> ClaimAsync(DailyReward reward, CancellationToken ct)
+    {
+        // One statement, decided by the unique index. Reading "has today been
+        // claimed" and then inserting is the same race that was double-counting
+        // profile visits, and here it would pay twice.
+        var written = await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO daily_rewards (\"Id\", \"UserId\", \"Day\", \"Streak\", " +
+            "\"FreeAmount\", \"PremiumAmount\", \"ClaimedAt\") " +
+            "VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}) " +
+            "ON CONFLICT (\"UserId\", \"Day\") DO NOTHING",
+            [
+                reward.Id,
+                reward.UserId,
+                reward.Day,
+                reward.Streak,
+                reward.FreeAmount,
+                reward.PremiumAmount,
+                reward.ClaimedAt.ToUniversalTime()
+            ],
+            ct);
+
+        return written > 0;
+    }
+}

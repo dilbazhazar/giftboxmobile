@@ -31,7 +31,6 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
   /// One photo minimum, two maximum — see [Giftbox.maxMedia].
   final List<Uint8List> _media = [];
   bool _publishing = false;
-  bool _started = false;
 
   @override
   void initState() {
@@ -73,14 +72,15 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
 
     if (!mounted) return;
 
-    // Backing out on the way in means there was never a Giftbox.
+    // Backing out of the grid leaves the flow — whether it was opened on the
+    // way in or by pressing back from the compose page. Otherwise a second
+    // press of back does nothing at all.
     if (picked == null || picked.files.isEmpty) {
-      if (!_started && _media.isEmpty && mounted) context.pop();
+      if (mounted) context.pop();
       return;
     }
 
     setState(() {
-      _started = true;
       if (replace) _media.clear();
       _media.addAll(picked.files.take(remaining));
     });
@@ -229,77 +229,72 @@ class _Strip extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 74,
-      // Pinned to the right, and still in order.
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: ListView(
-          shrinkWrap: true,
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          children: [
-            for (var i = 0; i < photos.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: SizedBox(
-                  width: 46,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                        child: Image.memory(
-                          photos[i],
-                          width: 46,
-                          height: 74,
-                          fit: BoxFit.cover,
-                        ),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        children: [
+          for (var i = 0; i < photos.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: SizedBox(
+                width: 46,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      child: Image.memory(
+                        photos[i],
+                        width: 46,
+                        height: 74,
+                        fit: BoxFit.cover,
                       ),
-                      if (onRemove != null)
-                        Positioned(
-                          top: -4,
-                          right: -4,
-                          child: GestureDetector(
-                            onTap: () => onRemove!(i),
-                            child: Container(
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.black.withValues(alpha: 0.75),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.25),
-                                ),
+                    ),
+                    if (onRemove != null)
+                      Positioned(
+                        top: -4,
+                        right: -4,
+                        child: GestureDetector(
+                          onTap: () => onRemove!(i),
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black.withValues(alpha: 0.75),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
                               ),
-                              child: const Icon(
-                                Icons.close,
-                                size: 13,
-                                color: Colors.white,
-                              ),
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              size: 13,
+                              color: Colors.white,
                             ),
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
-            if (onAdd != null)
-              GestureDetector(
-                onTap: onAdd,
-                child: Container(
-                  width: 46,
-                  height: 74,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    color: Colors.white.withValues(alpha: 0.06),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.14),
-                    ),
+            ),
+          if (onAdd != null)
+            GestureDetector(
+              onTap: onAdd,
+              child: Container(
+                width: 46,
+                height: 74,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  color: Colors.white.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14),
                   ),
-                  child: const Icon(Icons.add, color: Colors.white70),
                 ),
+                child: const Icon(Icons.add, color: Colors.white70),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

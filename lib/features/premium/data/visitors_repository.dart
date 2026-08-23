@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/networking/dio_client.dart';
 import '../../auth/data/auth_repository.dart';
+import '../domain/daily_reward.dart';
 import '../domain/profile_visitor.dart';
 
 abstract interface class VisitorsRepository {
@@ -16,6 +17,12 @@ abstract interface class VisitorsRepository {
 
   /// What the caller has left of today.
   Future<Allowance> allowance();
+
+  /// Where the seven-day run stands.
+  Future<DailyRewards> rewards();
+
+  /// Takes today's. The amount is decided by the server and reported back.
+  Future<DailyRewardClaim> claim();
 }
 
 class ApiVisitorsRepository implements VisitorsRepository {
@@ -46,6 +53,30 @@ class ApiVisitorsRepository implements VisitorsRepository {
       throw DioClient.mapError(e);
     }
   }
+
+  @override
+  Future<DailyRewards> rewards() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/rewards/daily');
+      return DailyRewards.fromJson(response.data!);
+    } catch (e) {
+      throw DioClient.mapError(e);
+    }
+  }
+
+  @override
+  Future<DailyRewardClaim> claim() async {
+    try {
+      // No body. What today is worth is the server's to decide; sending an
+      // amount would be offering the client a say in it.
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/rewards/daily/claim',
+      );
+      return DailyRewardClaim.fromJson(response.data!);
+    } catch (e) {
+      throw DioClient.mapError(e);
+    }
+  }
 }
 
 /// Fixtures, for running the app without a backend.
@@ -61,6 +92,24 @@ class MockVisitorsRepository implements VisitorsRepository {
     conversationsUsed: 0,
     conversationsLimit: 5,
     resetsAt: DateTime.now(),
+  );
+
+  @override
+  Future<DailyRewards> rewards() async => DailyRewards(
+    balance: 0,
+    streak: 1,
+    claimedToday: false,
+    isPremium: false,
+    days: const [],
+    resetsAt: DateTime.now(),
+  );
+
+  @override
+  Future<DailyRewardClaim> claim() async => const DailyRewardClaim(
+    streak: 1,
+    freeAmount: 15,
+    premiumAmount: 0,
+    balance: 15,
   );
 }
 
@@ -81,4 +130,13 @@ final profileVisitorsProvider = FutureProvider.autoDispose<ProfileVisitors>(
 /// What is left of today. Read by the limit notices to say when it comes back.
 final allowanceProvider = FutureProvider.autoDispose<Allowance>(
   (ref) => ref.watch(visitorsRepositoryProvider).allowance(),
+);
+
+/// Where the seven-day run stands.
+///
+/// Not autoDispose: the badge that says there is something to claim lives on
+/// the map, which never leaves the tree, and a run that reset itself every
+/// time the reader looked away would be a run nobody could see.
+final dailyRewardsProvider = FutureProvider<DailyRewards>(
+  (ref) => ref.watch(visitorsRepositoryProvider).rewards(),
 );

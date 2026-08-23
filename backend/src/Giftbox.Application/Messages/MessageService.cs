@@ -26,7 +26,6 @@ public sealed class MessageService(
     IChatNotifier notifier,
     NotificationService notifications,
     IPushSender push,
-    IQuotaRepository quotas,
     IUnitOfWork unitOfWork)
 {
     public async Task<SendMessageResponse> SendAsync(

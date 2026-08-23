@@ -656,6 +656,24 @@ public interface IProfileViewRepository
         CancellationToken ct);
 }
 
+public interface IDailyRewardRepository
+{
+    /// <summary>The most recent claim, which is what a run is read from.</summary>
+    Task<DailyReward?> LatestAsync(Guid userId, CancellationToken ct);
+
+    /// <summary>Claims from <paramref name="from"/> onwards.</summary>
+    Task<IReadOnlyList<DailyReward>> SinceAsync(
+        Guid userId,
+        DateOnly from,
+        CancellationToken ct);
+
+    /// <summary>
+    /// Writes a claim, unless that day already has one.
+    /// </summary>
+    /// <returns>False when the day was already claimed.</returns>
+    Task<bool> ClaimAsync(DailyReward reward, CancellationToken ct);
+}
+
 public interface IQuotaRepository
 {
     Task<int> UsedAsync(Guid userId, QuotaKind kind, DateOnly day, CancellationToken ct);

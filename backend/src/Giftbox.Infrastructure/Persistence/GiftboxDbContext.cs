@@ -26,6 +26,7 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
     public DbSet<ProfileView> ProfileViews => Set<ProfileView>();
     public DbSet<QuotaUsage> QuotaUsages => Set<QuotaUsage>();
+    public DbSet<DailyReward> DailyRewards => Set<DailyReward>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -291,6 +292,21 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.HasOne(v => v.Viewer)
                 .WithMany()
                 .HasForeignKey(v => v.ViewerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DailyReward>(entity =>
+        {
+            entity.ToTable("daily_rewards");
+            entity.HasKey(r => r.Id);
+
+            // One claim per person per day, settled by the database. Two
+            // devices tapping at once is the ordinary case, not the edge one.
+            entity.HasIndex(r => new { r.UserId, r.Day }).IsUnique();
+
+            entity.HasOne(r => r.User)
+                .WithMany()
+                .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

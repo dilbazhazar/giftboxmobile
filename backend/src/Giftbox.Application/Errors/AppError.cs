@@ -71,6 +71,7 @@ public static class ErrorCodes
     public const string FriendRequestDailyLimit = "FRIEND_REQUEST_DAILY_LIMIT";
     public const string ConversationDailyLimit = "CONVERSATION_DAILY_LIMIT";
     public const string PremiumRequired = "PREMIUM_REQUIRED";
+    public const string RewardAlreadyClaimed = "REWARD_ALREADY_CLAIMED";
 }
 
 /// <summary>

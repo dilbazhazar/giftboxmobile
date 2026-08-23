@@ -10,7 +10,9 @@ namespace Giftbox.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1")]
-public sealed class PremiumController(PremiumService premium) : ControllerBase
+public sealed class PremiumController(
+    PremiumService premium,
+    DailyRewardService rewards) : ControllerBase
 {
     /// <summary>Who has been looking at the caller's profile.</summary>
     /// <remarks>
@@ -28,6 +30,23 @@ public sealed class PremiumController(PremiumService premium) : ControllerBase
     public async Task<ActionResult<AllowanceResponse>> Allowance(
         CancellationToken ct) =>
         Ok(await premium.AllowanceAsync(CurrentUserId, ct));
+
+    /// <summary>Where the seven-day run stands.</summary>
+    [HttpGet("rewards/daily")]
+    public async Task<ActionResult<DailyRewardsResponse>> Rewards(
+        CancellationToken ct) =>
+        Ok(await rewards.StatusAsync(CurrentUserId, ct));
+
+    /// <summary>Takes today's, if today's is there to take.</summary>
+    /// <remarks>
+    /// Takes no body. What the claim is worth is decided here from the rows
+    /// this server wrote — the app is told the amount afterwards, and is never
+    /// in a position to name it.
+    /// </remarks>
+    [HttpPost("rewards/daily/claim")]
+    public async Task<ActionResult<DailyRewardClaimResponse>> Claim(
+        CancellationToken ct) =>
+        Ok(await rewards.ClaimAsync(CurrentUserId, ct));
 
     private Guid CurrentUserId =>
         Guid.TryParse(User.FindFirstValue("sub"), out var id)

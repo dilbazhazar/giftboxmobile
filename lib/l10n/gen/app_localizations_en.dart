@@ -1312,4 +1312,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fullScreen => 'Full screen';
+
+  @override
+  String get dailyRewards => 'Daily Reward';
+
+  @override
+  String get dailyRewardsSubtitle =>
+      'Come back seven days running and each one pays more';
+
+  @override
+  String dailyRewardsDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String dailyRewardsClaim(int amount) {
+    return 'Claim $amount GiftCoins';
+  }
+
+  @override
+  String get dailyRewardsClaimed => 'You have taken today\'s';
+
+  @override
+  String dailyRewardsNext(Object duration) {
+    return 'Next reward in $duration';
+  }
+
+  @override
+  String dailyRewardsStreak(int day) {
+    return 'day $day of 7';
+  }
+
+  @override
+  String get dailyRewardsPremiumLocked =>
+      'Go Premium to collect extra GiftCoins every day';
+
+  @override
+  String get dailyRewardsMissWarning => 'Miss a day and the run starts again';
+
+  @override
+  String dailyRewardsGot(int amount) {
+    return '+$amount GiftCoins';
+  }
+
+  @override
+  String giftCoinBalance(int amount) {
+    return '$amount GiftCoins';
+  }
 }

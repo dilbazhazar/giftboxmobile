@@ -1313,4 +1313,51 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fullScreen => 'Tam ekran';
+
+  @override
+  String get dailyRewards => 'Günlük Ödül';
+
+  @override
+  String get dailyRewardsSubtitle =>
+      '7 gün üst üste giriş yap, her gün daha fazla kazan';
+
+  @override
+  String dailyRewardsDay(int day) {
+    return '$day. Gün';
+  }
+
+  @override
+  String dailyRewardsClaim(int amount) {
+    return '$amount GiftCoin Topla';
+  }
+
+  @override
+  String get dailyRewardsClaimed => 'Bugünkü ödülünü aldın';
+
+  @override
+  String dailyRewardsNext(Object duration) {
+    return 'Sonraki ödüle $duration';
+  }
+
+  @override
+  String dailyRewardsStreak(int day) {
+    return '$day/7 gün';
+  }
+
+  @override
+  String get dailyRewardsPremiumLocked =>
+      'Premium\'a geçerek günlük ekstra GiftCoin topla';
+
+  @override
+  String get dailyRewardsMissWarning => 'Bir gün kaçırırsan seri başa döner';
+
+  @override
+  String dailyRewardsGot(int amount) {
+    return '+$amount GiftCoin';
+  }
+
+  @override
+  String giftCoinBalance(int amount) {
+    return '$amount GiftCoin';
+  }
 }

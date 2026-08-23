@@ -36,7 +36,6 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   final List<Uint8List> _photos = [];
   final _caption = TextEditingController();
   bool _publishing = false;
-  bool _started = false;
 
   @override
   void initState() {
@@ -80,15 +79,17 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
 
     if (!mounted) return;
 
-    // Backing out of the picker with nothing chosen, on the way in, means
-    // there was never a post: close rather than leaving an empty page.
     if (picked == null || picked.files.isEmpty) {
-      if (!_started && _photos.isEmpty && mounted) context.pop();
+      // Backing out of the grid leaves the flow. Two ways in, one meaning:
+      // arriving here on the way in there was never a post, and arriving here
+      // by pressing back there is a person pressing back twice. Keeping the
+      // old selection and returning to the compose page made the second press
+      // do nothing, which reads as the app refusing to close.
+      if (mounted) context.pop();
       return;
     }
 
     setState(() {
-      _started = true;
       if (replace) _photos.clear();
     });
 
@@ -233,32 +234,26 @@ class _PhotoStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 74,
-      // Pinned to the right, and still in order. Reversing the list would put
-      // it on the right too and renumber the carousel while it was there.
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: ReorderableListView.builder(
-          shrinkWrap: true,
-          scrollDirection: Axis.horizontal,
-          buildDefaultDragHandles: false,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          onReorder: onReorder ?? (_, __) {},
-          footer: onAdd == null
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.only(left: AppSpacing.sm),
-                  child: _AddTile(onTap: onAdd!),
-                ),
-          itemCount: photos.length,
-          itemBuilder: (context, i) => Padding(
-            key: ValueKey(photos[i]),
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: ReorderableDragStartListener(
-              index: i,
-              child: _StripTile(
-                bytes: photos[i],
-                onRemove: onRemove == null ? null : () => onRemove!(i),
+      child: ReorderableListView.builder(
+        scrollDirection: Axis.horizontal,
+        buildDefaultDragHandles: false,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        onReorder: onReorder ?? (_, __) {},
+        footer: onAdd == null
+            ? null
+            : Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.sm),
+                child: _AddTile(onTap: onAdd!),
               ),
+        itemCount: photos.length,
+        itemBuilder: (context, i) => Padding(
+          key: ValueKey(photos[i]),
+          padding: const EdgeInsets.only(right: AppSpacing.sm),
+          child: ReorderableDragStartListener(
+            index: i,
+            child: _StripTile(
+              bytes: photos[i],
+              onRemove: onRemove == null ? null : () => onRemove!(i),
             ),
           ),
         ),

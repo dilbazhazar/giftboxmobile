@@ -57,3 +57,36 @@ public record AllowanceResponse(
     int ConversationsUsed,
     int ConversationsLimit,
     DateTimeOffset ResetsAt);
+
+/// <summary>One tile on the seven-day board.</summary>
+public record DailyRewardDayResponse(
+    int Day,
+    int FreeAmount,
+    int PremiumAmount,
+    bool Claimed,
+    bool Claimable);
+
+/// <summary>Where the run stands.</summary>
+/// <param name="Streak">
+/// Which day of the run today is, 1 to 7. Computed from the claims, never sent
+/// by the app: a client that can name its own streak names the seventh day
+/// every morning.
+/// </param>
+/// <param name="ResetsAt">
+/// When the next day begins. Sent as an instant, because the day turns in
+/// Turkey and the reader may not be there.
+/// </param>
+public record DailyRewardsResponse(
+    int Balance,
+    int Streak,
+    bool ClaimedToday,
+    bool IsPremium,
+    List<DailyRewardDayResponse> Days,
+    DateTimeOffset ResetsAt);
+
+/// <summary>What a claim paid.</summary>
+public record DailyRewardClaimResponse(
+    int Streak,
+    int FreeAmount,
+    int PremiumAmount,
+    int Balance);

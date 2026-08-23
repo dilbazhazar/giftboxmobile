@@ -628,5 +628,56 @@
   "recents": "Recents",
   "pickerNext": "Next",
   "dropAction": "Drop",
-  "fullScreen": "Full screen"
+  "fullScreen": "Full screen",
+  "dailyRewards": "Daily Reward",
+  "dailyRewardsSubtitle": "Come back seven days running and each one pays more",
+  "dailyRewardsDay": "Day {day}",
+  "@dailyRewardsDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsClaim": "Claim {amount} GiftCoins",
+  "@dailyRewardsClaim": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsClaimed": "You have taken today's",
+  "dailyRewardsNext": "Next reward in {duration}",
+  "@dailyRewardsNext": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "dailyRewardsStreak": "day {day} of 7",
+  "@dailyRewardsStreak": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsPremiumLocked": "Go Premium to collect extra GiftCoins every day",
+  "dailyRewardsMissWarning": "Miss a day and the run starts again",
+  "dailyRewardsGot": "+{amount} GiftCoins",
+  "@dailyRewardsGot": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "giftCoinBalance": "{amount} GiftCoins",
+  "@giftCoinBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  }
 }

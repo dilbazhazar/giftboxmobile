@@ -84,6 +84,18 @@ public class User
     /// </summary>
     public bool IsPremium { get; set; }
 
+    /// <summary>GiftCoins held.</summary>
+    /// <remarks>
+    /// A balance rather than a ledger, for now. The day these can be spent on
+    /// something that can fail halfway, this becomes a sum over transactions —
+    /// but a column that is only ever added to does not need a ledger to be
+    /// correct, and a ledger nobody reads is a table nobody maintains.
+    /// <para>
+    /// Written only by the server. There is no endpoint that sets it.
+    /// </para>
+    /// </remarks>
+    public int GiftCoins { get; set; }
+
     /// <summary>
     /// Who may reach this inbox directly. The recipient's rule, enforced on
     /// the server: a sender's client has no say in it.

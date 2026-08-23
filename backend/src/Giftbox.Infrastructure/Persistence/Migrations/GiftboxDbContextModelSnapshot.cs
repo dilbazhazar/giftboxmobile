@@ -83,6 +83,38 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                     b.ToTable("conversations", (string)null);
                 });
 
+            modelBuilder.Entity("Giftbox.Domain.Entities.DailyReward", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ClaimedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("FreeAmount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PremiumAmount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Streak")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Day")
+                        .IsUnique();
+
+                    b.ToTable("daily_rewards", (string)null);
+                });
+
             modelBuilder.Entity("Giftbox.Domain.Entities.DeviceToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -692,6 +724,9 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                         .HasMaxLength(24)
                         .HasColumnType("character varying(24)");
 
+                    b.Property<int>("GiftCoins")
+                        .HasColumnType("integer");
+
                     b.Property<string>("GoogleSubject")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
@@ -791,6 +826,17 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                     b.Navigation("UserA");
 
                     b.Navigation("UserB");
+                });
+
+            modelBuilder.Entity("Giftbox.Domain.Entities.DailyReward", b =>
+                {
+                    b.HasOne("Giftbox.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Giftbox.Domain.Entities.DeviceToken", b =>

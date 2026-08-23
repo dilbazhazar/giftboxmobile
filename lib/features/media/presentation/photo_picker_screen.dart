@@ -527,10 +527,13 @@ class _AlbumBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.md,
-        AppSpacing.md,
+        AppSpacing.lg,
         AppSpacing.md,
       ),
       child: Row(
+        // The album name takes what it needs and the toggle sits hard against
+        // the right edge, opposite it, rather than trailing after it.
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
             child: InkWell(

@@ -71,6 +71,7 @@ builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
 builder.Services.AddScoped<IProfileViewRepository, ProfileViewRepository>();
 builder.Services.AddScoped<IQuotaRepository, QuotaRepository>();
+builder.Services.AddScoped<IDailyRewardRepository, DailyRewardRepository>();
 
 // ----------------------------------------------------------------- domain ---
 builder.Services.AddSingleton<IJwtService, JwtService>();
@@ -88,6 +89,7 @@ builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<PremiumService>();
+builder.Services.AddScoped<DailyRewardService>();
 // Firebase needs a service account to reach FCM; without one this logs once
 // and does nothing, and the in-app notifications carry on regardless.
 builder.Services.Configure<FirebaseOptions>(
