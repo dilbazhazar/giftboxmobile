@@ -504,15 +504,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 onNotifications: () => context.push(AppRoutes.notifications),
               ),
 
+              // Below the Google attribution, which the map places just above
+              // its own bottom padding — 150 up — and which is not ours to
+              // cover. Both controls move together so the corners stay level.
               Positioned(
                 left: AppSpacing.lg,
-                bottom: showsBottomCard ? 190 : 110,
+                bottom: showsBottomCard ? 190 : 20,
                 child: const RewardDock(),
               ),
 
               Positioned(
                 right: AppSpacing.lg,
-                bottom: showsBottomCard ? 190 : 110,
+                bottom: showsBottomCard ? 190 : 20,
                 child: CircleIconButton(
                   icon: Icons.my_location,
                   tooltip: l10n.myLocation,
