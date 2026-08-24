@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:giftbox/features/giftbox/domain/giftbox.dart';
+import 'package:giftbox/features/media/presentation/camera_screen.dart';
 import 'package:giftbox/features/premium/domain/profile_visitor.dart';
 import 'package:giftbox/features/premium/presentation/premium_gate.dart';
 
@@ -303,12 +305,57 @@ void main() {
       final camera = read(
         'lib/features/media/presentation/camera_screen.dart',
       );
-      expect(camera, contains('_crop(raw, widget.aspectRatio'));
+      // Measured from the widget that drew the frame, not from the window: the
+      // crop has to undo the very `cover` the preview did.
+      expect(camera, contains('viewAspect: view.width / view.height'));
       expect(
         camera,
         contains('mirror: _isFront'),
         reason: 'a front-camera shot comes back reversed from how it was framed',
       );
+    });
+
+    test('keeps only what was inside the bright window', () {
+      // A tall phone showing a 3:4 sensor: `cover` throws the sides away
+      // before anything is dimmed, so the sensor's full width was never on
+      // screen and cannot be in the photo.
+      final window = cropWindow(
+        source: const Size(1080, 1440),
+        aspectRatio: 4 / 5,
+        viewAspect: 1080 / 2400,
+      );
+
+      // 1440 * 0.45 = 648 of the sensor survived the preview, and 648 / 0.8
+      // is how tall the bright band was.
+      expect(window.width, closeTo(648, 0.5));
+      expect(window.height, closeTo(810, 0.5));
+      expect(window.width / window.height, closeTo(4 / 5, 0.001));
+
+      // Centred, and comfortably inside the sensor on both axes.
+      expect(window.center.dx, closeTo(540, 0.5));
+      expect(window.center.dy, closeTo(720, 0.5));
+
+      // The bug this replaced: cutting 4:5 straight out of the raw file gave
+      // 1080 x 1350, which is everything the dimming said was gone.
+      expect(window.width, lessThan(1080));
+      expect(window.height, lessThan(1350));
+    });
+
+    test('never asks for more than there is', () {
+      // A frame taller than the screen — a tablet, where 9:16 does not fit.
+      // Nothing was dimmed there, so the window narrows rather than reaching
+      // past the sensor for height it was never shown.
+      final window = cropWindow(
+        source: const Size(1080, 1440),
+        aspectRatio: 9 / 16,
+        viewAspect: 1536 / 2048,
+      );
+
+      expect(window.width / window.height, closeTo(9 / 16, 0.001));
+      expect(window.left, greaterThanOrEqualTo(0));
+      expect(window.top, greaterThanOrEqualTo(0));
+      expect(window.right, lessThanOrEqualTo(1080));
+      expect(window.bottom, lessThanOrEqualTo(1440));
     });
   });
 

@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -158,9 +160,19 @@ class _CameraScreenState extends State<CameraScreen>
     }
   }
 
+  /// The viewfinder, so the crop can be told the box the preview was drawn in.
+  final GlobalKey _viewKey = GlobalKey();
+
   Future<void> _shoot() async {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized || _busy) return;
+
+    // Measured before the shutter, from the widget that actually drew the
+    // frame. The crop has to undo the same `cover` the preview did, and
+    // guessing the box from the window would be right until the day something
+    // else is on screen with it.
+    final box = _viewKey.currentContext?.findRenderObject() as RenderBox?;
+    final view = box?.size ?? MediaQuery.sizeOf(context);
 
     setState(() => _busy = true);
     AppHaptics.impact();
@@ -176,7 +188,12 @@ class _CameraScreenState extends State<CameraScreen>
     try {
       final shot = await controller.takePicture();
       final raw = await shot.readAsBytes();
-      final cut = await _crop(raw, widget.aspectRatio, mirror: _isFront);
+      final cut = await _crop(
+        raw,
+        widget.aspectRatio,
+        viewAspect: view.width / view.height,
+        mirror: _isFront,
+      );
 
       if (!mounted) return;
       Navigator.of(context).pop(cut);
@@ -207,6 +224,7 @@ class _CameraScreenState extends State<CameraScreen>
               const Center(child: CircularProgressIndicator())
             else
               _Viewfinder(
+                key: _viewKey,
                 controller: controller,
                 aspectRatio: widget.aspectRatio,
               ),
@@ -244,7 +262,11 @@ class _CameraScreenState extends State<CameraScreen>
 /// shape of a Post. Rather than crop afterwards and surprise somebody, the part
 /// that will survive is the part that is lit.
 class _Viewfinder extends StatelessWidget {
-  const _Viewfinder({required this.controller, required this.aspectRatio});
+  const _Viewfinder({
+    super.key,
+    required this.controller,
+    required this.aspectRatio,
+  });
 
   final CameraController controller;
   final double aspectRatio;
@@ -534,33 +556,72 @@ class _Denied extends StatelessWidget {
 /// picture and cropping it somewhere else later would make that promise a lie,
 /// so the cut happens here, against the same aspect the viewfinder drew.
 ///
+/// The piece of the sensor's picture that was inside the bright window.
+///
+/// Split out from the drawing because it is the part that can be wrong in a
+/// way nobody notices: a photo that is a little too generous still looks like
+/// a photo. It is only wrong next to the frame somebody was shown.
+@visibleForTesting
+Rect cropWindow({
+  required Size source,
+  required double aspectRatio,
+  required double viewAspect,
+}) {
+  // Step one: what survived `cover`. Whichever way the sensor is more generous
+  // than the screen, that surplus was cropped away by the preview and is not
+  // ours to hand back.
+  final visibleWidth = math.min(source.width, source.height * viewAspect);
+  final visibleHeight = math.min(source.height, source.width / viewAspect);
+
+  // Step two: the bright window inside it — as wide as the preview, as tall as
+  // the aspect asks. The same two numbers the dimming was drawn from, so the
+  // line between kept and lost is in one place rather than two that can drift.
+  var width = visibleWidth;
+  var height = width / aspectRatio;
+  if (height > visibleHeight) {
+    // A frame taller than the screen: nothing was dimmed and the window was
+    // the whole preview. Narrow instead, so the shape is still what was asked
+    // for and what comes back is still something that was on screen.
+    height = visibleHeight;
+    width = height * aspectRatio;
+  }
+
+  return Rect.fromLTWH(
+    (source.width - width) / 2,
+    (source.height - height) / 2,
+    width,
+    height,
+  );
+}
+
+/// [viewAspect] is the shape of the box the preview was drawn in, and it is
+/// the part that makes this honest. The preview fills that box with `cover`,
+/// so the sensor's full picture was never on screen — the sides were already
+/// gone before anything was dimmed. Cutting the aspect out of the raw file
+/// instead of out of what was visible gives back a wider, taller picture than
+/// the bright window ever showed, and things standing in the dimmed bands come
+/// back in the photo.
+///
 /// [mirror] flips a front-camera shot back the way it was previewed. Phones
 /// hand back the unmirrored frame, which is what the lens saw and not what the
 /// person was looking at while they framed it.
 Future<Uint8List> _crop(
   Uint8List raw,
   double aspectRatio, {
+  required double viewAspect,
   required bool mirror,
 }) async {
   final decoded = await ui.instantiateImageCodec(raw);
   final frame = await decoded.getNextFrame();
   final source = frame.image;
 
-  final sourceAspect = source.width / source.height;
-  late final double width;
-  late final double height;
-
-  if (sourceAspect > aspectRatio) {
-    // Too wide: keep the full height and take the middle.
-    height = source.height.toDouble();
-    width = height * aspectRatio;
-  } else {
-    width = source.width.toDouble();
-    height = width / aspectRatio;
-  }
-
-  final left = (source.width - width) / 2;
-  final top = (source.height - height) / 2;
+  final window = cropWindow(
+    source: Size(source.width.toDouble(), source.height.toDouble()),
+    aspectRatio: aspectRatio,
+    viewAspect: viewAspect,
+  );
+  final width = window.width;
+  final height = window.height;
 
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
@@ -573,7 +634,7 @@ Future<Uint8List> _crop(
 
   canvas.drawImageRect(
     source,
-    Rect.fromLTWH(left, top, width, height),
+    window,
     Rect.fromLTWH(0, 0, width, height),
     Paint()..filterQuality = FilterQuality.high,
   );
