@@ -687,5 +687,8 @@
   "purchasePending": "Satın alma işlemi hazırlanıyor…",
   "purchaseSoon": "Satın alma yakında açılacak",
   "purchaseSoonBody": "GiftCoin paketleri mağaza bağlantısı tamamlandığında alınabilecek.",
-  "popular": "POPÜLER"
+  "popular": "POPÜLER",
+  "cameraUnavailable": "Kameraya ulaşılamıyor. Ayarlardan izin verebilirsin.",
+  "cameraFlash": "Flaş",
+  "cameraFlip": "Kamerayı çevir"
 }

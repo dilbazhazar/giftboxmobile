@@ -687,5 +687,8 @@
   "purchasePending": "Preparing the purchase…",
   "purchaseSoon": "Purchases are not open yet",
   "purchaseSoonBody": "GiftCoin packs become buyable once the store connection is finished.",
-  "popular": "POPULAR"
+  "popular": "POPULAR",
+  "cameraUnavailable": "The camera is not available. You can allow it from Settings.",
+  "cameraFlash": "Flash",
+  "cameraFlip": "Switch camera"
 }

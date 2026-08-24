@@ -1386,4 +1386,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get popular => 'POPÜLER';
+
+  @override
+  String get cameraUnavailable =>
+      'Kameraya ulaşılamıyor. Ayarlardan izin verebilirsin.';
+
+  @override
+  String get cameraFlash => 'Flaş';
+
+  @override
+  String get cameraFlip => 'Kamerayı çevir';
 }

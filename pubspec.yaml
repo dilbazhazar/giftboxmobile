@@ -36,6 +36,11 @@ dependencies:
   # system sheet's. The sheet asks for nothing and shows nothing; a grid with
   # a preview above it is the shape people already know, and it cannot be
   # built without library access.
+  # The camera, in the app rather than handed off to the system one. A system
+  # camera returns whatever shape the phone likes; ours has to return the shape
+  # a Post or a Giftbox is, and the only way to show somebody that while they
+  # are framing is to draw the preview ourselves.
+  camera: ^0.11.0+2
   photo_manager: ^3.6.4
   # The ImageProvider that draws a gallery entry without copying it to a file
   # first. Split out of photo_manager so an app that never shows a thumbnail

@@ -2563,6 +2563,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'POPÜLER'**
   String get popular;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameraya ulaşılamıyor. Ayarlardan izin verebilirsin.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @cameraFlash.
+  ///
+  /// In tr, this message translates to:
+  /// **'Flaş'**
+  String get cameraFlash;
+
+  /// No description provided for @cameraFlip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı çevir'**
+  String get cameraFlip;
 }
 
 class _AppLocalizationsDelegate

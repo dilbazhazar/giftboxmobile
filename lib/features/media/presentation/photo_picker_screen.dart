@@ -5,6 +5,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
 import '../../../core/feedback/app_haptics.dart';
+import 'camera_screen.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/gen/app_localizations.dart';
 
@@ -180,6 +181,21 @@ class _PhotoPickerScreenState extends State<PhotoPickerScreen> {
     _choose(asset);
   }
 
+  /// Opens the camera and, if it comes back with a photo, that is the answer.
+  ///
+  /// It does not join the grid or the selection. Somebody who has just taken a
+  /// picture has made their choice; putting it back in a list to be chosen
+  /// again is a step that exists only because the code was easier that way.
+  Future<void> _camera() async {
+    AppHaptics.selection();
+    final shot = await CameraScreen.open(
+      context,
+      aspectRatio: widget.aspectRatio,
+    );
+    if (!mounted || shot == null) return;
+    Navigator.of(context).pop(PickedPhotos([shot]));
+  }
+
   Future<void> _done() async {
     final chosen = _multi
         ? _selected
@@ -261,13 +277,29 @@ class _PhotoPickerScreenState extends State<PhotoPickerScreen> {
                 nextLabel: l10n.pickerNext,
               ),
               if (_denied)
-                Expanded(child: _Denied(onSettings: PhotoManager.openSetting))
+                Expanded(
+                  child: _Denied(
+                    onSettings: PhotoManager.openSetting,
+                    onCamera: _camera,
+                  ),
+                )
               else if (_loading)
                 const Expanded(
                   child: Center(child: CircularProgressIndicator()),
                 )
               else
-                Expanded(child: _body(l10n)),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      _body(l10n),
+                      Positioned(
+                        left: AppSpacing.lg,
+                        bottom: AppSpacing.lg,
+                        child: _CameraButton(onTap: _camera),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
@@ -432,6 +464,41 @@ class _GlassButton extends StatelessWidget {
           width: 40,
           height: 40,
           child: Icon(icon, size: 20, color: Colors.white),
+        ),
+      ),
+    );
+  }
+}
+
+/// The way to the camera, floating over the grid.
+///
+/// Over rather than in it: a tile in the first cell scrolls away with the
+/// gallery, and the one control that always works is the one that must not.
+class _CameraButton extends StatelessWidget {
+  const _CameraButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).takePhoto,
+      child: Material(
+        color: const Color(0xE6222226),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: const SizedBox(
+            width: 58,
+            height: 58,
+            child: Icon(
+              Icons.photo_camera_rounded,
+              size: 28,
+              color: Colors.white,
+            ),
+          ),
         ),
       ),
     );
@@ -701,9 +768,10 @@ class _SelectionCircle extends StatelessWidget {
 }
 
 class _Denied extends StatelessWidget {
-  const _Denied({required this.onSettings});
+  const _Denied({required this.onSettings, required this.onCamera});
 
   final VoidCallback onSettings;
+  final VoidCallback onCamera;
 
   @override
   Widget build(BuildContext context) {
@@ -742,6 +810,15 @@ class _Denied extends StatelessWidget {
           FilledButton(
             onPressed: onSettings,
             child: Text(l10n.openSettings),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // Refusing the library is not refusing the camera, and there is no
+          // reason a person who said no to one should be stuck.
+          TextButton.icon(
+            onPressed: onCamera,
+            icon: const Icon(Icons.photo_camera_rounded, size: 18),
+            label: Text(l10n.takePhoto),
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
           ),
         ],
       ),

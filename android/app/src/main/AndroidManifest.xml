@@ -11,6 +11,9 @@
          Two permissions because Android split them at 13: below that there is
          only the one blunt storage permission, and it is capped so a modern
          device is never asked for it. -->
+    <!-- Taking a photo inside the app rather than handing off to the system
+         camera, which is what lets the frame be shown while it is framed. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"

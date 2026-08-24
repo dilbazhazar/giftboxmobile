@@ -271,6 +271,47 @@ void main() {
     });
   });
 
+  group('the camera', () {
+    String read(String path) => File(path).readAsStringSync();
+
+    test('is reachable even when the gallery was refused', () {
+      // Saying no to the library is not saying no to the camera, and a picker
+      // that offers nothing but a settings button when somebody declines is a
+      // dead end where a photo could have been taken.
+      final picker = read(
+        'lib/features/media/presentation/photo_picker_screen.dart',
+      );
+      expect(picker, contains('onCamera: _camera'));
+    });
+
+    test('asks for the permission it uses', () {
+      // The plugin fails at runtime rather than at build time, so a missing
+      // declaration is a black screen on a device and nothing at all here.
+      expect(
+        read('android/app/src/main/AndroidManifest.xml'),
+        contains('android.permission.CAMERA'),
+      );
+      expect(
+        read('ios/Runner/Info.plist'),
+        contains('NSCameraUsageDescription'),
+      );
+    });
+
+    test('returns the shape it promised', () {
+      // The viewfinder dims everything outside the frame. Handing back the
+      // sensor's whole picture would make that dimming a lie.
+      final camera = read(
+        'lib/features/media/presentation/camera_screen.dart',
+      );
+      expect(camera, contains('_crop(raw, widget.aspectRatio'));
+      expect(
+        camera,
+        contains('mirror: _isFront'),
+        reason: 'a front-camera shot comes back reversed from how it was framed',
+      );
+    });
+  });
+
   test('nobody is told about a Giftbox being opened any more', () {
     // It became something you read on the Giftbox. If the notification came
     // back, a busy Giftbox would ring its owner's phone all afternoon about

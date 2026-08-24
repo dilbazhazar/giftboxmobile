@@ -1386,4 +1386,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get popular => 'POPULAR';
+
+  @override
+  String get cameraUnavailable =>
+      'The camera is not available. You can allow it from Settings.';
+
+  @override
+  String get cameraFlash => 'Flash';
+
+  @override
+  String get cameraFlip => 'Switch camera';
 }
