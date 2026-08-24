@@ -7,6 +7,7 @@ import 'package:giftbox/core/theme/app_theme.dart';
 import 'package:giftbox/features/auth/domain/gender.dart';
 import 'package:giftbox/features/auth/presentation/gender_choice.dart';
 import 'package:giftbox/features/discover/domain/discover_card.dart';
+import 'package:giftbox/features/discover/presentation/discover_screen.dart';
 import 'package:giftbox/features/moderation/data/report_repository.dart';
 import 'package:giftbox/l10n/gen/app_localizations.dart';
 
@@ -303,15 +304,47 @@ void main() {
   });
 
   group('what the card sits above', () {
-    test('the caption clears the navigation bar', () {
+    test('the caption clears the navigation bar on either platform', () {
       // The shell sets extendBody, so the card runs the full height of the
       // screen and the bar floats on it. The caption is the last line in the
-      // block, so it was the line that landed underneath.
-      final screen = _code(
-        'lib/features/discover/presentation/discover_screen.dart',
+      // block, so it is the line that lands underneath — and it did twice,
+      // because Android and iOS disagree about whether `padding.bottom`
+      // already accounts for the bar.
+      const bar = 62.0;
+
+      // An iPhone: a home indicator, and a padding that knows nothing of the
+      // navigation bar sitting above it.
+      const iphone = MediaQueryData(
+        padding: EdgeInsets.only(bottom: 34),
+        viewPadding: EdgeInsets.only(bottom: 34),
       );
-      expect(screen, contains('MediaQuery.viewPaddingOf(context).bottom'));
-      expect(screen, contains('_navBarHeight'));
+
+      // An Android where the shell's Scaffold has already folded the bar into
+      // the padding it hands down.
+      const android = MediaQueryData(
+        padding: EdgeInsets.only(bottom: 86),
+        viewPadding: EdgeInsets.only(bottom: 24),
+      );
+
+      // And a phone with no insets of any kind.
+      const bare = MediaQueryData();
+
+      for (final (name, media) in [
+        ('iphone', iphone),
+        ('android', android),
+        ('bare', bare),
+      ]) {
+        expect(
+          bottomClearance(media),
+          greaterThan(media.viewPadding.bottom + bar),
+          reason: 'the caption would be under the bar on $name',
+        );
+        expect(
+          bottomClearance(media),
+          greaterThanOrEqualTo(media.padding.bottom),
+          reason: 'the caption would be under the safe area on $name',
+        );
+      }
     });
 
     test('a request already sent is not offered again', () {

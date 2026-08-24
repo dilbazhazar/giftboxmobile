@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +35,26 @@ import 'coin_burst.dart';
 /// every card, to arrive at a number that changes only when somebody edits
 /// `app_shell.dart`.
 const _navBarHeight = 62.0;
+
+/// How far the card's caption has to sit above the bottom of the screen.
+///
+/// Worked out two ways, and the larger answer wins.
+///
+/// The shell sets extendBody, so a Discover card runs the full height of the
+/// screen and the navigation bar floats on top of it. The caption is the last
+/// line in the block, so it is the line that lands underneath — and it did,
+/// first on Android and then again on iOS, because the two platforms disagree
+/// about what `padding.bottom` means here. On one it already accounts for the
+/// bar; on the other it is only the home indicator.
+///
+/// Rather than pick a side, take whichever is further from the bottom edge.
+/// Being too generous costs a few points of photograph. Being too mean costs
+/// the caption entirely, and costs it silently — nobody reports a line they
+/// were never shown.
+@visibleForTesting
+double bottomClearance(MediaQueryData media) =>
+    math.max(media.padding.bottom, media.viewPadding.bottom + _navBarHeight) +
+    AppSpacing.md;
 
 /// The app's red, picked for whatever it is sitting on.
 ///
@@ -813,15 +835,7 @@ class _Card extends ConsumerWidget {
         Positioned(
           left: AppSpacing.lg,
           right: AppSpacing.lg,
-          // Clear of the navigation bar rather than a guess at how tall it is.
-          // The shell sets extendBody, so this card runs the full height of
-          // the screen and the bar floats on top of it — the caption, being
-          // the last line in this block, was landing underneath it and simply
-          // not existing for anybody who did not know it was there.
-          bottom:
-              MediaQuery.viewPaddingOf(context).bottom +
-              _navBarHeight +
-              AppSpacing.md,
+          bottom: bottomClearance(MediaQuery.of(context)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
