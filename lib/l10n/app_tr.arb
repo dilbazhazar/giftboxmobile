@@ -405,7 +405,7 @@
   "noNotifications": "Henüz bildirim yok",
   "noNotificationsBody": "Biri seni eklediğinde, gönderini beğendiğinde ya da giftbox'ını açtığında burada görürsün.",
   "notifiedFriendRequest": "sana arkadaşlık isteği gönderdi.",
-  "notifiedFriendAccepted": "arkadaşlık isteğini kabul etti 🫂",
+  "notifiedFriendAccepted": "arkadaşlık isteğini kabul etti 🎉",
   "notifiedMessageRequest": "sana bir mesaj isteği gönderdi.",
   "notifiedPostLiked": "gönderini beğendi.",
   "notifiedGiftboxOpened": "giftbox'ını açtı 🎁",
@@ -712,8 +712,8 @@
     }
   },
   "discoverStart": "Kaydırmaya Başla",
-  "discoverEmpty": "Tüm GiftBox'ları gördün 🥹",
-  "discoverEmptyBody": "Şehrinde ve diğer İllerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin ✋",
+  "discoverEmpty": "Tüm GiftBox'ları gördün",
+  "discoverEmptyBody": "Şehrinde ve diğer illerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin.",
   "discoverInsufficient": "GiftCoin bakiyen yetmiyor",
   "discoverInsufficientBody": "Kaydırmaya devam etmek için {amount} GiftCoin gerekiyor.",
   "@discoverInsufficientBody": {

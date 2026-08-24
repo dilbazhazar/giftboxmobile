@@ -1021,7 +1021,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifiedFriendRequest => 'sent you a friend request.';
 
   @override
-  String get notifiedFriendAccepted => 'accepted your friend request 🫂';
+  String get notifiedFriendAccepted => 'accepted your friend request 🎉';
 
   @override
   String get notifiedMessageRequest => 'sent you a message request.';
@@ -1444,11 +1444,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverStart => 'Start swiping';
 
   @override
-  String get discoverEmpty => 'You have seen every Giftbox 🥹';
+  String get discoverEmpty => 'You have seen every Giftbox';
 
   @override
   String get discoverEmptyBody =>
-      'When somebody leaves a new one, in your city or another, you can start swiping again ✋';
+      'When somebody leaves a new one, in your city or another, you can start swiping again.';
 
   @override
   String get discoverInsufficient => 'Not enough GiftCoins';

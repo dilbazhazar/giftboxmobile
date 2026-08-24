@@ -345,6 +345,68 @@ void main() {
     });
   });
 
+  group('text that has to render on every phone', () {
+    test('no emoji newer than the fonts we cannot ship', () {
+      // Emoji come from the system font — the one font an app does not ship
+      // and cannot check. A 2021 emoji is an empty box on any phone whose
+      // font predates it, which is exactly what happened to the end-of-run
+      // message.
+      //
+      // The line is U+1F900. Everything below it is Unicode 6.0 and has been
+      // on every Android and every iPhone since before Flutter existed;
+      // everything above it is 2016 or later and depends on how recently the
+      // device was updated. This does not need to be exact — it needs to be a
+      // rule somebody can apply without looking anything up.
+      final offenders = <String>[];
+
+      for (final arb in ['lib/l10n/app_tr.arb', 'lib/l10n/app_en.arb']) {
+        final source = _read(arb);
+        for (final rune in source.runes) {
+          if (rune >= 0x1F900) {
+            offenders.add(
+              '\$arb: U+\${rune.toRadixString(16).toUpperCase()} '
+              '\${String.fromCharCode(rune)}',
+            );
+          }
+        }
+      }
+
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'these come out as empty boxes on older phones',
+      );
+    });
+
+    test('the end of a run says it with an icon instead', () {
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      // Material icons are compiled into the app, so they render identically
+      // everywhere or not at all — and "not at all" cannot happen.
+      expect(screen, contains('Icons.check_circle_outline_rounded'));
+
+      for (final arb in ['lib/l10n/app_tr.arb', 'lib/l10n/app_en.arb']) {
+        final line = _read(arb)
+            .split(String.fromCharCode(10))
+            .firstWhere((l) => l.contains('"discoverEmpty"'));
+        expect(line.runes.every((r) => r < 0x2600), isTrue);
+      }
+    });
+
+    test('the panel is themed wherever it appears', () {
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      // It is also the last page of a pager whose other pages are photographs
+      // on black, so it paints its own background rather than letting that
+      // through.
+      expect(screen, contains('color: palette.background'));
+      expect(screen, contains('final onTrailing = _drained && _index >='));
+      expect(screen, contains('_cards.isNotEmpty && !onTrailing'));
+    });
+  });
+
   group('what the feed is painted with', () {
     test('the accents do not come from the ambient theme', () {
       // Every Discover screen is black whatever the phone is set to, and

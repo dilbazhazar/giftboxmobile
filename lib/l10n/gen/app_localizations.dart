@@ -1967,7 +1967,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifiedFriendAccepted.
   ///
   /// In tr, this message translates to:
-  /// **'arkadaşlık isteğini kabul etti 🫂'**
+  /// **'arkadaşlık isteğini kabul etti 🎉'**
   String get notifiedFriendAccepted;
 
   /// No description provided for @notifiedMessageRequest.
@@ -2669,13 +2669,13 @@ abstract class AppLocalizations {
   /// No description provided for @discoverEmpty.
   ///
   /// In tr, this message translates to:
-  /// **'Tüm GiftBox\'ları gördün 🥹'**
+  /// **'Tüm GiftBox\'ları gördün'**
   String get discoverEmpty;
 
   /// No description provided for @discoverEmptyBody.
   ///
   /// In tr, this message translates to:
-  /// **'Şehrinde ve diğer İllerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin ✋'**
+  /// **'Şehrinde ve diğer illerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin.'**
   String get discoverEmptyBody;
 
   /// No description provided for @discoverInsufficient.

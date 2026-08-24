@@ -405,7 +405,7 @@
   "noNotifications": "Nothing yet",
   "noNotificationsBody": "When someone adds you, likes a post or opens your Giftbox, it shows up here.",
   "notifiedFriendRequest": "sent you a friend request.",
-  "notifiedFriendAccepted": "accepted your friend request 🫂",
+  "notifiedFriendAccepted": "accepted your friend request 🎉",
   "notifiedMessageRequest": "sent you a message request.",
   "notifiedPostLiked": "liked your post.",
   "notifiedGiftboxOpened": "opened your Giftbox 🎁",
@@ -712,8 +712,8 @@
     }
   },
   "discoverStart": "Start swiping",
-  "discoverEmpty": "You have seen every Giftbox 🥹",
-  "discoverEmptyBody": "When somebody leaves a new one, in your city or another, you can start swiping again ✋",
+  "discoverEmpty": "You have seen every Giftbox",
+  "discoverEmptyBody": "When somebody leaves a new one, in your city or another, you can start swiping again.",
   "discoverInsufficient": "Not enough GiftCoins",
   "discoverInsufficientBody": "Another swipe costs {amount} GiftCoins.",
   "@discoverInsufficientBody": {

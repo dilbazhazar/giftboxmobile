@@ -1023,7 +1023,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notifiedFriendRequest => 'sana arkadaşlık isteği gönderdi.';
 
   @override
-  String get notifiedFriendAccepted => 'arkadaşlık isteğini kabul etti 🫂';
+  String get notifiedFriendAccepted => 'arkadaşlık isteğini kabul etti 🎉';
 
   @override
   String get notifiedMessageRequest => 'sana bir mesaj isteği gönderdi.';
@@ -1445,11 +1445,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get discoverStart => 'Kaydırmaya Başla';
 
   @override
-  String get discoverEmpty => 'Tüm GiftBox\'ları gördün 🥹';
+  String get discoverEmpty => 'Tüm GiftBox\'ları gördün';
 
   @override
   String get discoverEmptyBody =>
-      'Şehrinde ve diğer İllerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin ✋';
+      'Şehrinde ve diğer illerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin.';
 
   @override
   String get discoverInsufficient => 'GiftCoin bakiyen yetmiyor';

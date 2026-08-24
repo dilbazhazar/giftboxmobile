@@ -272,9 +272,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final deck = ref.watch(discoverDeckProvider);
     final palette = context.palette;
 
+    // The page past the last card. It is a sentence rather than a Giftbox, so
+    // it is not a photograph either, and everything below follows from that.
+    final onTrailing = _drained && _index >= _cards.length;
+
     // Whether a photograph is what is on screen. Everything about how this
     // screen is painted follows from it.
-    final onPhoto = _started && _cards.isNotEmpty;
+    final onPhoto = _started && _cards.isNotEmpty && !onTrailing;
 
     // The deal has come back, one way or the other. "Empty" and "has not
     // arrived" look identical from the outside, and the opening button must
@@ -324,10 +328,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 itemCount: _cards.length + (_drained ? 1 : 0),
                 itemBuilder: (context, i) {
                   if (i >= _cards.length) {
-                    return _Exhausted(
-                      onBack: () => context.go(AppRoutes.map),
-                      onPhoto: true,
-                    );
+                    return _Exhausted(onBack: () => context.go(AppRoutes.map));
                   }
                   final card = _cards[i];
                   return _Card(
@@ -1085,63 +1086,94 @@ class _Failed extends StatelessWidget {
 /// nothing here right now — and the fact deserves a sentence rather than a
 /// control that refuses to respond.
 class _Exhausted extends StatelessWidget {
-  const _Exhausted({required this.onBack, this.onPhoto = false});
+  const _Exhausted({required this.onBack});
 
   final VoidCallback onBack;
-
-  /// Whether this is the page after the last card rather than a screen of its
-  /// own. The pager is black under every theme; the standalone one is not.
-  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
+    final accent = _accentOn(context, photo: false);
 
-    final accent = _accentOn(context, photo: onPhoto);
-    final title = onPhoto ? Colors.white : palette.text;
-    final body = onPhoto ? Colors.white60 : palette.mutedText;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.discoverEmpty,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20,
-                height: 1.3,
-                fontWeight: FontWeight.w800,
-                color: title,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.discoverEmptyBody,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, height: 1.5, color: body),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            OutlinedButton.icon(
-              onPressed: onBack,
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: Text(l10n.discoverBack),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: title,
-                side: BorderSide(color: accent, width: 1.5),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                  vertical: 13,
+    // Its own background rather than the scaffold's. It is also the last page
+    // of a pager whose other pages are photographs on black, and a panel that
+    // let that black through would be the one screen in the app that ignores
+    // the phone's theme.
+    return ColoredBox(
+      color: palette.background,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // An icon rather than the emoji this copy was written with.
+              //
+              // Emoji are drawn from the system font, which is the one font
+              // an app does not ship and cannot check: 🥹 is from 2021 and
+              // comes out as an empty box on any phone whose emoji font
+              // predates it — which is what happened. There is no set of
+              // emoji that is safe on every Android and iOS version at once,
+              // today and after the next release. Material icons are compiled
+              // into the app, so this renders identically everywhere or not
+              // at all, and "not at all" cannot happen.
+              Container(
+                width: 76,
+                height: 76,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: accent.withValues(alpha: 0.12),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: Icon(
+                  Icons.check_circle_outline_rounded,
+                  size: 38,
+                  color: accent,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xl),
+
+              Text(
+                l10n.discoverEmpty,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  height: 1.3,
+                  fontWeight: FontWeight.w800,
+                  color: palette.text,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.discoverEmptyBody,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.5,
+                  color: palette.mutedText,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+
+              OutlinedButton.icon(
+                onPressed: onBack,
+                icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                label: Text(l10n.discoverBack),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: palette.text,
+                  side: BorderSide(color: accent, width: 1.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                    vertical: 13,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
