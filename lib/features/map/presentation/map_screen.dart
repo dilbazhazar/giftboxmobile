@@ -504,22 +504,26 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 onNotifications: () => context.push(AppRoutes.notifications),
               ),
 
-              // Clear of two things at once, which is why the number is what
-              // it is. The shell sets extendBody, so the map runs behind the
-              // navigation bar and anything under about 95 is hidden by it.
-              // And Google's attribution sits at the map's bottom padding —
-              // 150 up, about eighteen tall — which is not ours to cover.
-              // 176 is above both. With a card on screen everything moves up
-              // together, so the corners stay level.
+              // In the gap under Google's attribution rather than above it.
+              // Two things bound that gap: the navigation bar from below —
+              // the shell sets extendBody, so the map runs behind it and
+              // anything under about 80 is hidden — and the attribution from
+              // above, which the map draws just inside its own bottom padding.
+              // That leaves roughly a hundred, and a 56 control sits in it
+              // with room either side.
+              //
+              // Above the attribution also worked and looked like the buttons
+              // were floating in the middle of the map. Down here they read as
+              // the map's own controls.
               Positioned(
                 left: AppSpacing.lg,
-                bottom: showsBottomCard ? 205 : 176,
+                bottom: showsBottomCard ? 200 : 96,
                 child: const RewardDock(),
               ),
 
               Positioned(
                 right: AppSpacing.lg,
-                bottom: showsBottomCard ? 205 : 176,
+                bottom: showsBottomCard ? 200 : 96,
                 child: CircleIconButton(
                   icon: Icons.my_location,
                   tooltip: l10n.myLocation,
