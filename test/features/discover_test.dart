@@ -249,7 +249,17 @@ void main() {
       );
       expect(screen, contains('bool _drained = false;'));
       expect(screen, contains('_drained = fresh.isEmpty;'));
-      expect(screen, contains('if (_cards.isEmpty && _drained)'));
+
+      // The opening screen still comes first: the warning answers a question
+      // somebody has asked by pressing the button, not one they have not.
+      final body = screen.substring(screen.indexOf('if (!_started)'));
+      expect(body.indexOf('_Intro('), lessThan(body.indexOf('_Exhausted(')));
+      expect(screen, contains('_Intro(cost: _cost, ready: resolved'));
+      expect(
+        screen,
+        contains('final resolved = deck.hasValue || deck.hasError;'),
+        reason: 'the button must not wait for a deck that will never fill',
+      );
     });
 
     test('the run ends on a sentence, not on a swipe that does not move', () {
@@ -343,11 +353,17 @@ void main() {
       final screen = _code(
         'lib/features/discover/presentation/discover_screen.dart',
       );
-      expect(screen, contains('const _accent = AppColors.darkPrimary;'));
+      // Two surfaces, two rules. The pager is black under every theme —
+      // a white gutter beside somebody's photograph is a border nobody asked
+      // for — and everything else is an ordinary screen that follows the
+      // phone. The light palette's primary is a deep maroon that all but
+      // disappears on black, so the red is chosen per surface.
+      expect(screen, contains('Color _accentOn(BuildContext context'));
+      expect(screen, contains('photo ? AppColors.darkPrimary : context.palette.primary'));
       expect(
         screen,
-        isNot(contains('palette.primary')),
-        reason: 'the chips would render maroon on black for a light-mode phone',
+        contains('backgroundColor: onPhoto ? Colors.black : palette.background'),
+        reason: 'the end of a run was black on a light phone',
       );
       expect(
         screen,

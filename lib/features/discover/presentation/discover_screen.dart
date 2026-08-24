@@ -34,13 +34,22 @@ import 'coin_burst.dart';
 /// `app_shell.dart`.
 const _navBarHeight = 62.0;
 
-/// The app's own red, fixed rather than taken from the theme.
+/// The app's red, picked for whatever it is sitting on.
 ///
-/// Every screen in Discover is painted black whatever the phone is set to, and
-/// `context.palette` answers with the light palette on a light device — a deep
-/// maroon that all but disappears against black. Naming the dark-surface red
-/// here keeps the controls looking like the app's controls on both.
-const _accent = AppColors.darkPrimary;
+/// Discover has two surfaces and they do not follow the same rule. The pager
+/// is black under every theme, because a full-bleed photograph belongs on
+/// black and a white gutter down the side of somebody's picture is a border
+/// nobody asked for. Everything else — the opening screen, the end of a run,
+/// a failed deal — is an ordinary screen and follows the phone.
+///
+/// So the red is chosen per surface. On black it is the bright one; the light
+/// palette's primary is a deep maroon that all but disappears there. On the
+/// themed background it is whatever the theme says.
+Color _accentOn(BuildContext context, {required bool photo}) =>
+    photo ? AppColors.darkPrimary : context.palette.primary;
+
+/// The pager's own red, for anything drawn over a photograph.
+const _onPhotoAccent = AppColors.darkPrimary;
 
 /// Giftboxes from cities nobody here is going to walk to, one swipe at a time.
 ///
@@ -261,6 +270,16 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   @override
   Widget build(BuildContext context) {
     final deck = ref.watch(discoverDeckProvider);
+    final palette = context.palette;
+
+    // Whether a photograph is what is on screen. Everything about how this
+    // screen is painted follows from it.
+    final onPhoto = _started && _cards.isNotEmpty;
+
+    // The deal has come back, one way or the other. "Empty" and "has not
+    // arrived" look identical from the outside, and the opening button must
+    // not sit disabled waiting for a deck that is never going to fill.
+    final resolved = deck.hasValue || deck.hasError;
 
     ref.listen(discoverDeckProvider, (_, next) {
       final value = next.valueOrNull;
@@ -268,28 +287,31 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     });
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: onPhoto || Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: onPhoto ? Colors.black : palette.background,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // Nothing left, and we know it rather than are waiting to find
-            // out. The button used to sit here spinning: it was disabled while
-            // the deck was empty, and an empty deck that has already arrived
-            // never becomes non-empty, so it spun for ever.
-            if (_cards.isEmpty && _drained)
-              _Exhausted(onBack: () => context.go(AppRoutes.map))
-            else if (!_started)
-              _Intro(cost: _cost, ready: _cards.isNotEmpty, onStart: _start)
+            // The opening screen comes first even when there is nothing to
+            // deal. Putting "you have seen everything" in its place answers a
+            // question nobody has asked yet — and the button that used to sit
+            // here instead was worse: disabled while the deck was empty, and
+            // a deck that has already come back empty never fills.
+            if (!_started)
+              _Intro(cost: _cost, ready: resolved, onStart: _start)
             else if (_cards.isEmpty)
               // A deal that failed is not the same as a deal that came back
               // empty, and saying "you have seen everything" to somebody whose
               // connection dropped would be the app inventing an explanation.
               deck.hasError
                   ? _Failed(onRetry: () => ref.invalidate(discoverDeckProvider))
-                  : const Center(
-                      child: CircularProgressIndicator(color: Colors.white54),
+                  : _drained
+                  ? _Exhausted(onBack: () => context.go(AppRoutes.map))
+                  : Center(
+                      child: CircularProgressIndicator(color: palette.primary),
                     )
             else
               PageView.builder(
@@ -302,7 +324,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 itemCount: _cards.length + (_drained ? 1 : 0),
                 itemBuilder: (context, i) {
                   if (i >= _cards.length) {
-                    return _Exhausted(onBack: () => context.go(AppRoutes.map));
+                    return _Exhausted(
+                      onBack: () => context.go(AppRoutes.map),
+                      onPhoto: true,
+                    );
                   }
                   final card = _cards[i];
                   return _Card(
@@ -322,6 +347,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
 
             _TopBar(
+              onPhoto: onPhoto,
               balance: _balance,
               selected: ref.watch(discoverGenderFilterProvider),
               mine: ref.watch(currentUserProvider)?.gender,
@@ -392,6 +418,8 @@ class _Intro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    final accent = _accentOn(context, photo: false);
 
     return SafeArea(
       child: Padding(
@@ -411,13 +439,13 @@ class _Intro extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _accent.withValues(alpha: 0.14),
-                border: Border.all(color: _accent.withValues(alpha: 0.45)),
+                color: accent.withValues(alpha: 0.12),
+                border: Border.all(color: accent.withValues(alpha: 0.40)),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.travel_explore_rounded,
                 size: 40,
-                color: _accent,
+                color: accent,
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -425,18 +453,18 @@ class _Intro extends StatelessWidget {
             Text(
               l10n.discoverIntroTitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 23,
                 height: 1.25,
                 fontWeight: FontWeight.w800,
-                color: Colors.white,
+                color: palette.text,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.discoverIntroBody,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14.5, color: Colors.white60),
+              style: TextStyle(fontSize: 14.5, color: palette.mutedText),
             ),
 
             const Spacer(),
@@ -451,8 +479,8 @@ class _Intro extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.lg),
-                color: Colors.white.withValues(alpha: 0.06),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                color: palette.surface2,
+                border: Border.all(color: palette.border),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -462,10 +490,10 @@ class _Intro extends StatelessWidget {
                   Expanded(
                     child: Text(
                       l10n.discoverIntroCost(cost),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         height: 1.45,
-                        color: Colors.white70,
+                        color: palette.mutedText,
                       ),
                     ),
                   ),
@@ -479,9 +507,8 @@ class _Intro extends StatelessWidget {
               child: FilledButton(
                 onPressed: ready ? onStart : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _accent,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: Colors.white12,
+                  backgroundColor: accent,
+                  foregroundColor: palette.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -495,11 +522,11 @@ class _Intro extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       )
-                    : const SizedBox.square(
+                    : SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white54,
+                          color: palette.onPrimary,
                         ),
                       ),
               ),
@@ -514,12 +541,21 @@ class _Intro extends StatelessWidget {
 /// The filter on the left, the balance on the right.
 class _TopBar extends StatelessWidget {
   const _TopBar({
+    required this.onPhoto,
     required this.balance,
     required this.selected,
     required this.mine,
     required this.onFilter,
     required this.onBuy,
   });
+
+  /// Whether these controls are floating over somebody's photograph.
+  ///
+  /// Over a picture they have to be their own dark scrim or they disappear
+  /// into whatever happens to be behind them. Over the opening screen that
+  /// same scrim is a pair of black lozenges on a white page, which reads as
+  /// two controls borrowed from a different app.
+  final bool onPhoto;
 
   final int balance;
   final Gender? selected;
@@ -530,7 +566,16 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
     final other = mine?.opposite;
+
+    final tray = onPhoto
+        ? Colors.black.withValues(alpha: 0.5)
+        : palette.surface2;
+    final edge = onPhoto
+        ? Colors.white.withValues(alpha: 0.12)
+        : palette.border;
+    final accent = _accentOn(context, photo: onPhoto);
 
     return SafeArea(
       child: Padding(
@@ -549,20 +594,20 @@ class _TopBar extends StatelessWidget {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.pill),
-                  color: Colors.black.withValues(alpha: 0.5),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.12),
-                  ),
+                  color: tray,
+                  border: Border.all(color: edge),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _Chip(
+                      onPhoto: onPhoto,
                       label: l10n.filterAll,
                       selected: selected == null,
                       onTap: () => onFilter(null),
                     ),
                     _Chip(
+                      onPhoto: onPhoto,
                       label: other == Gender.female
                           ? l10n.genderFemale
                           : l10n.genderMale,
@@ -583,8 +628,8 @@ class _TopBar extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 5, 5, 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
-                color: Colors.black.withValues(alpha: 0.5),
-                border: Border.all(color: _accent.withValues(alpha: 0.35)),
+                color: tray,
+                border: Border.all(color: accent.withValues(alpha: 0.35)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -593,10 +638,10 @@ class _TopBar extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     formatGiftCoins(context, balance),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: onPhoto ? Colors.white : palette.text,
                     ),
                   ),
                   const SizedBox(width: 7),
@@ -609,9 +654,9 @@ class _TopBar extends StatelessWidget {
                         width: 24,
                         height: 24,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: _accent,
+                          color: accent,
                         ),
                         child: const Icon(
                           Icons.add_rounded,
@@ -633,12 +678,14 @@ class _TopBar extends StatelessWidget {
 
 class _Chip extends StatelessWidget {
   const _Chip({
+    required this.onPhoto,
     required this.label,
     required this.selected,
     required this.onTap,
     this.icon,
   });
 
+  final bool onPhoto;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -646,6 +693,10 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final accent = _accentOn(context, photo: onPhoto);
+    final quiet = onPhoto ? Colors.white70 : palette.mutedText;
+
     return Semantics(
       button: true,
       selected: selected,
@@ -657,17 +708,13 @@ class _Chip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            color: selected ? _accent : Colors.transparent,
+            color: selected ? accent : Colors.transparent,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 13,
-                  color: selected ? Colors.white : Colors.white70,
-                ),
+                Icon(icon, size: 13, color: selected ? Colors.white : quiet),
                 const SizedBox(width: 4),
               ],
               Text(
@@ -675,7 +722,7 @@ class _Chip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: selected ? Colors.white : Colors.white70,
+                  color: selected ? Colors.white : quiet,
                 ),
               ),
             ],
@@ -1002,24 +1049,27 @@ class _Failed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
 
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off_rounded, size: 40, color: Colors.white24),
+          Icon(Icons.cloud_off_rounded, size: 40, color: palette.mutedText),
           const SizedBox(height: AppSpacing.lg),
           Text(
             l10n.errorGeneric,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: Colors.white60),
+            style: TextStyle(fontSize: 14, color: palette.mutedText),
           ),
           const SizedBox(height: AppSpacing.lg),
           TextButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh, size: 18),
             label: Text(l10n.retry),
-            style: TextButton.styleFrom(foregroundColor: _accent),
+            style: TextButton.styleFrom(
+              foregroundColor: _accentOn(context, photo: false),
+            ),
           ),
         ],
       ),
@@ -1035,13 +1085,22 @@ class _Failed extends StatelessWidget {
 /// nothing here right now — and the fact deserves a sentence rather than a
 /// control that refuses to respond.
 class _Exhausted extends StatelessWidget {
-  const _Exhausted({required this.onBack});
+  const _Exhausted({required this.onBack, this.onPhoto = false});
 
   final VoidCallback onBack;
+
+  /// Whether this is the page after the last card rather than a screen of its
+  /// own. The pager is black under every theme; the standalone one is not.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+
+    final accent = _accentOn(context, photo: onPhoto);
+    final title = onPhoto ? Colors.white : palette.text;
+    final body = onPhoto ? Colors.white60 : palette.mutedText;
 
     return Center(
       child: Padding(
@@ -1052,22 +1111,18 @@ class _Exhausted extends StatelessWidget {
             Text(
               l10n.discoverEmpty,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 height: 1.3,
                 fontWeight: FontWeight.w800,
-                color: Colors.white,
+                color: title,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.discoverEmptyBody,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                height: 1.5,
-                color: Colors.white60,
-              ),
+              style: TextStyle(fontSize: 14, height: 1.5, color: body),
             ),
             const SizedBox(height: AppSpacing.xxl),
             OutlinedButton.icon(
@@ -1075,8 +1130,8 @@ class _Exhausted extends StatelessWidget {
               icon: const Icon(Icons.arrow_back_rounded, size: 18),
               label: Text(l10n.discoverBack),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: _accent, width: 1.5),
+                foregroundColor: title,
+                side: BorderSide(color: accent, width: 1.5),
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xl,
                   vertical: 13,
@@ -1143,7 +1198,7 @@ class _OutOfCoins extends StatelessWidget {
                 child: FilledButton(
                   onPressed: onBuy,
                   style: FilledButton.styleFrom(
-                    backgroundColor: _accent,
+                    backgroundColor: _onPhotoAccent,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
