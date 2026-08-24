@@ -65,10 +65,20 @@ public sealed class DiscoverService(
         var rows = await giftboxes.DiscoverAsync(
             userId, latitude, longitude, BeyondMeters, filter, DeckSize, ct);
 
+        // One query for the whole deck rather than one per card. It exists
+        // because the card carries an add-friend button, and a button that
+        // says "add" to somebody you are already waiting on an answer from
+        // will be pressed — and then refused, which reads as the app being
+        // broken rather than as the request already being sent.
+        var known = await friendships.BetweenAsync(
+            userId,
+            rows.Select(r => r.Giftbox.CreatorId).Distinct().ToList(),
+            ct);
+
         return new DiscoverDeckResponse(
             rows.Select(r => new DiscoverCardResponse(
                 r.Giftbox.Id.ToString(),
-                Creator(r.Giftbox),
+                Creator(r.Giftbox, Known(known, r.Giftbox.CreatorId), userId),
                 r.Giftbox.City,
                 Approximate(r.DistanceMeters),
                 r.Giftbox.IconId,
@@ -179,10 +189,13 @@ public sealed class DiscoverService(
         var opened = await giftboxes.FindAsync(giftboxId, ct)
             ?? throw AppException.NotFound(ErrorCodes.GiftboxNotFound);
 
+        var friendship = await friendships.FindAsync(
+            userId, opened.CreatorId, ct);
+
         return new DiscoverOpenResponse(
             new DiscoverGiftboxResponse(
                 opened.Id.ToString(),
-                Creator(opened),
+                Creator(opened, friendship, userId),
                 opened.City,
                 Approximate(distance),
                 opened.Caption,
@@ -199,17 +212,22 @@ public sealed class DiscoverService(
             charged);
     }
 
-    private static GiftboxCreatorResponse Creator(Domain.Entities.Giftbox giftbox) =>
+    private static Friendship? Known(
+        IReadOnlyDictionary<Guid, Friendship> all,
+        Guid creatorId) =>
+        all.TryGetValue(creatorId, out var found) ? found : null;
+
+    private static GiftboxCreatorResponse Creator(
+        Domain.Entities.Giftbox giftbox,
+        Friendship? friendship,
+        Guid viewerId) =>
         new(
             giftbox.CreatorId.ToString(),
             giftbox.Creator?.Username ?? "unknown",
             giftbox.Creator?.DisplayName,
             MediaMapper.ToResponse(giftbox.Creator),
-            // Nobody four hundred kilometres away is a friend yet, and the
-            // relationship is not what this card is for. The profile behind
-            // the avatar answers it properly.
-            IsFriend: false,
-            State: "NONE");
+            friendship is { Status: FriendshipStatus.Accepted },
+            GiftboxService.FriendState(friendship, viewerId));
 
     /// <summary>Distance, to the nearest ten kilometres.</summary>
     /// <remarks>

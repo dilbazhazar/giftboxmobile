@@ -712,8 +712,8 @@
     }
   },
   "discoverStart": "Start swiping",
-  "discoverEmpty": "Nothing left to open",
-  "discoverEmptyBody": "You have opened every distant Giftbox under this filter. Come back later.",
+  "discoverEmpty": "You have seen every Giftbox 🥹",
+  "discoverEmptyBody": "When somebody leaves a new one, in your city or another, you can start swiping again ✋",
   "discoverInsufficient": "Not enough GiftCoins",
   "discoverInsufficientBody": "Another swipe costs {amount} GiftCoins.",
   "@discoverInsufficientBody": {
@@ -733,5 +733,6 @@
     }
   },
   "reportReasonMisleadingGender": "Misleading gender",
-  "reportReasonCopyright": "Copyright infringement"
+  "reportReasonCopyright": "Copyright infringement",
+  "discoverBack": "Back to the map"
 }

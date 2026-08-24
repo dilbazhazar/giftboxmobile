@@ -27,6 +27,13 @@ import '../data/discover_repository.dart';
 import '../domain/discover_card.dart';
 import 'coin_burst.dart';
 
+/// The height of the shell's navigation bar, above the safe area.
+///
+/// Written down rather than measured: measuring means a second layout pass on
+/// every card, to arrive at a number that changes only when somebody edits
+/// `app_shell.dart`.
+const _navBarHeight = 62.0;
+
 /// The app's own red, fixed rather than taken from the theme.
 ///
 /// Every screen in Discover is painted black whatever the phone is set to, and
@@ -61,6 +68,15 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   List<DiscoverCard> _cards = [];
 
   final _opened = <String, DiscoverGiftbox>{};
+
+  /// People a request has been sent to while this screen has been open.
+  ///
+  /// The relationship controller is autoDispose and keyed per person, so it
+  /// dies with the card the moment the pager lets go of it — two swipes on and
+  /// the button was offering to add somebody who was already waiting on an
+  /// answer. The server now sends the real state on every deal, and this
+  /// covers the gap between sending one and the next deal arriving.
+  final _requested = <String>{};
   final _loading = <String>{};
   final _failed = <String>{};
 
@@ -71,6 +87,14 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   bool _started = false;
   bool _outOfCoins = false;
   bool _refilling = false;
+
+  /// Set once a deal comes back with nothing new in it.
+  ///
+  /// "The deck is empty" and "the deck has not arrived" look identical from
+  /// the outside, and telling them apart is the difference between a screen
+  /// that says why it is empty and a button that spins for ever. Only a
+  /// completed deal can distinguish them, so only a completed deal sets this.
+  bool _drained = false;
 
   /// Set while a deduction is on screen. Keyed so a second charge restarts the
   /// animation rather than being swallowed by the one still running.
@@ -91,6 +115,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     setState(() {
       _balance = deck.balance;
       _cost = deck.cost;
+      _drained = fresh.isEmpty;
       if (_cards.isEmpty) {
         _cards = fresh;
       } else {
@@ -201,23 +226,36 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   void _onPage(int index) {
     setState(() => _index = index);
+    // The trailing page is a sentence, not a Giftbox.
     if (index < _cards.length) _open(_cards[index]);
     // Topped up three from the end, so the refill lands before anybody
     // reaches it.
     if (index >= _cards.length - 3) _refill();
   }
 
+  /// Changes what gets dealt from here on, and nothing that is already dealt.
+  ///
+  /// It used to empty the deck and jump to the top, which took the photograph
+  /// somebody was looking at off the screen — a Giftbox they had just paid
+  /// fifteen coins for, removed because they touched a filter. The filter is
+  /// about the next card, not this one.
+  ///
+  /// So the card on screen and everything behind it stay exactly where they
+  /// are, and only the cards nobody has reached yet are thrown away and
+  /// re-dealt under the new rule.
   void _setFilter(Gender? value) {
     if (value == ref.read(discoverGenderFilterProvider)) return;
     AppHaptics.selection();
     setState(() {
-      _cards = [];
-      _index = 0;
+      _cards = _started
+          ? _cards.take(_index + 1).toList()
+          // Before the first swipe there is nothing on screen to protect.
+          : <DiscoverCard>[];
       _outOfCoins = false;
+      _drained = false;
       _failed.clear();
     });
     ref.read(discoverGenderFilterProvider.notifier).state = value;
-    if (_pager.hasClients) _pager.jumpToPage(0);
   }
 
   @override
@@ -236,26 +274,44 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (!_started)
+            // Nothing left, and we know it rather than are waiting to find
+            // out. The button used to sit here spinning: it was disabled while
+            // the deck was empty, and an empty deck that has already arrived
+            // never becomes non-empty, so it spun for ever.
+            if (_cards.isEmpty && _drained)
+              _Exhausted(onBack: () => context.go(AppRoutes.map))
+            else if (!_started)
               _Intro(cost: _cost, ready: _cards.isNotEmpty, onStart: _start)
             else if (_cards.isEmpty)
-              deck.isLoading
-                  ? const Center(
+              // A deal that failed is not the same as a deal that came back
+              // empty, and saying "you have seen everything" to somebody whose
+              // connection dropped would be the app inventing an explanation.
+              deck.hasError
+                  ? _Failed(onRetry: () => ref.invalidate(discoverDeckProvider))
+                  : const Center(
                       child: CircularProgressIndicator(color: Colors.white54),
                     )
-                  : _Empty(onBack: () => setState(() => _started = false))
             else
               PageView.builder(
                 controller: _pager,
                 scrollDirection: Axis.vertical,
                 onPageChanged: _onPage,
-                itemCount: _cards.length,
+                // One page past the end once the deals stop producing
+                // anything, so the run finishes on a sentence rather than on a
+                // swipe that does not move.
+                itemCount: _cards.length + (_drained ? 1 : 0),
                 itemBuilder: (context, i) {
+                  if (i >= _cards.length) {
+                    return _Exhausted(onBack: () => context.go(AppRoutes.map));
+                  }
                   final card = _cards[i];
                   return _Card(
                     card: card,
                     onProfile: () =>
                         context.push(AppRoutes.person(card.creator.id)),
+                    requested: _requested.contains(card.creator.id),
+                    onRequested: () =>
+                        setState(() => _requested.add(card.creator.id)),
                     opened: _opened[card.id],
                     loading: _loading.contains(card.id),
                     failed: _failed.contains(card.id),
@@ -640,10 +696,14 @@ class _Card extends ConsumerWidget {
     required this.showHint,
     required this.onRetry,
     required this.onProfile,
+    required this.requested,
+    required this.onRequested,
   });
 
   final DiscoverCard card;
   final VoidCallback onProfile;
+  final bool requested;
+  final VoidCallback onRequested;
   final DiscoverGiftbox? opened;
   final bool loading;
   final bool failed;
@@ -705,7 +765,15 @@ class _Card extends ConsumerWidget {
         Positioned(
           left: AppSpacing.lg,
           right: AppSpacing.lg,
-          bottom: AppSpacing.xxl + 12,
+          // Clear of the navigation bar rather than a guess at how tall it is.
+          // The shell sets extendBody, so this card runs the full height of
+          // the screen and the bar floats on top of it — the caption, being
+          // the last line in this block, was landing underneath it and simply
+          // not existing for anybody who did not know it was there.
+          bottom:
+              MediaQuery.viewPaddingOf(context).bottom +
+              _navBarHeight +
+              AppSpacing.md,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -771,7 +839,11 @@ class _Card extends ConsumerWidget {
                     ),
                   ),
 
-                  _AddFriend(creator: card.creator),
+                  _AddFriend(
+                    creator: card.creator,
+                    requested: requested,
+                    onRequested: onRequested,
+                  ),
 
                   IconButton(
                     // A flag rather than three dots. The dots are the gesture
@@ -854,14 +926,29 @@ class _Card extends ConsumerWidget {
 /// Neither number is written here — the request is sent, and if it comes back
 /// refused the limit sheet says which limit and how long is left.
 class _AddFriend extends ConsumerWidget {
-  const _AddFriend({required this.creator});
+  const _AddFriend({
+    required this.creator,
+    required this.requested,
+    required this.onRequested,
+  });
 
   final GiftboxCreator creator;
+
+  /// Whether this screen has already sent one, whatever the card says.
+  final bool requested;
+
+  final VoidCallback onRequested;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final key = (userId: creator.id, seed: creator.state);
+    // Seeded from what the screen knows first and the card second. A card
+    // dealt before the request was sent still says NONE, and seeding from it
+    // would offer to send a second one.
+    final seed = requested && creator.state == FriendshipState.none
+        ? FriendshipState.pendingOutgoing
+        : creator.state;
+    final key = (userId: creator.id, seed: seed);
     final status = ref.watch(friendshipProvider(key));
 
     final icon = switch (status.state) {
@@ -893,6 +980,7 @@ class _AddFriend extends ConsumerWidget {
                 await ref
                     .read(friendshipProvider(key).notifier)
                     .sendRequest(creator.id);
+                onRequested();
               } on AppException catch (e) {
                 if (!context.mounted) return;
                 // The free plan's ten a day, with the countdown to midnight.
@@ -905,8 +993,49 @@ class _AddFriend extends ConsumerWidget {
   }
 }
 
-class _Empty extends StatelessWidget {
-  const _Empty({required this.onBack});
+/// The deal did not arrive.
+class _Failed extends StatelessWidget {
+  const _Failed({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.cloud_off_rounded, size: 40, color: Colors.white24),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            l10n.errorGeneric,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, color: Colors.white60),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh, size: 18),
+            label: Text(l10n.retry),
+            style: TextButton.styleFrom(foregroundColor: _accent),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The end of the run.
+///
+/// Shown in two places for the same reason: instead of the opening screen when
+/// there was never anything to deal, and as one page past the last card when
+/// the deals stop producing anything. Both are the same fact — there is
+/// nothing here right now — and the fact deserves a sentence rather than a
+/// control that refuses to respond.
+class _Exhausted extends StatelessWidget {
+  const _Exhausted({required this.onBack});
 
   final VoidCallback onBack;
 
@@ -920,33 +1049,41 @@ class _Empty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.explore_off_rounded,
-              size: 44,
-              color: Colors.white24,
-            ),
-            const SizedBox(height: AppSpacing.lg),
             Text(
               l10n.discoverEmpty,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
+                fontSize: 20,
+                height: 1.3,
+                fontWeight: FontWeight.w800,
                 color: Colors.white,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
             Text(
               l10n.discoverEmptyBody,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13.5, color: Colors.white54),
+              style: const TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                color: Colors.white60,
+              ),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            TextButton(
+            const SizedBox(height: AppSpacing.xxl),
+            OutlinedButton.icon(
               onPressed: onBack,
-              child: Text(
-                l10n.cancel,
-                style: const TextStyle(color: Colors.white70),
+              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              label: Text(l10n.discoverBack),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: _accent, width: 1.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: 13,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
               ),
             ),
           ],

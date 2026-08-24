@@ -25,17 +25,19 @@ Future<bool> showReportSheet(
   final reason = await showAppSheet<ReportReason>(
     context: context,
     title: title,
+    // Free to take the height its list needs. Without it the sheet is capped
+    // at half the screen and the reasons at the end of the list are simply
+    // not reachable — which is how two of them arrived and were never seen.
+    isScrollControlled: true,
     child: const _ReasonList(),
   );
   if (reason == null || !context.mounted) return false;
 
   final l10n = AppLocalizations.of(context);
   try {
-    await ref.read(reportRepositoryProvider).submit(
-      target: target,
-      targetId: targetId,
-      reason: reason,
-    );
+    await ref
+        .read(reportRepositoryProvider)
+        .submit(target: target, targetId: targetId, reason: reason);
     if (!context.mounted) return true;
     AppFeedback.success(
       context,
@@ -71,11 +73,27 @@ class _ReasonList extends StatelessWidget {
     // the top and nobody scrolls to report harassment.
     final reasons = <(ReportReason, String, IconData)>[
       (ReportReason.spam, l10n.reportReasonSpam, Icons.block_outlined),
-      (ReportReason.nudity, l10n.reportReasonNudity, Icons.visibility_off_outlined),
-      (ReportReason.harassment, l10n.reportReasonHarassment, Icons.report_outlined),
+      (
+        ReportReason.nudity,
+        l10n.reportReasonNudity,
+        Icons.visibility_off_outlined,
+      ),
+      (
+        ReportReason.harassment,
+        l10n.reportReasonHarassment,
+        Icons.report_outlined,
+      ),
       (ReportReason.hate, l10n.reportReasonHate, Icons.gavel_outlined),
-      (ReportReason.violence, l10n.reportReasonViolence, Icons.warning_amber_outlined),
-      (ReportReason.selfHarm, l10n.reportReasonSelfHarm, Icons.favorite_outline),
+      (
+        ReportReason.violence,
+        l10n.reportReasonViolence,
+        Icons.warning_amber_outlined,
+      ),
+      (
+        ReportReason.selfHarm,
+        l10n.reportReasonSelfHarm,
+        Icons.favorite_outline,
+      ),
       (ReportReason.illegal, l10n.reportReasonIllegal, Icons.policy_outlined),
       (
         ReportReason.misleadingGender,
@@ -90,47 +108,70 @@ class _ReasonList extends StatelessWidget {
       (ReportReason.other, l10n.reportReasonOther, Icons.more_horiz),
     ];
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            0,
-            AppSpacing.xl,
-            AppSpacing.md,
+    return ConstrainedBox(
+      // Tall enough for the whole list on most phones, and never so tall that
+      // the sheet stops reading as a sheet: what is behind it is the thing
+      // being reported, and covering that entirely takes away the context
+      // somebody is deciding from.
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.62,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              0,
+              AppSpacing.xl,
+              AppSpacing.md,
+            ),
+            child: Text(
+              l10n.reportReasonPrompt,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: palette.mutedText),
+            ),
           ),
-          child: Text(
-            l10n.reportReasonPrompt,
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: palette.mutedText),
-          ),
-        ),
-        for (final (reason, label, icon) in reasons)
-          InkWell(
-            onTap: () => Navigator.pop(context, reason),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl,
-                vertical: AppSpacing.md,
-              ),
-              child: Row(
+          // Scrollable, and bounded above by the sheet. The list outgrew one
+          // screen the day two reasons were added to it, and a Column that does
+          // not fit does not fail loudly — it stops at the bottom edge, and the
+          // reasons at the end quietly cease to exist. Reporting something is
+          // the last thing that should silently half-work.
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 20, color: palette.mutedText),
-                  const SizedBox(width: AppSpacing.lg),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.bodyLarge,
+                  for (final (reason, label, icon) in reasons)
+                    InkWell(
+                      onTap: () => Navigator.pop(context, reason),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl,
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(icon, size: 20, color: palette.mutedText),
+                            const SizedBox(width: AppSpacing.lg),
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

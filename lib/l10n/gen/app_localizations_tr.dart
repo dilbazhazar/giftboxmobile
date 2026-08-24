@@ -1445,11 +1445,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get discoverStart => 'Kaydırmaya Başla';
 
   @override
-  String get discoverEmpty => 'Şimdilik açılacak GiftBox kalmadı';
+  String get discoverEmpty => 'Tüm GiftBox\'ları gördün 🥹';
 
   @override
   String get discoverEmptyBody =>
-      'Bu seçimle uzaktaki her kutuyu açtın. Daha sonra tekrar bak.';
+      'Şehrinde ve diğer İllerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin ✋';
 
   @override
   String get discoverInsufficient => 'GiftCoin bakiyen yetmiyor';
@@ -1472,4 +1472,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportReasonCopyright => 'Telif hakkı ihlali';
+
+  @override
+  String get discoverBack => 'Haritaya dön';
 }

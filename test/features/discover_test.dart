@@ -239,6 +239,102 @@ void main() {
     });
   });
 
+  group('when there is nothing left to deal', () {
+    test('an empty deck is told apart from one that has not arrived', () {
+      // Reported from a device: every Giftbox opened, app restarted, and the
+      // start button spun for ever. It was disabled while the deck was empty,
+      // and a deck that has already come back empty never fills.
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      expect(screen, contains('bool _drained = false;'));
+      expect(screen, contains('_drained = fresh.isEmpty;'));
+      expect(screen, contains('if (_cards.isEmpty && _drained)'));
+    });
+
+    test('the run ends on a sentence, not on a swipe that does not move', () {
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      expect(screen, contains('itemCount: _cards.length + (_drained ? 1 : 0)'));
+      expect(screen, contains('_Exhausted(onBack:'));
+    });
+
+    test('a failed deal does not claim everything has been seen', () {
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      expect(screen, contains('deck.hasError'));
+      expect(screen, contains('_Failed('));
+    });
+  });
+
+  group('changing the filter', () {
+    test('does not disturb the card already on screen', () {
+      // It used to empty the deck and jump to the top, taking away a
+      // photograph somebody had just paid fifteen coins for because they
+      // touched a filter. The filter is about the next card.
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      expect(screen, contains('_cards.take(_index + 1).toList()'));
+      // The pager is never sent anywhere by a filter change. It is still
+      // jumped to the top when the run restarts, which is a different thing.
+      final filter = screen.substring(
+        screen.indexOf('void _setFilter('),
+        screen.indexOf('@override', screen.indexOf('void _setFilter(')),
+      );
+      expect(
+        filter,
+        isNot(contains('_pager')),
+        reason: 'the filter must not move the card somebody is looking at',
+      );
+    });
+  });
+
+  group('what the card sits above', () {
+    test('the caption clears the navigation bar', () {
+      // The shell sets extendBody, so the card runs the full height of the
+      // screen and the bar floats on it. The caption is the last line in the
+      // block, so it was the line that landed underneath.
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      expect(screen, contains('MediaQuery.viewPaddingOf(context).bottom'));
+      expect(screen, contains('_navBarHeight'));
+    });
+
+    test('a request already sent is not offered again', () {
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      // The relationship controller is autoDispose and dies with the card, so
+      // the screen remembers as well as the server.
+      expect(screen, contains('final _requested = <String>{};'));
+      expect(screen, contains('FriendshipState.pendingOutgoing'));
+
+      // And the server sends the real state on every deal rather than NONE.
+      final server = _code(
+        'backend/src/Giftbox.Application/Giftboxes/DiscoverService.cs',
+      );
+      expect(server, contains('friendships.BetweenAsync('));
+      expect(server, isNot(contains('State: "NONE"')));
+    });
+  });
+
+  group('reporting from the feed', () {
+    test('the reason list can be reached all the way down', () {
+      // Ten reasons in a Column inside a half-height sheet does not fail
+      // loudly: it stops at the bottom edge, and the last reasons stop
+      // existing. Two of them had just been added there.
+      final sheet = _code(
+        'lib/features/moderation/presentation/report_sheet.dart',
+      );
+      expect(sheet, contains('isScrollControlled: true'));
+      expect(sheet, contains('SingleChildScrollView'));
+    });
+  });
+
   group('what the feed is painted with', () {
     test('the accents do not come from the ambient theme', () {
       // Every Discover screen is black whatever the phone is set to, and
@@ -265,7 +361,8 @@ void main() {
         'lib/features/discover/presentation/discover_screen.dart',
       );
       expect(screen, contains('AppRoutes.person(card.creator.id)'));
-      expect(screen, contains('_AddFriend(creator: card.creator)'));
+      expect(screen, contains('_AddFriend('));
+      expect(screen, contains('creator: card.creator,'));
       expect(
         screen,
         contains('Icons.flag_outlined'),

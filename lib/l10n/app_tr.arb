@@ -712,8 +712,8 @@
     }
   },
   "discoverStart": "Kaydırmaya Başla",
-  "discoverEmpty": "Şimdilik açılacak GiftBox kalmadı",
-  "discoverEmptyBody": "Bu seçimle uzaktaki her kutuyu açtın. Daha sonra tekrar bak.",
+  "discoverEmpty": "Tüm GiftBox'ları gördün 🥹",
+  "discoverEmptyBody": "Şehrinde ve diğer İllerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin ✋",
   "discoverInsufficient": "GiftCoin bakiyen yetmiyor",
   "discoverInsufficientBody": "Kaydırmaya devam etmek için {amount} GiftCoin gerekiyor.",
   "@discoverInsufficientBody": {
@@ -733,5 +733,6 @@
     }
   },
   "reportReasonMisleadingGender": "Yanıltıcı cinsiyet tercihi",
-  "reportReasonCopyright": "Telif hakkı ihlali"
+  "reportReasonCopyright": "Telif hakkı ihlali",
+  "discoverBack": "Haritaya dön"
 }

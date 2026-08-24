@@ -2669,13 +2669,13 @@ abstract class AppLocalizations {
   /// No description provided for @discoverEmpty.
   ///
   /// In tr, this message translates to:
-  /// **'Şimdilik açılacak GiftBox kalmadı'**
+  /// **'Tüm GiftBox\'ları gördün 🥹'**
   String get discoverEmpty;
 
   /// No description provided for @discoverEmptyBody.
   ///
   /// In tr, this message translates to:
-  /// **'Bu seçimle uzaktaki her kutuyu açtın. Daha sonra tekrar bak.'**
+  /// **'Şehrinde ve diğer İllerde yeni bir GiftBox bırakıldığı zaman tekrar kaydırmaya başlayabilirsin ✋'**
   String get discoverEmptyBody;
 
   /// No description provided for @discoverInsufficient.
@@ -2713,6 +2713,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Telif hakkı ihlali'**
   String get reportReasonCopyright;
+
+  /// No description provided for @discoverBack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritaya dön'**
+  String get discoverBack;
 }
 
 class _AppLocalizationsDelegate

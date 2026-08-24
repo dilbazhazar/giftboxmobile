@@ -1444,11 +1444,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverStart => 'Start swiping';
 
   @override
-  String get discoverEmpty => 'Nothing left to open';
+  String get discoverEmpty => 'You have seen every Giftbox 🥹';
 
   @override
   String get discoverEmptyBody =>
-      'You have opened every distant Giftbox under this filter. Come back later.';
+      'When somebody leaves a new one, in your city or another, you can start swiping again ✋';
 
   @override
   String get discoverInsufficient => 'Not enough GiftCoins';
@@ -1471,4 +1471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportReasonCopyright => 'Copyright infringement';
+
+  @override
+  String get discoverBack => 'Back to the map';
 }

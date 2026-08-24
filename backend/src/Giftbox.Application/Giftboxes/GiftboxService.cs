@@ -321,7 +321,7 @@ public sealed class GiftboxService(
     /// <summary>
     /// Where the viewer stands with a creator, on the wire.
     /// </summary>
-    private static string FriendState(Friendship? friendship, Guid viewerId) =>
+    internal static string FriendState(Friendship? friendship, Guid viewerId) =>
         friendship switch
         {
             null => "NONE",
