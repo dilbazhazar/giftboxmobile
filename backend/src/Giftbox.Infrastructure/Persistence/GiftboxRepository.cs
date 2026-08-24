@@ -14,20 +14,22 @@ namespace Giftbox.Infrastructure.Persistence;
 /// </remarks>
 public sealed class GiftboxRepository(GiftboxDbContext db) : IGiftboxRepository
 {
-    public async Task<IReadOnlyList<NearbyGiftbox>> NearbyAsync(
-        Guid viewerId,
-        double latitude,
-        double longitude,
-        int radiusMeters,
-        int limit,
-        CancellationToken ct)
+    /// <summary>
+    /// Everything a given person is allowed to be shown, anywhere.
+    /// </summary>
+    /// <remarks>
+    /// The map and Discover differ only in which side of a radius they take
+    /// and in what order they hand it back. Everything before that — expiry,
+    /// blocks, reports, already-opened — is the same list of rules, and two
+    /// copies of that list is one place for a rule to be quietly dropped.
+    /// Discover hands strangers to each other across a country, so it is the
+    /// copy that could least afford to lose one.
+    /// </remarks>
+    private IQueryable<Domain.Entities.Giftbox> Available(Guid viewerId)
     {
-        var origin = Geo.Point(latitude, longitude);
         var now = DateTimeOffset.UtcNow;
 
-        // ST_DWithin on geography uses the spatial index and measures in
-        // metres on the spheroid, so no projection juggling is needed.
-        var rows = await db.Giftboxes
+        return db.Giftboxes
             .AsNoTracking()
             .Include(g => g.Creator)
             .Include(g => g.Media).ThenInclude(m => m.Media)
@@ -55,7 +57,33 @@ public sealed class GiftboxRepository(GiftboxDbContext db) : IGiftboxRepository
             // The creator's own boxes are unaffected — opening your own is
             // not recorded as a view.
             .Where(g => !db.GiftboxViews.Any(v =>
-                v.GiftboxId == g.Id && v.ViewerId == viewerId))
+                v.GiftboxId == g.Id && v.ViewerId == viewerId));
+    }
+
+    public async Task<IReadOnlyList<NearbyGiftbox>> NearbyAsync(
+        Guid viewerId,
+        double latitude,
+        double longitude,
+        int radiusMeters,
+        int limit,
+        Gender? creatorGender,
+        CancellationToken ct)
+    {
+        var origin = Geo.Point(latitude, longitude);
+
+        var query = Available(viewerId);
+
+        // Branched rather than folded into one predicate, so "no filter"
+        // produces SQL with no filter in it rather than a tautology the
+        // planner has to see through on every pan of the map.
+        if (creatorGender is not null)
+        {
+            query = query.Where(g => g.CreatorGender == creatorGender);
+        }
+
+        // ST_DWithin on geography uses the spatial index and measures in
+        // metres on the spheroid, so no projection juggling is needed.
+        var rows = await query
             .Where(g => g.Location.IsWithinDistance(origin, radiusMeters))
             .Select(g => new
             {
@@ -77,6 +105,64 @@ public sealed class GiftboxRepository(GiftboxDbContext db) : IGiftboxRepository
                 x.ViewCount))
             .ToList();
     }
+
+    public async Task<IReadOnlyList<NearbyGiftbox>> DiscoverAsync(
+        Guid viewerId,
+        double latitude,
+        double longitude,
+        int beyondMeters,
+        Gender? creatorGender,
+        int limit,
+        CancellationToken ct)
+    {
+        var origin = Geo.Point(latitude, longitude);
+
+        var query = Available(viewerId)
+            // The far side of the same circle the map draws.
+            .Where(g => !g.Location.IsWithinDistance(origin, beyondMeters));
+
+        if (creatorGender is not null)
+        {
+            query = query.Where(g => g.CreatorGender == creatorGender);
+        }
+
+        var rows = await query
+            // Ordered by nothing at all. Sorting by distance would deal the
+            // country out in rings from wherever the reader happens to be
+            // standing, so the first hundred swipes never leave the next
+            // province — which is the one thing a feed called Discover must
+            // not do.
+            .OrderBy(g => EF.Functions.Random())
+            .Select(g => new
+            {
+                Giftbox = g,
+                Distance = g.Location.Distance(origin)
+            })
+            .Take(limit)
+            .ToListAsync(ct);
+
+        return rows
+            .Select(x => new NearbyGiftbox(
+                x.Giftbox,
+                (int)Math.Round(x.Distance),
+                0))
+            .ToList();
+    }
+
+    /// <remarks>
+    /// Only the unstamped ones. A moderator correcting somebody is the other
+    /// caller of this, and overwriting a stamp that is already there would
+    /// undo a correction the next time it ran.
+    /// </remarks>
+    public Task<int> StampCreatorGenderAsync(
+        Guid creatorId,
+        Gender gender,
+        CancellationToken ct) =>
+        db.Giftboxes
+            .Where(g => g.CreatorId == creatorId && g.CreatorGender == null)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(g => g.CreatorGender, gender),
+                ct);
 
     public Task<int> CountActiveByCreatorAsync(Guid creatorId, CancellationToken ct)
     {

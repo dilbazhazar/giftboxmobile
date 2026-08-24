@@ -14,6 +14,7 @@ namespace Giftbox.Application.Premium;
 public sealed class DailyRewardService(
     IDailyRewardRepository rewards,
     IUserRepository users,
+    IGiftCoinRepository coins,
     IUnitOfWork unitOfWork)
 {
     /// <summary>Where the run stands, and what today is worth.</summary>
@@ -89,31 +90,51 @@ public sealed class DailyRewardService(
         // decides.
         var premium = me.IsPremium ? DailyRewards.PremiumDaily : 0;
 
-        var written = await rewards.ClaimAsync(
-            new DailyReward
-            {
-                UserId = userId,
-                Day = today,
-                Streak = streak,
-                FreeAmount = free,
-                PremiumAmount = premium
-            },
-            ct);
-
-        // Somebody else got there first — two devices, or two taps. The unique
-        // index turned the second into nothing, which is the right answer.
-        if (!written)
+        var reward = new DailyReward
         {
-            throw AppException.Conflict(ErrorCodes.RewardAlreadyClaimed);
-        }
+            UserId = userId,
+            Day = today,
+            Streak = streak,
+            FreeAmount = free,
+            PremiumAmount = premium
+        };
 
-        me.GiftCoins += free + premium;
-        await unitOfWork.SaveChangesAsync(ct);
+        var total = free + premium;
+        var balance = me.GiftCoins;
+
+        await unitOfWork.ExecuteInTransactionAsync(async () =>
+        {
+            var written = await rewards.ClaimAsync(reward, ct);
+
+            // Somebody else got there first — two devices, or two taps. The
+            // unique index turned the second into nothing, which is the right
+            // answer.
+            if (!written)
+            {
+                throw AppException.Conflict(ErrorCodes.RewardAlreadyClaimed);
+            }
+
+            // Through the ledger rather than `me.GiftCoins += total`. That
+            // read-add-write was safe while the balance was a number only this
+            // method ever touched; the day Discover started subtracting from
+            // it, a claim and a swipe arriving together would each write back
+            // a total computed before the other, and one of them would vanish.
+            var entry = await coins.TryClaimAsync(
+                userId, GiftCoinReason.DailyReward, reward.Id, total, ct);
+
+            if (entry is not null)
+            {
+                balance = await coins.ApplyAsync(userId, total, ct) ?? balance;
+                await coins.StampBalanceAsync(entry.Value, balance, ct);
+            }
+
+            await unitOfWork.SaveChangesAsync(ct);
+        }, ct);
 
         return new DailyRewardClaimResponse(
             streak,
             free,
             premium,
-            me.GiftCoins);
+            balance);
     }
 }

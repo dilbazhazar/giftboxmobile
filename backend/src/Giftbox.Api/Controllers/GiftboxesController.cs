@@ -25,8 +25,10 @@ public sealed class GiftboxesController(GiftboxService giftboxes) : ControllerBa
     public async Task<ActionResult<GiftboxListResponse>> Nearby(
         [FromQuery] double latitude,
         [FromQuery] double longitude,
+        [FromQuery] string? gender,
         CancellationToken ct) =>
-        Ok(await giftboxes.NearbyAsync(CurrentUserId, latitude, longitude, ct));
+        Ok(await giftboxes.NearbyAsync(
+            CurrentUserId, latitude, longitude, gender, ct));
 
     /// <summary>
     /// The caller's own Giftboxes.

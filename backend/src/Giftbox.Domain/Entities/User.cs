@@ -1,5 +1,27 @@
 namespace Giftbox.Domain.Entities;
 
+/// <summary>
+/// Which of the two lists a person is in.
+/// </summary>
+/// <remarks>
+/// It exists to answer one question — whose Giftboxes should this person be
+/// shown — and nothing else reads it. Set once, at registration, and not
+/// editable afterwards: a filter people can flip is a filter that means
+/// nothing, because being discovered by the other half of the map is worth
+/// enough that somebody would flip it. Getting it wrong is a support matter,
+/// and lying about it is a report reason.
+/// <para>
+/// Nullable on the account rather than defaulted, because accounts existed
+/// before this did and a default would be a guess written into the database
+/// as though it were an answer. Null means nobody has asked yet.
+/// </para>
+/// </remarks>
+public enum Gender
+{
+    Female,
+    Male
+}
+
 public enum UserStatus
 {
     Active,
@@ -84,12 +106,23 @@ public class User
     /// </summary>
     public bool IsPremium { get; set; }
 
+    /// <summary>
+    /// Which half of the map this person is listed under. Null until asked.
+    /// </summary>
+    public Gender? Gender { get; set; }
+
     /// <summary>GiftCoins held.</summary>
     /// <remarks>
-    /// A balance rather than a ledger, for now. The day these can be spent on
-    /// something that can fail halfway, this becomes a sum over transactions —
-    /// but a column that is only ever added to does not need a ledger to be
-    /// correct, and a ledger nobody reads is a table nobody maintains.
+    /// The running balance, and every change to it is also a row in
+    /// <see cref="GiftCoinEntry"/>. It stopped being a column that is only
+    /// ever added to the day Discover started charging for something that can
+    /// fail halfway through; a number that can go down is a number somebody
+    /// will eventually ask to have explained.
+    /// <para>
+    /// Kept alongside the ledger rather than summed from it on every read.
+    /// The ledger is the record, this is the answer, and they are written in
+    /// the same transaction so they cannot disagree.
+    /// </para>
     /// <para>
     /// Written only by the server. There is no endpoint that sets it.
     /// </para>

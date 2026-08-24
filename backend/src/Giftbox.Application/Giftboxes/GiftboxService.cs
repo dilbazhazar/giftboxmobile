@@ -1,4 +1,5 @@
 using Giftbox.Application.Abstractions;
+using Giftbox.Application.Common;
 using Giftbox.Application.Errors;
 using Giftbox.Application.Notifications;
 using Giftbox.Application.MediaAssets;
@@ -51,6 +52,7 @@ public sealed class GiftboxService(
         Guid userId,
         double latitude,
         double longitude,
+        string? creatorGender,
         CancellationToken ct)
     {
         var user = await users.FindByIdAsync(userId, ct)
@@ -69,7 +71,17 @@ public sealed class GiftboxService(
         // free map stopped at five kilometres and a paid one at a hundred and
         // fifty. Two people standing together saw different cities.
         var results = await giftboxes.NearbyAsync(
-            userId, latitude, longitude, AccessRadius.Map, 100, ct);
+            userId,
+            latitude,
+            longitude,
+            AccessRadius.Map,
+            100,
+            // Free for everybody, and only ever the half of the map the reader
+            // is not in — there is no "only people like me" here, because a
+            // map that can be narrowed to one's own side is a map that can be
+            // used to avoid somebody.
+            WireEnum.ParseOptional<Gender>(creatorGender, ErrorCodes.GenderInvalid),
+            ct);
 
         // One query for every creator on the map. Without it the finder's
         // "add friend" button offers to add people they are already friends
@@ -262,6 +274,15 @@ public sealed class GiftboxService(
             Location = new Point(request.Longitude, request.Latitude) { SRID = 4326 },
             Caption = string.IsNullOrWhiteSpace(caption) ? null : caption,
             IconId = string.IsNullOrWhiteSpace(request.IconId) ? "basic" : request.IconId!,
+            // Copied off the account rather than read through it later. The
+            // map filter runs over every box in a thirty-kilometre circle on
+            // every pan, and a join to users for one enum is a join paid for
+            // thousands of times a minute.
+            CreatorGender = user.Gender,
+            // Whatever the phone's own geocoder made of the coordinates. Only
+            // ever shown by Discover, and only because Discover is not allowed
+            // to show the pin.
+            City = City(request.City),
             CreatedAt = now,
             // Always 24 hours. The client cannot ask for longer.
             ExpiresAt = now.AddHours(Domain.Entities.Giftbox.LifetimeHours)
@@ -385,7 +406,21 @@ public sealed class GiftboxService(
             ViewersLocked: isMine && !ownerHasPremium);
     }
 
-    private static void ValidateCoordinates(double latitude, double longitude)
+    /// <summary>The town, trimmed, or nothing.</summary>
+    /// <remarks>
+    /// Not validated beyond a length, because there is nothing to validate it
+    /// against: it is whatever the device's geocoder returned, in whatever
+    /// language that device is set to. A wrong one is cosmetic — the distance
+    /// beside it is measured, and that is the number that matters.
+    /// </remarks>
+    private static string? City(string? value)
+    {
+        var city = value?.Trim();
+        if (string.IsNullOrEmpty(city)) return null;
+        return city.Length > 80 ? city[..80] : city;
+    }
+
+    internal static void ValidateCoordinates(double latitude, double longitude)
     {
         if (latitude is < -90 or > 90 || longitude is < -180 or > 180 ||
             double.IsNaN(latitude) || double.IsNaN(longitude))

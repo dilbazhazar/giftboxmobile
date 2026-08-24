@@ -37,7 +37,8 @@ public static class UserMapper
         postCount,
         friendCount,
         giftboxCount,
-        user.SharesPresence);
+        user.SharesPresence,
+        user.Gender?.ToString().ToUpperInvariant());
 
     /// <summary>
     /// The stored image if the user picked one, otherwise the provider photo

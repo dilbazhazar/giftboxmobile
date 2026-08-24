@@ -11,6 +11,29 @@ public enum ReportReason
     Hate,
     SelfHarm,
     Illegal,
+
+    /// <summary>
+    /// Registered as one gender and plainly presenting as the other.
+    /// </summary>
+    /// <remarks>
+    /// Discover shows people the other half of the map, so the answer given at
+    /// registration decides who sees you. It cannot be edited, which removes
+    /// the casual version of this, and leaves the deliberate one: somebody who
+    /// answered wrongly on purpose to be surfaced to an audience that did not
+    /// ask for them. That is what this reason is for, and it is the only lever
+    /// the people on the receiving end have.
+    /// </remarks>
+    MisleadingGender,
+
+    /// <summary>Someone else's work, posted as though it were theirs.</summary>
+    /// <remarks>
+    /// A reason in the app is the fast path, not the legal one: a rights
+    /// holder who is not a user of the app has no way to tap it. The published
+    /// notice-and-takedown contact is what covers that, and both stores expect
+    /// one to exist.
+    /// </remarks>
+    Copyright,
+
     Other
 }
 

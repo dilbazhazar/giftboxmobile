@@ -1,8 +1,10 @@
 using System.Globalization;
 using Giftbox.Application.Abstractions;
 using Giftbox.Application.Auth;
+using Giftbox.Application.Common;
 using Giftbox.Application.Errors;
 using Giftbox.Contracts;
+using Giftbox.Domain.Entities;
 using Microsoft.Extensions.Logging;
 
 namespace Giftbox.Application.Users;
@@ -127,6 +129,52 @@ public sealed class UserService(
         await unitOfWork.SaveChangesAsync(ct);
 
         return new PresencePreferenceResponse(shares);
+    }
+
+    /// <summary>
+    /// Answers the question this account has not answered yet.
+    /// </summary>
+    /// <remarks>
+    /// Once, and then never again. Discover shows people the other half of the
+    /// map, so this answer decides who sees them — and an answer that can be
+    /// changed is worth changing, because being surfaced to a larger or
+    /// different audience is worth enough that somebody would. A person who
+    /// picks wrongly goes through support, where a human sees it happen once
+    /// rather than a toggle nobody watches.
+    /// <para>
+    /// Their existing Giftboxes are stamped at the same time, in the same
+    /// save. The stamp is a copy of this answer, and a copy that is only
+    /// written going forward would leave everything they had already dropped
+    /// invisible under both halves of the filter.
+    /// </para>
+    /// </remarks>
+    public async Task<UserResponse> SetGenderAsync(
+        Guid userId,
+        string? value,
+        CancellationToken ct)
+    {
+        var user = await users.FindByIdAsync(userId, ct)
+            ?? throw AppException.NotFound(ErrorCodes.UserNotFound);
+
+        if (user.Gender is not null)
+        {
+            throw AppException.Conflict(ErrorCodes.GenderAlreadySet);
+        }
+
+        var gender = WireEnum.Parse<Gender>(value, ErrorCodes.GenderInvalid);
+
+        user.Gender = gender;
+        user.UpdatedAt = DateTimeOffset.UtcNow;
+
+        var stamped = await giftboxes.StampCreatorGenderAsync(userId, gender, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        logger.LogInformation(
+            "Gender set for {UserId}; {Count} existing Giftboxes stamped",
+            userId,
+            stamped);
+
+        return await GetAsync(userId, ct);
     }
 
     /// <summary>

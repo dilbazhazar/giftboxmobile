@@ -52,6 +52,14 @@ public static class ErrorCodes
     public const string ReportNoteTooLong = "REPORT_NOTE_TOO_LONG";
     public const string ReportSelf = "REPORT_SELF";
 
+    public const string GenderInvalid = "GENDER_INVALID";
+    public const string GenderAlreadySet = "GENDER_ALREADY_SET";
+    public const string GenderRequired = "GENDER_REQUIRED";
+
+    public const string GiftCoinsInsufficient = "GIFTCOINS_INSUFFICIENT";
+    public const string DiscoverNoneLeft = "DISCOVER_NONE_LEFT";
+    public const string DiscoverTooClose = "DISCOVER_TOO_CLOSE";
+
     public const string PostNotFound = "POST_NOT_FOUND";
     public const string PostMediaCount = "POST_MEDIA_COUNT";
     public const string PostAspectInvalid = "POST_ASPECT_INVALID";

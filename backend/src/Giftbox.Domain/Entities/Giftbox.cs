@@ -31,6 +31,49 @@ public class Giftbox
 
     public string IconId { get; set; } = "basic";
 
+    /// <summary>
+    /// The town it was dropped in, as the phone that dropped it named it.
+    /// </summary>
+    /// <remarks>
+    /// Resolved on the device, where a geocoder is already installed and free,
+    /// and stored rather than looked up on read: Discover would otherwise
+    /// geocode a hundred coordinates per swipe against a service that bills
+    /// per call and is not always reachable.
+    /// <para>
+    /// It exists because Discover is not allowed to publish the pin. A city is
+    /// what somebody actually wants to know about a Giftbox four hundred
+    /// kilometres away, and it is the most that can be said about a stranger's
+    /// whereabouts without saying where they are.
+    /// </para>
+    /// <para>
+    /// Null when the device could not answer — offline, or a permission the
+    /// map does not need. The card falls back to a distance then, which is
+    /// vaguer still and never wrong.
+    /// </para>
+    /// </remarks>
+    public string? City { get; set; }
+
+    /// <summary>
+    /// The creator's <see cref="Gender"/>, copied in when the box is dropped.
+    /// </summary>
+    /// <remarks>
+    /// Stamped rather than joined, because the map filter runs over every box
+    /// in a 30 km circle on every pan and a join to Users for a single enum is
+    /// a join paid for thousands of times a minute.
+    /// <para>
+    /// A copy can go stale, and here that is the correct behaviour rather than
+    /// a tolerated one: the account cannot change its answer, so the only way
+    /// this diverges is a moderator correcting somebody, and a correction
+    /// should reach their old boxes too. Backfilled when that happens.
+    /// </para>
+    /// <para>
+    /// Null on boxes dropped before anyone was asked. Those show under "all"
+    /// and under neither side, which is the honest answer for a box whose
+    /// owner has not said.
+    /// </para>
+    /// </remarks>
+    public Gender? CreatorGender { get; set; }
+
     public GiftboxStatus Status { get; set; } = GiftboxStatus.Active;
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;

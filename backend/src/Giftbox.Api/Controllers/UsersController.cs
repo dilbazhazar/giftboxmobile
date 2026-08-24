@@ -27,6 +27,24 @@ public sealed class UsersController(UserService users) : ControllerBase
 
     public record SetAvatarRequest(Guid MediaId);
 
+    /// <summary>
+    /// Answers, once, which half of the map this account is listed under.
+    /// </summary>
+    /// <remarks>
+    /// PUT rather than PATCH, and it refuses a second call. It is not a
+    /// setting; it is a question the account has either answered or not.
+    /// Discover shows people the half of the map they are not in, so an answer
+    /// that could be changed would be worth changing, and the filter would
+    /// stop meaning anything within a week. Somebody who answered wrongly goes
+    /// through support, where a person sees it happen.
+    /// </remarks>
+    [HttpPut("me/gender")]
+    [Authorize]
+    public async Task<ActionResult<UserResponse>> SetGender(
+        SetGenderRequest request,
+        CancellationToken ct) =>
+        Ok(await users.SetGenderAsync(CurrentUserId, request.Gender, ct));
+
     /// <summary>Turns the online indicator on or off.</summary>
     [HttpPut("me/presence")]
     [Authorize]

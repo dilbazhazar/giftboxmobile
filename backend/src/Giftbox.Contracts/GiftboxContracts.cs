@@ -5,7 +5,8 @@ public record CreateGiftboxRequest(
     double Longitude,
     string? Caption,
     List<string> MediaIds,
-    string? IconId);
+    string? IconId,
+    string? City = null);
 
 public record OpenGiftboxRequest(double Latitude, double Longitude);
 

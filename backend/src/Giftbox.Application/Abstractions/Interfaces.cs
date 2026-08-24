@@ -50,6 +50,52 @@ public interface IJwtService
     TimeSpan RefreshTokenLifetime { get; }
 }
 
+/// <summary>
+/// The GiftCoin ledger, and the balance it explains.
+/// </summary>
+/// <remarks>
+/// Three small operations rather than one, because the order they run in is
+/// the whole correctness argument. The claim goes in first and the money moves
+/// second: if there is not enough, the charge throws, the transaction unwinds,
+/// and the claim goes with it. Doing it the other way round would leave a
+/// balance already reduced when the claim turns out to be a duplicate.
+/// </remarks>
+public interface IGiftCoinRepository
+{
+    /// <summary>
+    /// Stakes a claim on charging for one thing, once.
+    /// </summary>
+    /// <returns>
+    /// The new row's id, or <c>null</c> when this person has already been
+    /// charged for this subject and must not be charged again.
+    /// </returns>
+    Task<Guid?> TryClaimAsync(
+        Guid userId,
+        GiftCoinReason reason,
+        Guid subjectId,
+        int delta,
+        CancellationToken ct);
+
+    /// <summary>
+    /// Moves the balance by <paramref name="delta"/>, atomically.
+    /// </summary>
+    /// <returns>
+    /// The balance afterwards, or <c>null</c> when the move would take it
+    /// below zero and nothing was changed.
+    /// </returns>
+    /// <remarks>
+    /// Expressed as an increment in SQL rather than a read followed by a
+    /// write, so two swipes arriving together cannot both read the same
+    /// starting number and both spend it.
+    /// </remarks>
+    Task<int?> ApplyAsync(Guid userId, int delta, CancellationToken ct);
+
+    /// <summary>Writes the resulting balance onto the claim.</summary>
+    Task StampBalanceAsync(Guid entryId, int balance, CancellationToken ct);
+
+    Task<int> BalanceAsync(Guid userId, CancellationToken ct);
+}
+
 public interface IUserRepository
 {
     Task<User?> FindByGoogleSubjectAsync(string subject, CancellationToken ct);
@@ -112,6 +158,44 @@ public interface IGiftboxRepository
         double longitude,
         int radiusMeters,
         int limit,
+        Gender? creatorGender,
+        CancellationToken ct);
+
+    /// <summary>
+    /// Giftboxes past the far edge of the map, in no order anyone can predict.
+    /// </summary>
+    /// <remarks>
+    /// The mirror image of <see cref="NearbyAsync"/>: everything the map
+    /// cannot reach rather than everything it can. Random rather than nearest,
+    /// because "nearest of the far ones" would walk a person out from their
+    /// own city in rings and turn a country into a queue.
+    /// <para>
+    /// No cursor and no seed. Already-opened Giftboxes are excluded, and
+    /// opening is what this feed does, so the pool shrinks by exactly the
+    /// cards that have been dealt and a repeat is not possible.
+    /// </para>
+    /// </remarks>
+    Task<IReadOnlyList<NearbyGiftbox>> DiscoverAsync(
+        Guid viewerId,
+        double latitude,
+        double longitude,
+        int beyondMeters,
+        Gender? creatorGender,
+        int limit,
+        CancellationToken ct);
+
+    /// <summary>
+    /// Writes an account's answer onto the Giftboxes it has already dropped.
+    /// </summary>
+    /// <remarks>
+    /// Run when somebody answers the question for the first time. Without it
+    /// everything they dropped beforehand carries no stamp, and a box with no
+    /// stamp appears under "all" and under neither side — which is correct for
+    /// an unanswered account and wrong the moment it answers.
+    /// </remarks>
+    Task<int> StampCreatorGenderAsync(
+        Guid creatorId,
+        Gender gender,
         CancellationToken ct);
 
     /// <summary>

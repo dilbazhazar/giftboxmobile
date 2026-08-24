@@ -23,7 +23,8 @@ public record RegisterRequest(
     string Username,
     string PhoneNumber,
     string? AvatarBase64,
-    string? Provider = null);
+    string? Provider = null,
+    string? Gender = null);
 
 public record RefreshRequest(string RefreshToken);
 
@@ -46,7 +47,11 @@ public record UserResponse(
     int PostCount,
     int FriendCount,
     int GiftboxCount,
-    bool SharesPresence);
+    bool SharesPresence,
+    string? Gender = null);
+
+/// <summary>The one and only time an account answers this.</summary>
+public record SetGenderRequest(string Gender);
 
 /// <summary>
 /// Media as the client models it. Only <c>cloudflareImageId</c> is persisted;

@@ -27,6 +27,7 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<ProfileView> ProfileViews => Set<ProfileView>();
     public DbSet<QuotaUsage> QuotaUsages => Set<QuotaUsage>();
     public DbSet<DailyReward> DailyRewards => Set<DailyReward>();
+    public DbSet<GiftCoinEntry> GiftCoinEntries => Set<GiftCoinEntry>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -64,6 +65,7 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.Property(u => u.Bio).HasMaxLength(280);
             entity.Property(u => u.AvatarUrl).HasMaxLength(500);
             entity.Property(u => u.Status).HasConversion<string>().HasMaxLength(16);
+            entity.Property(u => u.Gender).HasConversion<string>().HasMaxLength(8);
 
             // The uniqueness rules of the product, enforced where a race
             // cannot get around them.
@@ -137,6 +139,10 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.Property(g => g.Caption).HasMaxLength(280);
             entity.Property(g => g.IconId).HasMaxLength(48).IsRequired();
             entity.Property(g => g.Status).HasConversion<string>().HasMaxLength(12);
+            entity.Property(g => g.City).HasMaxLength(80);
+            entity.Property(g => g.CreatorGender)
+                .HasConversion<string>()
+                .HasMaxLength(8);
 
             // The index the map query lives or dies by.
             entity.HasIndex(g => g.Location).HasMethod("gist");
@@ -310,6 +316,29 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        builder.Entity<GiftCoinEntry>(entity =>
+        {
+            entity.ToTable("giftcoin_entries");
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Reason).HasConversion<string>().HasMaxLength(24);
+
+            // What makes a charge safe to repeat. One movement per person per
+            // reason per subject: a retry after a dropped connection, a second
+            // swipe onto the same card, or the same Giftbox surfacing again
+            // next month all land here and change nothing.
+            entity.HasIndex(e => new { e.UserId, e.Reason, e.SubjectId })
+                .IsUnique();
+
+            // The statement, newest first.
+            entity.HasIndex(e => new { e.UserId, e.CreatedAt });
+
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         builder.Entity<QuotaUsage>(entity =>
         {
             entity.ToTable("quota_usage");
@@ -479,7 +508,7 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.HasKey(r => r.Id);
 
             entity.Property(r => r.TargetType).HasConversion<string>().HasMaxLength(16);
-            entity.Property(r => r.Reason).HasConversion<string>().HasMaxLength(16);
+            entity.Property(r => r.Reason).HasConversion<string>().HasMaxLength(32);
             entity.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
             entity.Property(r => r.Note).HasMaxLength(Report.MaxNoteLength);
 

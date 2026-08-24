@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Giftbox.Application.Abstractions;
+using Giftbox.Application.Common;
 using Giftbox.Application.Errors;
 using Giftbox.Contracts;
 using Giftbox.Domain.Entities;
@@ -152,6 +153,17 @@ public sealed partial class AuthService(
             throw AppException.Conflict(ErrorCodes.UsernameTaken);
         }
 
+        // Optional here and mandatory in the app, which is not a contradiction
+        // but the difference between a rule and a hole. The registration
+        // screen will not let anybody past without answering; the server
+        // accepts a missing answer so that a build shipped before this
+        // existed can still finish signing somebody up. They land in the
+        // unanswered bucket and are asked once, on next launch, like every
+        // account that predates the question.
+        var gender = WireEnum.ParseOptional<Gender>(
+            request.Gender,
+            ErrorCodes.GenderInvalid);
+
         var user = new User
         {
             // Exactly one of these is set, and which one is simply the door
@@ -167,7 +179,8 @@ public sealed partial class AuthService(
             DisplayName = displayName,
             PhoneNumber = phone,
             FriendCode = await GenerateFriendCodeAsync(username, ct),
-            AvatarUrl = identity.PictureUrl
+            AvatarUrl = identity.PictureUrl,
+            Gender = gender
         };
 
         await users.AddAsync(user, ct);
