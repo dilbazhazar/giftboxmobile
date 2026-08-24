@@ -20,7 +20,23 @@ public enum GiftCoinReason
     DailyReward,
 
     /// <summary>Opened a Giftbox in another city from Discover.</summary>
-    DiscoverOpen
+    DiscoverOpen,
+
+    /// <summary>
+    /// Put there by hand, by us.
+    /// </summary>
+    /// <remarks>
+    /// Testing, and making somebody whole after something went wrong. It has a
+    /// name of its own rather than being folded into one of the others so that
+    /// the ledger never claims a person earned something we gave them — the
+    /// only thing this table is for is being able to answer where a balance
+    /// came from, and the answer "we put it there" has to be sayable.
+    /// <para>
+    /// The subject is whatever the operator chose, and is what stops a script
+    /// run twice from paying twice.
+    /// </para>
+    /// </remarks>
+    Grant
 }
 
 /// <summary>What things cost.</summary>
