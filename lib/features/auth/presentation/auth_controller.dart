@@ -5,6 +5,7 @@ import '../../../core/errors/app_exception.dart';
 import '../data/auth_repository.dart';
 import '../data/google_auth_service.dart';
 import '../domain/app_user.dart';
+import '../domain/gender.dart';
 import '../domain/pending_registration.dart';
 
 enum AuthStatus {
@@ -103,6 +104,7 @@ class AuthController extends StateNotifier<AuthState> {
     required String fullName,
     required String username,
     required String phoneNumber,
+    required Gender gender,
   }) async {
     final pending = state.pending;
     if (pending == null) return;
@@ -114,6 +116,7 @@ class AuthController extends StateNotifier<AuthState> {
         fullName: fullName,
         username: username,
         phoneNumber: phoneNumber,
+        gender: gender,
       );
       state = AuthState(status: AuthStatus.authenticated, user: session.user);
     } on AppException catch (e) {
@@ -129,6 +132,17 @@ class AuthController extends StateNotifier<AuthState> {
         error: AppException.unknown,
       );
     }
+  }
+
+  /// Answers the question an older account never got asked.
+  ///
+  /// Rethrows rather than parking the failure in [state]. Everything else here
+  /// is a background concern the shell can render around; this one has a
+  /// screen in front of it that has to stay put and say what went wrong, and a
+  /// state field would be read by the router as "answered" a frame too early.
+  Future<void> setGender(Gender gender) async {
+    final user = await _repository.setGender(gender);
+    state = AuthState(status: AuthStatus.authenticated, user: user);
   }
 
   /// Abandoning registration. The pending identity is dropped and no account

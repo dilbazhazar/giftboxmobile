@@ -1,4 +1,5 @@
 import '../../media/domain/media.dart';
+import 'gender.dart';
 
 /// The authenticated user as exposed by the API. Never contains email/phone of
 /// *other* users — only the current session owner sees their own contact data.
@@ -17,6 +18,7 @@ class AppUser {
     this.friendCount = 0,
     this.giftboxCount = 0,
     this.sharesPresence = true,
+    this.gender,
   });
 
   final String id;
@@ -56,6 +58,14 @@ class AppUser {
   /// the second one too so a stale event cannot slip through.
   final bool sharesPresence;
 
+  /// Which half of the map this account is listed under.
+  ///
+  /// Null means nobody has asked yet — an account older than the question.
+  /// The router treats that as a thing to be answered before the map opens,
+  /// rather than guessing, because a guess written down looks exactly like an
+  /// answer afterwards.
+  final Gender? gender;
+
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
     id: json['id'] as String,
     username: json['username'] as String,
@@ -72,6 +82,7 @@ class AppUser {
     friendCount: json['friendCount'] as int? ?? 0,
     giftboxCount: json['giftboxCount'] as int? ?? 0,
     sharesPresence: json['sharesPresence'] as bool? ?? true,
+    gender: Gender.fromWire(json['gender'] as String?),
   );
 
   AppUser copyWith({
@@ -80,6 +91,7 @@ class AppUser {
     Media? avatar,
     String? phoneNumber,
     bool? isPremium,
+    Gender? gender,
   }) => AppUser(
     id: id,
     username: username,
@@ -94,5 +106,6 @@ class AppUser {
     friendCount: friendCount,
     giftboxCount: giftboxCount,
     sharesPresence: sharesPresence,
+    gender: gender ?? this.gender,
   );
 }

@@ -11,6 +11,7 @@ import '../../../core/storage/app_preferences.dart';
 import '../../../core/storage/secure_token_store.dart';
 import '../../media/domain/media.dart';
 import '../domain/app_user.dart';
+import '../domain/gender.dart';
 import '../domain/pending_registration.dart';
 import 'apple_auth_service.dart';
 import 'google_auth_service.dart';
@@ -59,7 +60,15 @@ abstract interface class AuthRepository {
     required String fullName,
     required String username,
     required String phoneNumber,
+    required Gender gender,
   });
+
+  /// Answers, once, which half of the map this account is listed under.
+  ///
+  /// Separate from [updateProfile] because it is not a profile field. The
+  /// server refuses a second call, and this exists so the app can ask an
+  /// account that predates the question rather than guessing on its behalf.
+  Future<AppUser> setGender(Gender gender);
 
   Future<AppUser?> currentUser();
 
@@ -131,6 +140,7 @@ class MockAuthRepository implements AuthRepository {
     required String fullName,
     required String username,
     required String phoneNumber,
+    required Gender gender,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 500));
 
@@ -209,6 +219,24 @@ class MockAuthRepository implements AuthRepository {
     await _google.disconnect();
   }
 
+  /// Kept in memory rather than in preferences: the mock exists to exercise
+  /// screens, and an answer that survives a restart would make the question
+  /// impossible to look at twice.
+  Gender? _gender;
+
+  @override
+  Future<AppUser> setGender(Gender gender) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (_gender != null) {
+      throw const AppException(
+        code: AppErrorCodes.genderAlreadySet,
+        statusCode: 409,
+      );
+    }
+    _gender = gender;
+    return _buildUser();
+  }
+
   AppUser _buildUser() {
     final email = _prefs.registeredEmail ?? '';
     final username =
@@ -222,6 +250,7 @@ class MockAuthRepository implements AuthRepository {
       email: email,
       phoneNumber: _prefs.registeredPhone,
       avatar: _avatarMedia(),
+      gender: _gender,
     );
   }
 
@@ -315,6 +344,7 @@ class ApiAuthRepository implements AuthRepository {
     required String fullName,
     required String username,
     required String phoneNumber,
+    required Gender gender,
   }) async {
     final avatar =
         pending.avatarBase64 ?? await _avatars.encodeFromUrl(pending.photoUrl);
@@ -330,9 +360,23 @@ class ApiAuthRepository implements AuthRepository {
           'username': username,
           'phoneNumber': phoneNumber,
           'avatarBase64': avatar,
+          'gender': gender.wireValue,
         },
       );
       return _storeSession(response.data!);
+    } catch (e) {
+      throw DioClient.mapError(e);
+    }
+  }
+
+  @override
+  Future<AppUser> setGender(Gender gender) async {
+    try {
+      final response = await _dio.put<Map<String, dynamic>>(
+        '/users/me/gender',
+        data: {'gender': gender.wireValue},
+      );
+      return AppUser.fromJson(response.data!);
     } catch (e) {
       throw DioClient.mapError(e);
     }

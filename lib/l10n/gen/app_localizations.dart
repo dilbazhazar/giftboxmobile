@@ -2581,6 +2581,138 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kamerayı çevir'**
   String get cameraFlip;
+
+  /// No description provided for @genderQuestion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen kimsin?'**
+  String get genderQuestion;
+
+  /// No description provided for @genderQuestionBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftBox\'ları haritada ve Keşfet\'te kime göstereceğimizi buna göre belirliyoruz.'**
+  String get genderQuestionBody;
+
+  /// No description provided for @genderOnce.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu seçim bir kez yapılır ve sonradan değiştirilemez.'**
+  String get genderOnce;
+
+  /// No description provided for @gender.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cinsiyet'**
+  String get gender;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kadın'**
+  String get genderFemale;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Erkek'**
+  String get genderMale;
+
+  /// No description provided for @genderRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam etmek için bir seçim yap'**
+  String get genderRequired;
+
+  /// No description provided for @genderAlreadySet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesap için cinsiyet zaten belirlenmiş.'**
+  String get genderAlreadySet;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get filterAll;
+
+  /// No description provided for @discoverTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keşfet'**
+  String get discoverTitle;
+
+  /// No description provided for @discoverIntroTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer şehirlerdeki GiftBox\'ları açmaya hazır mısın?'**
+  String get discoverIntroTitle;
+
+  /// No description provided for @discoverIntroBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritanın ulaşamadığı her yerden, rastgele.'**
+  String get discoverIntroBody;
+
+  /// No description provided for @discoverIntroCost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılan her GiftBox için {amount} GiftCoin harcanır ve kaydırmaya başladığın an bakiyenden otomatik olarak düşer.'**
+  String discoverIntroCost(int amount);
+
+  /// No description provided for @discoverStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydırmaya Başla'**
+  String get discoverStart;
+
+  /// No description provided for @discoverEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdilik açılacak GiftBox kalmadı'**
+  String get discoverEmpty;
+
+  /// No description provided for @discoverEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu seçimle uzaktaki her kutuyu açtın. Daha sonra tekrar bak.'**
+  String get discoverEmptyBody;
+
+  /// No description provided for @discoverInsufficient.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftCoin bakiyen yetmiyor'**
+  String get discoverInsufficient;
+
+  /// No description provided for @discoverInsufficientBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydırmaya devam etmek için {amount} GiftCoin gerekiyor.'**
+  String discoverInsufficientBody(int amount);
+
+  /// No description provided for @discoverSwipeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki için yukarı kaydır'**
+  String get discoverSwipeHint;
+
+  /// No description provided for @distanceAway.
+  ///
+  /// In tr, this message translates to:
+  /// **'{distance} uzakta'**
+  String distanceAway(String distance);
+
+  /// No description provided for @reportReasonMisleadingGender.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıltıcı cinsiyet tercihi'**
+  String get reportReasonMisleadingGender;
+
+  /// No description provided for @reportReasonCopyright.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telif hakkı ihlali'**
+  String get reportReasonCopyright;
 }
 
 class _AppLocalizationsDelegate

@@ -690,5 +690,48 @@
   "popular": "POPULAR",
   "cameraUnavailable": "The camera is not available. You can allow it from Settings.",
   "cameraFlash": "Flash",
-  "cameraFlip": "Switch camera"
+  "cameraFlip": "Switch camera",
+  "genderQuestion": "Who are you?",
+  "genderQuestionBody": "It decides who your Giftboxes are shown to, on the map and in Discover.",
+  "genderOnce": "Chosen once. It cannot be changed afterwards.",
+  "gender": "Gender",
+  "genderFemale": "Woman",
+  "genderMale": "Man",
+  "genderRequired": "Choose one to continue",
+  "genderAlreadySet": "This account has already answered.",
+  "filterAll": "All",
+  "discoverTitle": "Discover",
+  "discoverIntroTitle": "Ready to open Giftboxes in other cities?",
+  "discoverIntroBody": "From everywhere the map cannot reach, at random.",
+  "discoverIntroCost": "Every Giftbox you open costs {amount} GiftCoins, taken from your balance the moment you start swiping.",
+  "@discoverIntroCost": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverStart": "Start swiping",
+  "discoverEmpty": "Nothing left to open",
+  "discoverEmptyBody": "You have opened every distant Giftbox under this filter. Come back later.",
+  "discoverInsufficient": "Not enough GiftCoins",
+  "discoverInsufficientBody": "Another swipe costs {amount} GiftCoins.",
+  "@discoverInsufficientBody": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverSwipeHint": "Swipe up for the next one",
+  "distanceAway": "{distance} away",
+  "@distanceAway": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "reportReasonMisleadingGender": "Misleading gender",
+  "reportReasonCopyright": "Copyright infringement"
 }

@@ -5,6 +5,7 @@ import 'package:giftbox/core/session/session_scope.dart';
 import 'package:giftbox/features/auth/domain/app_user.dart';
 import 'package:giftbox/features/auth/presentation/auth_controller.dart';
 import 'package:giftbox/features/giftbox/data/giftbox_repository.dart';
+import 'package:giftbox/features/auth/domain/gender.dart';
 import 'package:giftbox/features/giftbox/domain/giftbox.dart';
 
 /// Counts how many times the map was actually asked.
@@ -15,9 +16,14 @@ class _CountingGiftboxRepository extends MockGiftboxRepository {
   Future<List<Giftbox>> nearby({
     required double latitude,
     required double longitude,
+    Gender? creatorGender,
   }) {
     nearbyCalls++;
-    return super.nearby(latitude: latitude, longitude: longitude);
+    return super.nearby(
+      latitude: latitude,
+      longitude: longitude,
+      creatorGender: creatorGender,
+    );
   }
 }
 

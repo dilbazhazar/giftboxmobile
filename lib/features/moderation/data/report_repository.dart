@@ -30,6 +30,18 @@ enum ReportReason {
   hate('HATE'),
   selfHarm('SELF_HARM'),
   illegal('ILLEGAL'),
+
+  /// Registered as one gender and plainly presenting as the other.
+  ///
+  /// Discover deals people the half of the map they are not in, so the answer
+  /// given at registration decides who sees somebody. It cannot be edited,
+  /// which removes the casual version of this and leaves the deliberate one —
+  /// and this is the only lever the people on the receiving end have.
+  misleadingGender('MISLEADING_GENDER'),
+
+  /// Someone else's work, posted as though it were theirs.
+  copyright('COPYRIGHT'),
+
   other('OTHER');
 
   const ReportReason(this.wireValue);

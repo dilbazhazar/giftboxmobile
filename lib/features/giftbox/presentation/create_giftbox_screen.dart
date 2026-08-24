@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/location/location_service.dart';
+import '../../../core/location/city_lookup.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
@@ -127,6 +128,14 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
     setState(() => _publishing = true);
     try {
       final caption = _captionController.text.trim();
+      // Asked for alongside the upload rather than before it, and its failure
+      // is not this screen's problem: Discover falls back to a distance when
+      // there is no town, and nobody should be stopped from leaving a Giftbox
+      // because a geocoder was busy.
+      final city = await const CityLookup().of(
+        location.latitude,
+        location.longitude,
+      );
       await ref
           .read(giftboxRepositoryProvider)
           .create(
@@ -135,6 +144,7 @@ class _CreateGiftboxScreenState extends ConsumerState<CreateGiftboxScreen> {
               latitude: location.latitude,
               longitude: location.longitude,
               caption: caption.isEmpty ? null : caption,
+              city: city,
               localMediaPaths: await _spill(),
             ),
           );

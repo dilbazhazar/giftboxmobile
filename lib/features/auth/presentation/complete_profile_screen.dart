@@ -14,6 +14,8 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../data/username_service.dart';
 import 'auth_controller.dart';
 import 'country_picker.dart';
+import '../domain/gender.dart';
+import 'gender_choice.dart';
 import 'username_field.dart';
 
 /// The screen that actually creates the account.
@@ -36,6 +38,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
 
   Country _country = Countries.turkey;
   UsernameStatus _usernameStatus = UsernameStatus.idle;
+  Gender? _gender;
   bool _showValidation = false;
   bool _prefilled = false;
 
@@ -71,6 +74,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   bool get _canSubmit =>
       _isNameValid &&
       _isPhoneValid &&
+      _gender != null &&
       _usernameStatus == UsernameStatus.available;
 
   Future<void> _pickCountry() async {
@@ -95,6 +99,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
           username: _usernameController.text,
           // E.164 is the only phone format worth storing.
           phoneNumber: '+${_country.dialCode}$_digits',
+          gender: _gender!,
         );
   }
 
@@ -216,6 +221,45 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                           style: Theme.of(
                             context,
                           ).textTheme.bodySmall?.copyWith(color: palette.error),
+                        ),
+                      ],
+
+                      const SizedBox(height: AppSpacing.xl),
+
+                      _FieldLabel(l10n.gender),
+                      GenderChoice(
+                        value: _gender,
+                        enabled: !busy,
+                        onChanged: (value) => setState(() => _gender = value),
+                      ),
+                      const SizedBox(height: 8),
+                      // Said before the choice is made rather than after. It
+                      // is the only field on this form that cannot be edited
+                      // from the profile afterwards, and finding that out
+                      // later is finding it out too late.
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 13,
+                            color: palette.mutedText,
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              l10n.genderOnce,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: palette.mutedText),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_showValidation && _gender == null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.genderRequired,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: palette.error),
                         ),
                       ],
 

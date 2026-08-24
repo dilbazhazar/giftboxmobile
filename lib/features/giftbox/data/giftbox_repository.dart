@@ -12,6 +12,8 @@ import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../media/data/media_service.dart';
 import '../../media/domain/media.dart';
+import '../../auth/domain/gender.dart';
+import '../../map/presentation/gender_filter.dart';
 import '../domain/giftbox.dart';
 
 /// Access radius in metres. Displayed by the client for context only — the
@@ -32,6 +34,7 @@ class CreateGiftboxRequest {
     this.mediaAssetIds = const [],
     this.localMediaPaths = const [],
     this.iconId = 'basic',
+    this.city,
   });
 
   /// Captured at publish time from the device. There is no picker, and the
@@ -49,6 +52,12 @@ class CreateGiftboxRequest {
 
   final String iconId;
 
+  /// The town, as the device's geocoder named it. Null when it could not.
+  ///
+  /// Best effort and never blocking: a Giftbox with no town still works
+  /// everywhere, and Discover falls back to a rounded distance.
+  final String? city;
+
   bool get hasValidMediaCount {
     final count = localMediaPaths.isNotEmpty
         ? localMediaPaths.length
@@ -61,6 +70,7 @@ abstract interface class GiftboxRepository {
   Future<List<Giftbox>> nearby({
     required double latitude,
     required double longitude,
+    Gender? creatorGender,
   });
   Future<Giftbox> byId(String id);
 
@@ -93,6 +103,7 @@ class MockGiftboxRepository implements GiftboxRepository {
   Future<List<Giftbox>> nearby({
     required double latitude,
     required double longitude,
+    Gender? creatorGender,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 350));
     _seeded ??= [
@@ -207,11 +218,20 @@ class ApiGiftboxRepository implements GiftboxRepository {
   Future<List<Giftbox>> nearby({
     required double latitude,
     required double longitude,
+    Gender? creatorGender,
   }) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/map/giftboxes',
-        queryParameters: {'latitude': latitude, 'longitude': longitude},
+        queryParameters: {
+          'latitude': latitude,
+          'longitude': longitude,
+          // Omitted rather than sent as null when the filter is off. The
+          // server tells an unreadable filter apart from an absent one and
+          // refuses the first, which is what keeps a typo from quietly
+          // handing back the whole map to somebody who asked for half of it.
+          if (creatorGender != null) 'gender': creatorGender.wireValue,
+        },
       );
       final items = response.data!['items'] as List<dynamic>;
       return items
@@ -290,6 +310,7 @@ class ApiGiftboxRepository implements GiftboxRepository {
           'latitude': request.latitude,
           'longitude': request.longitude,
           'caption': request.caption,
+          if (request.city != null) 'city': request.city,
           'mediaIds': mediaIds,
           'iconId': request.iconId,
         },
@@ -318,9 +339,18 @@ final giftboxRepositoryProvider = Provider<GiftboxRepository>((ref) {
 /// provider (pull to refresh, after a create, on a realtime event).
 final nearbyGiftboxesProvider = FutureProvider<List<Giftbox>>((ref) async {
   final location = await ref.watch(currentLocationProvider.future);
+  // Watched rather than read, so flipping the filter refetches the map. The
+  // narrowing happens on the server: sifting a list the client already holds
+  // would look identical until somebody panned, and then show a half-empty
+  // map made of whatever the last unfiltered query happened to contain.
+  final gender = ref.watch(mapGenderFilterProvider);
   return ref
       .watch(giftboxRepositoryProvider)
-      .nearby(latitude: location.latitude, longitude: location.longitude);
+      .nearby(
+        latitude: location.latitude,
+        longitude: location.longitude,
+        creatorGender: gender,
+      );
 });
 
 final giftboxIconsProvider = FutureProvider<List<GiftboxIcon>>(

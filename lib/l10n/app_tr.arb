@@ -690,5 +690,48 @@
   "popular": "POPÜLER",
   "cameraUnavailable": "Kameraya ulaşılamıyor. Ayarlardan izin verebilirsin.",
   "cameraFlash": "Flaş",
-  "cameraFlip": "Kamerayı çevir"
+  "cameraFlip": "Kamerayı çevir",
+  "genderQuestion": "Sen kimsin?",
+  "genderQuestionBody": "GiftBox'ları haritada ve Keşfet'te kime göstereceğimizi buna göre belirliyoruz.",
+  "genderOnce": "Bu seçim bir kez yapılır ve sonradan değiştirilemez.",
+  "gender": "Cinsiyet",
+  "genderFemale": "Kadın",
+  "genderMale": "Erkek",
+  "genderRequired": "Devam etmek için bir seçim yap",
+  "genderAlreadySet": "Bu hesap için cinsiyet zaten belirlenmiş.",
+  "filterAll": "Tümü",
+  "discoverTitle": "Keşfet",
+  "discoverIntroTitle": "Diğer şehirlerdeki GiftBox'ları açmaya hazır mısın?",
+  "discoverIntroBody": "Haritanın ulaşamadığı her yerden, rastgele.",
+  "discoverIntroCost": "Açılan her GiftBox için {amount} GiftCoin harcanır ve kaydırmaya başladığın an bakiyenden otomatik olarak düşer.",
+  "@discoverIntroCost": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverStart": "Kaydırmaya Başla",
+  "discoverEmpty": "Şimdilik açılacak GiftBox kalmadı",
+  "discoverEmptyBody": "Bu seçimle uzaktaki her kutuyu açtın. Daha sonra tekrar bak.",
+  "discoverInsufficient": "GiftCoin bakiyen yetmiyor",
+  "discoverInsufficientBody": "Kaydırmaya devam etmek için {amount} GiftCoin gerekiyor.",
+  "@discoverInsufficientBody": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverSwipeHint": "Sonraki için yukarı kaydır",
+  "distanceAway": "{distance} uzakta",
+  "@distanceAway": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "reportReasonMisleadingGender": "Yanıltıcı cinsiyet tercihi",
+  "reportReasonCopyright": "Telif hakkı ihlali"
 }

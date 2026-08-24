@@ -28,6 +28,12 @@ dependencies:
   # Map & location
   google_maps_flutter: ^2.10.0
   geolocator: ^13.0.2
+  # Turns a Giftbox's coordinates into the name of a town, on the device,
+  # using the geocoder the platform already ships. Discover is not allowed to
+  # publish the pin, so a city is the most it can say about where a stranger
+  # is — and asking a billed web service for it, once per Giftbox dropped,
+  # would be paying for a string the phone already knows.
+  geocoding: ^3.0.0
 
   # Media
   cached_network_image: ^3.4.1

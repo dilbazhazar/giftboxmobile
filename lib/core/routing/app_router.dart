@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/complete_profile_screen.dart';
+import '../../features/auth/presentation/gender_question_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/discover/presentation/discover_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
@@ -77,6 +78,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         return location == AppRoutes.welcome ? null : AppRoutes.welcome;
       }
 
+      // An account that predates the question. Ahead of the location prompt
+      // because that one is about this phone and this one is about the
+      // account: the answer travels with them to their next device, and the
+      // permission does not.
+      if (auth.user?.gender == null) {
+        return location == AppRoutes.genderQuestion
+            ? null
+            : AppRoutes.genderQuestion;
+      }
+
       // Location is asked for once, on its own screen, right before the map —
       // the map is the product and it does not work without a fix.
       if (!permission.resolved) {
@@ -93,6 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           location == AppRoutes.welcome ||
           location == AppRoutes.onboarding ||
           location == AppRoutes.completeProfile ||
+          location == AppRoutes.genderQuestion ||
           location == AppRoutes.locationPermission;
 
       return atEntry ? AppRoutes.map : null;
@@ -110,6 +122,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.completeProfile,
         builder: (_, __) => const CompleteProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.genderQuestion,
+        builder: (_, __) => const GenderQuestionScreen(),
       ),
       GoRoute(
         path: AppRoutes.locationPermission,

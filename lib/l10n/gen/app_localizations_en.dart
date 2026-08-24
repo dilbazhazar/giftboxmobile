@@ -1396,4 +1396,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraFlip => 'Switch camera';
+
+  @override
+  String get genderQuestion => 'Who are you?';
+
+  @override
+  String get genderQuestionBody =>
+      'It decides who your Giftboxes are shown to, on the map and in Discover.';
+
+  @override
+  String get genderOnce => 'Chosen once. It cannot be changed afterwards.';
+
+  @override
+  String get gender => 'Gender';
+
+  @override
+  String get genderFemale => 'Woman';
+
+  @override
+  String get genderMale => 'Man';
+
+  @override
+  String get genderRequired => 'Choose one to continue';
+
+  @override
+  String get genderAlreadySet => 'This account has already answered.';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get discoverTitle => 'Discover';
+
+  @override
+  String get discoverIntroTitle => 'Ready to open Giftboxes in other cities?';
+
+  @override
+  String get discoverIntroBody =>
+      'From everywhere the map cannot reach, at random.';
+
+  @override
+  String discoverIntroCost(int amount) {
+    return 'Every Giftbox you open costs $amount GiftCoins, taken from your balance the moment you start swiping.';
+  }
+
+  @override
+  String get discoverStart => 'Start swiping';
+
+  @override
+  String get discoverEmpty => 'Nothing left to open';
+
+  @override
+  String get discoverEmptyBody =>
+      'You have opened every distant Giftbox under this filter. Come back later.';
+
+  @override
+  String get discoverInsufficient => 'Not enough GiftCoins';
+
+  @override
+  String discoverInsufficientBody(int amount) {
+    return 'Another swipe costs $amount GiftCoins.';
+  }
+
+  @override
+  String get discoverSwipeHint => 'Swipe up for the next one';
+
+  @override
+  String distanceAway(String distance) {
+    return '$distance away';
+  }
+
+  @override
+  String get reportReasonMisleadingGender => 'Misleading gender';
+
+  @override
+  String get reportReasonCopyright => 'Copyright infringement';
 }

@@ -11,6 +11,7 @@ import '../theme/app_spacing.dart';
 import 'app_routes.dart';
 import '../widgets/unread_badge.dart';
 import '../../features/messages/data/chat_repository.dart';
+import '../../features/discover/data/discover_repository.dart';
 import '../../features/giftbox/data/giftbox_repository.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 
@@ -100,7 +101,12 @@ class AppShell extends ConsumerWidget {
 
     switch (index) {
       case 1:
-        ref.invalidate(nearbyGiftboxesProvider);
+        // Discover deals from the far side of the map now, not from the near
+        // one. Re-dealt on entry so the cards are not whatever was left over
+        // from a session two days ago — the deck excludes anything already
+        // paid for, so a stale one is a list of Giftboxes that no longer
+        // exist.
+        ref.invalidate(discoverDeckProvider);
       case 2:
         ref.read(conversationsProvider.notifier).refresh();
       case 3:

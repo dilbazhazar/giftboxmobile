@@ -5,6 +5,10 @@ abstract final class AppRoutes {
   static const completeProfile = '/complete-profile';
   static const locationPermission = '/location-permission';
 
+  /// Asked once, of accounts older than the question. Registration collects
+  /// it now, so nobody signing up today ever reaches this.
+  static const genderQuestion = '/who';
+
   // Bottom-navigation branches.
   static const map = '/map';
   static const discover = '/discover';

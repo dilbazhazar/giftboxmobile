@@ -58,4 +58,16 @@ abstract final class AppErrorCodes {
   static const userNotFound = 'USER_NOT_FOUND';
   static const friendRequestDeclined = 'FRIEND_REQUEST_DECLINED';
   static const alreadyFriends = 'ALREADY_FRIENDS';
+
+  /// The question an account answers once. A second answer is refused by the
+  /// server, so the app never offers one.
+  static const genderAlreadySet = 'GENDER_ALREADY_SET';
+
+  /// Not enough GiftCoins for the swipe. The way out is the shop, not a
+  /// retry, so this is the one balance error worth its own screen.
+  static const giftCoinsInsufficient = 'GIFTCOINS_INSUFFICIENT';
+
+  /// Discover was asked for something the map already reaches. Only ever a
+  /// stale card in somebody's hand; the app re-deals rather than explaining.
+  static const discoverTooClose = 'DISCOVER_TOO_CLOSE';
 }

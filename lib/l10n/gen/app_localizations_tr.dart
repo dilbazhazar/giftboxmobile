@@ -1396,4 +1396,80 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cameraFlip => 'Kamerayı çevir';
+
+  @override
+  String get genderQuestion => 'Sen kimsin?';
+
+  @override
+  String get genderQuestionBody =>
+      'GiftBox\'ları haritada ve Keşfet\'te kime göstereceğimizi buna göre belirliyoruz.';
+
+  @override
+  String get genderOnce =>
+      'Bu seçim bir kez yapılır ve sonradan değiştirilemez.';
+
+  @override
+  String get gender => 'Cinsiyet';
+
+  @override
+  String get genderFemale => 'Kadın';
+
+  @override
+  String get genderMale => 'Erkek';
+
+  @override
+  String get genderRequired => 'Devam etmek için bir seçim yap';
+
+  @override
+  String get genderAlreadySet => 'Bu hesap için cinsiyet zaten belirlenmiş.';
+
+  @override
+  String get filterAll => 'Tümü';
+
+  @override
+  String get discoverTitle => 'Keşfet';
+
+  @override
+  String get discoverIntroTitle =>
+      'Diğer şehirlerdeki GiftBox\'ları açmaya hazır mısın?';
+
+  @override
+  String get discoverIntroBody => 'Haritanın ulaşamadığı her yerden, rastgele.';
+
+  @override
+  String discoverIntroCost(int amount) {
+    return 'Açılan her GiftBox için $amount GiftCoin harcanır ve kaydırmaya başladığın an bakiyenden otomatik olarak düşer.';
+  }
+
+  @override
+  String get discoverStart => 'Kaydırmaya Başla';
+
+  @override
+  String get discoverEmpty => 'Şimdilik açılacak GiftBox kalmadı';
+
+  @override
+  String get discoverEmptyBody =>
+      'Bu seçimle uzaktaki her kutuyu açtın. Daha sonra tekrar bak.';
+
+  @override
+  String get discoverInsufficient => 'GiftCoin bakiyen yetmiyor';
+
+  @override
+  String discoverInsufficientBody(int amount) {
+    return 'Kaydırmaya devam etmek için $amount GiftCoin gerekiyor.';
+  }
+
+  @override
+  String get discoverSwipeHint => 'Sonraki için yukarı kaydır';
+
+  @override
+  String distanceAway(String distance) {
+    return '$distance uzakta';
+  }
+
+  @override
+  String get reportReasonMisleadingGender => 'Yanıltıcı cinsiyet tercihi';
+
+  @override
+  String get reportReasonCopyright => 'Telif hakkı ihlali';
 }

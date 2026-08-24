@@ -77,6 +77,16 @@ class _ReasonList extends StatelessWidget {
       (ReportReason.violence, l10n.reportReasonViolence, Icons.warning_amber_outlined),
       (ReportReason.selfHarm, l10n.reportReasonSelfHarm, Icons.favorite_outline),
       (ReportReason.illegal, l10n.reportReasonIllegal, Icons.policy_outlined),
+      (
+        ReportReason.misleadingGender,
+        l10n.reportReasonMisleadingGender,
+        Icons.wrong_location_outlined,
+      ),
+      (
+        ReportReason.copyright,
+        l10n.reportReasonCopyright,
+        Icons.copyright_outlined,
+      ),
       (ReportReason.other, l10n.reportReasonOther, Icons.more_horiz),
     ];
 
