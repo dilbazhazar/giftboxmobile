@@ -258,6 +258,21 @@ kullanıcı kimliğine **bağlı**. Bunu küçültmeye çalışmak yanlış beya
 App Store Connect zorunlu kılıyor ve Guideline 1.2 "yayınlanmış iletişim
 bilgisi" istiyor. Bir sayfa ve bir e-posta adresi yeterli.
 
+### ⬜ Telif bildirimi kanalı
+
+**Neden gerekli:** 2026-08-24'te bildirme sebeplerine **telif hakkı ihlali**
+eklendi. Uygulama içindeki o düğme hızlı yol — hukuki yol değil: hakkını
+arayan kişi çoğu zaman uygulamanın kullanıcısı değildir ve o düğmeye
+basamaz.
+
+**Gereken:** yayınlanmış bir adres (e-posta yeter) ve kime, neyi yazacağını
+söyleyen kısa bir sayfa — hangi içerik, hangi eser, hak sahibi olduğuna dair
+beyan, iletişim bilgisi. Destek URL'iyle aynı sayfada durabilir.
+
+**Nereye:** EULA'nın kabul edilebilir kullanım listesine "başkasının eseri"
+maddesi de girmeli — uygulamadaki sebep listesiyle kuralların birebir aynı
+olması ilkesi (§1) buna da uyar.
+
 ### ⬜ Pazarlama URL'i *(isteğe bağlı)*
 
 ### ✅ Çalışmayan düğmeler
