@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
-import '../../../core/feedback/app_haptics.dart';
+import '../../../core/widgets/app_feedback.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
@@ -16,12 +16,24 @@ import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/domain/gender.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../friends/data/friendship_repository.dart';
+import '../../friends/domain/friend_models.dart';
+import '../../giftbox/domain/giftbox.dart';
 import '../../media/domain/media.dart';
 import '../../moderation/data/report_repository.dart';
 import '../../moderation/presentation/report_sheet.dart';
+import '../../premium/presentation/premium_gate.dart';
 import '../data/discover_repository.dart';
 import '../domain/discover_card.dart';
 import 'coin_burst.dart';
+
+/// The app's own red, fixed rather than taken from the theme.
+///
+/// Every screen in Discover is painted black whatever the phone is set to, and
+/// `context.palette` answers with the light palette on a light device — a deep
+/// maroon that all but disappears against black. Naming the dark-surface red
+/// here keeps the controls looking like the app's controls on both.
+const _accent = AppColors.darkPrimary;
 
 /// Giftboxes from cities nobody here is going to walk to, one swipe at a time.
 ///
@@ -165,8 +177,26 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   void _start() {
     AppHaptics.selection();
-    setState(() => _started = true);
+    setState(() {
+      // Anything already paid for comes out of the deck first. It was dealt
+      // before the balance ran out, and dealing it again looks exactly like
+      // being charged twice for it — which was the report: cancel the shop,
+      // press start, and the Giftbox you had just bought is back on screen as
+      // though the money had bought nothing.
+      _cards = _cards.where((c) => !_opened.containsKey(c.id)).toList();
+      _index = 0;
+      _started = true;
+    });
+    if (_pager.hasClients) _pager.jumpToPage(0);
     if (_cards.isNotEmpty) _open(_cards.first);
+  }
+
+  /// The last card that was actually paid for, if there is one.
+  int? get _lastPaid {
+    for (var i = _index; i >= 0; i--) {
+      if (i < _cards.length && _opened.containsKey(_cards[i].id)) return i;
+    }
+    return null;
   }
 
   void _onPage(int index) {
@@ -224,6 +254,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   final card = _cards[i];
                   return _Card(
                     card: card,
+                    onProfile: () =>
+                        context.push(AppRoutes.person(card.creator.id)),
                     opened: _opened[card.id],
                     loading: _loading.contains(card.id),
                     failed: _failed.contains(card.id),
@@ -264,10 +296,23 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   setState(() => _outOfCoins = false);
                   if (_index < _cards.length) _open(_cards[_index]);
                 },
-                onClose: () => setState(() {
-                  _outOfCoins = false;
-                  _started = false;
-                }),
+                onClose: () {
+                  setState(() => _outOfCoins = false);
+                  // Back to the last one they paid for rather than out to the
+                  // opening screen. Leaving somebody on a card that cannot
+                  // open shows them a black rectangle; sending them to the
+                  // start deals the feed again from a card they already own.
+                  final paid = _lastPaid;
+                  if (paid != null && _pager.hasClients) {
+                    _pager.animateToPage(
+                      paid,
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOut,
+                    );
+                  } else {
+                    setState(() => _started = false);
+                  }
+                },
               ),
           ],
         ),
@@ -310,15 +355,13 @@ class _Intro extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.premium.withValues(alpha: 0.14),
-                border: Border.all(
-                  color: AppColors.premium.withValues(alpha: 0.45),
-                ),
+                color: _accent.withValues(alpha: 0.14),
+                border: Border.all(color: _accent.withValues(alpha: 0.45)),
               ),
               child: const Icon(
                 Icons.travel_explore_rounded,
                 size: 40,
-                color: AppColors.premium,
+                color: _accent,
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -380,7 +423,7 @@ class _Intro extends StatelessWidget {
               child: FilledButton(
                 onPressed: ready ? onStart : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.premium,
+                  backgroundColor: _accent,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: Colors.white12,
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -485,9 +528,7 @@ class _TopBar extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 color: Colors.black.withValues(alpha: 0.5),
-                border: Border.all(
-                  color: AppColors.premium.withValues(alpha: 0.35),
-                ),
+                border: Border.all(color: _accent.withValues(alpha: 0.35)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -514,7 +555,7 @@ class _TopBar extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.premium,
+                          color: _accent,
                         ),
                         child: const Icon(
                           Icons.add_rounded,
@@ -549,8 +590,6 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-
     return Semantics(
       button: true,
       selected: selected,
@@ -562,7 +601,7 @@ class _Chip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            color: selected ? palette.primary : Colors.transparent,
+            color: selected ? _accent : Colors.transparent,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -571,7 +610,7 @@ class _Chip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 13,
-                  color: selected ? palette.onPrimary : Colors.white70,
+                  color: selected ? Colors.white : Colors.white70,
                 ),
                 const SizedBox(width: 4),
               ],
@@ -580,7 +619,7 @@ class _Chip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: selected ? palette.onPrimary : Colors.white70,
+                  color: selected ? Colors.white : Colors.white70,
                 ),
               ),
             ],
@@ -600,9 +639,11 @@ class _Card extends ConsumerWidget {
     required this.failed,
     required this.showHint,
     required this.onRetry,
+    required this.onProfile,
   });
 
   final DiscoverCard card;
+  final VoidCallback onProfile;
   final DiscoverGiftbox? opened;
   final bool loading;
   final bool failed;
@@ -624,7 +665,8 @@ class _Card extends ConsumerWidget {
         else
           PageView(
             children: [
-              for (final item in media) AppImage(media: item, fit: BoxFit.cover),
+              for (final item in media)
+                AppImage(media: item, fit: BoxFit.cover),
             ],
           ),
 
@@ -670,51 +712,73 @@ class _Card extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  UserAvatar(
-                    media: card.creator.avatar,
-                    fallbackLabel: card.creator.username,
-                    size: 40,
-                    isPremium: card.isPremiumCreator,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
+                  // Photo and name are one target, the way they are on a
+                  // Giftbox: somebody who wants to know who left this taps the
+                  // face, and a face that does nothing when tapped reads as a
+                  // broken app rather than a decision.
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '@${card.creator.username}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                    child: GestureDetector(
+                      onTap: onProfile,
+                      behavior: HitTestBehavior.opaque,
+                      child: Row(
+                        children: [
+                          UserAvatar(
+                            media: card.creator.avatar,
+                            fallbackLabel: card.creator.username,
+                            size: 40,
+                            isPremium: card.isPremiumCreator,
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        // Where, not where exactly. A town and a rounded
-                        // distance is the most that can be said about a
-                        // stranger's whereabouts without saying where they are.
-                        Text(
-                          [
-                            if (card.city != null) card.city!,
-                            l10n.distanceAway(
-                              Formatters.distance(
-                                card.approximateDistanceMeters,
-                              ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '@${card.creator.username}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                // Where, not where exactly. A town and a rounded
+                                // distance is the most that can be said about a
+                                // stranger's whereabouts without saying where they are.
+                                Text(
+                                  [
+                                    if (card.city != null) card.city!,
+                                    l10n.distanceAway(
+                                      Formatters.distance(
+                                        card.approximateDistanceMeters,
+                                      ),
+                                    ),
+                                  ].join(' · '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: Colors.white70,
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+
+                  _AddFriend(creator: card.creator),
+
                   IconButton(
+                    // A flag rather than three dots. The dots are the gesture
+                    // for "there is a menu here", and there is not — there is
+                    // one action, and naming it is what makes it findable by
+                    // somebody who needs it in a hurry.
+                    //
                     // Reachable on every card, which the stores require of a
                     // feed that hands strangers to people.
                     onPressed: () => showReportSheet(
@@ -724,8 +788,14 @@ class _Card extends ConsumerWidget {
                       targetId: card.id,
                       title: l10n.reportGiftboxTitle,
                     ),
-                    icon: const Icon(Icons.more_horiz, color: Colors.white),
+                    icon: const Icon(Icons.flag_outlined, color: Colors.white),
                     tooltip: l10n.report,
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 40,
+                      height: 40,
+                    ),
+                    padding: EdgeInsets.zero,
                   ),
                 ],
               ),
@@ -769,6 +839,68 @@ class _Card extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Sending a friend request from the feed.
+///
+/// The whole point of Discover is meeting somebody four hundred kilometres
+/// away, and until now the only way to act on that was to leave the feed,
+/// find the profile and come back. One tap, in the place the eye already is.
+///
+/// The daily allowance is the server's to enforce and the sheet's to explain.
+/// A free account gets ten a day; a subscription gets as many as it likes.
+/// Neither number is written here — the request is sent, and if it comes back
+/// refused the limit sheet says which limit and how long is left.
+class _AddFriend extends ConsumerWidget {
+  const _AddFriend({required this.creator});
+
+  final GiftboxCreator creator;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final key = (userId: creator.id, seed: creator.state);
+    final status = ref.watch(friendshipProvider(key));
+
+    final icon = switch (status.state) {
+      FriendshipState.friends => Icons.how_to_reg_rounded,
+      FriendshipState.pendingOutgoing => Icons.hourglass_top_rounded,
+      FriendshipState.pendingIncoming => Icons.person_add_alt_1,
+      FriendshipState.blocked => Icons.block,
+      FriendshipState.none => Icons.person_add_alt,
+    };
+
+    // Only one of the five states is something to do from here. Waiting,
+    // already friends and blocked are all states a button would be lying
+    // about, so it goes quiet and stays as a label.
+    final canSend = status.state == FriendshipState.none && !status.isBusy;
+
+    return IconButton(
+      tooltip: l10n.addFriend,
+      // Two full-size buttons would take ninety-six points out of a row whose
+      // job is to carry a name. Tightened so the name keeps its room on a
+      // narrow phone rather than being ellipsed to make space for icons.
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      padding: EdgeInsets.zero,
+      icon: Icon(icon, color: canSend ? Colors.white : Colors.white38),
+      onPressed: canSend
+          ? () async {
+              AppHaptics.selection();
+              try {
+                await ref
+                    .read(friendshipProvider(key).notifier)
+                    .sendRequest(creator.id);
+              } on AppException catch (e) {
+                if (!context.mounted) return;
+                // The free plan's ten a day, with the countdown to midnight.
+                if (LimitNotice.show(context, e.code)) return;
+                AppFeedback.error(context, l10n.errorGeneric);
+              }
+            }
+          : null,
     );
   }
 }
@@ -874,7 +1006,7 @@ class _OutOfCoins extends StatelessWidget {
                 child: FilledButton(
                   onPressed: onBuy,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.premium,
+                    backgroundColor: _accent,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(

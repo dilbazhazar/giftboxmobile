@@ -211,6 +211,74 @@ void main() {
     });
   });
 
+  group('what the feed does when the money runs out', () {
+    test('a Giftbox already paid for is not dealt again', () {
+      // Reported from a device: the balance ran out, the shop was declined,
+      // "start swiping" was pressed, and the Giftbox that had just been bought
+      // came back as the first card — which looks exactly like being charged
+      // twice for it. The server excludes anything opened; the app was
+      // re-dealing its own local list.
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      expect(
+        screen,
+        contains('_cards.where((c) => !_opened.containsKey(c.id))'),
+      );
+    });
+
+    test('declining the shop does not restart the feed', () {
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      // It returns to the last card that was paid for. Leaving somebody on one
+      // that cannot open shows a black rectangle; sending them to the opening
+      // screen deals the feed again.
+      expect(screen, contains('final paid = _lastPaid;'));
+      expect(screen, contains('_pager.animateToPage('));
+    });
+  });
+
+  group('what the feed is painted with', () {
+    test('the accents do not come from the ambient theme', () {
+      // Every Discover screen is black whatever the phone is set to, and
+      // context.palette answers with the light palette on a light device — a
+      // deep maroon that all but disappears against black.
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      expect(screen, contains('const _accent = AppColors.darkPrimary;'));
+      expect(
+        screen,
+        isNot(contains('palette.primary')),
+        reason: 'the chips would render maroon on black for a light-mode phone',
+      );
+      expect(
+        screen,
+        isNot(contains('AppColors.premium')),
+        reason: 'Discover is bought with coins, not subscribed to',
+      );
+    });
+
+    test('the card offers a profile, a friend request and a flag', () {
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
+      );
+      expect(screen, contains('AppRoutes.person(card.creator.id)'));
+      expect(screen, contains('_AddFriend(creator: card.creator)'));
+      expect(
+        screen,
+        contains('Icons.flag_outlined'),
+        reason: 'three dots promise a menu, and there is one action',
+      );
+      expect(screen, isNot(contains('Icons.more_horiz')));
+
+      // The daily allowance is the server's to enforce and the sheet's to
+      // explain — neither number is written into the feed.
+      expect(screen, contains('LimitNotice.show(context, e.code)'));
+    });
+  });
+
   group('the two new ways to report something', () {
     test('both are on the sheet', () {
       final sheet = _read(
