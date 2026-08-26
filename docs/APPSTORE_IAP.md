@@ -54,12 +54,16 @@ App Store Connect → uygulama → **Monetization → Subscriptions**:
 
 Aynı yerde **In-App Purchases → Consumable** olarak dört ürün:
 
-| Product ID           | Coin | Fiyat (₺) |
-|----------------------|------|-----------|
-| `giftbox_coins_180`  | 180  | 29,99     |
-| `giftbox_coins_300`  | 300  | 49,99     |
-| `giftbox_coins_500`  | 500  | 79,99     |
-| `giftbox_coins_1000` | 1000 | 119,99    |
+| Product ID           | Coin | Açılış | Fiyat (₺) |
+|----------------------|------|--------|-----------|
+| `giftbox_coins_150`  | 150  | 10     | 29,99     |
+| `giftbox_coins_300`  | 300  | 20     | 54,99     |
+| `giftbox_coins_600`  | 600  | 40     | 99,99     |
+| `giftbox_coins_1500` | 1500 | 100    | 199,99    |
+
+> Miktarlar bilerek 15'in (bir Keşfet açılışının) katı: paket sıfırda biter,
+> dipte harcanamayan kırıntı kalmaz. Fiyat merdiveni açılış başına
+> 3,00 → 2,75 → 2,50 → 2,00 ₺ — her büyük paket kesin olarak daha avantajlı.
 
 Sunucu her ürünün kaç coin verdiğini kendi tablosundan okur
 (`StoreProducts.CoinPacks`); mağazadaki ID'ler buradakiyle aynı olduğu sürece

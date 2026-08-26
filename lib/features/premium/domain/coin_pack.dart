@@ -7,11 +7,21 @@ import 'package:flutter/foundation.dart';
 /// people have been trained by a decade of apps to assume anything they buy
 /// might quietly renew, and the only cure is saying plainly that this one does
 /// not.
+/// The amounts are multiples of what a Discover swipe costs, on purpose.
+/// A pack is bought to be spent, and 500 coins at 15 a swipe is 33 swipes
+/// with 5 coins stranded at the bottom of the balance — small enough to be
+/// worthless, visible enough to read as theft. Every pack here divides
+/// cleanly: 10, 20, 40 and 100 swipes.
+///
+/// The ladder is priced so each step up is strictly better value —
+/// 3,00 → 2,75 → 2,50 → 2,00 lira per swipe. The first version priced the
+/// second pack at exactly the first pack's rate, which put a computed "0%
+/// better" on its tile and answered "why buy bigger" with nothing.
 enum CoinPack {
-  small(coins: 180, price: 29.99, art: '180'),
-  medium(coins: 300, price: 49.99, art: '300'),
-  large(coins: 500, price: 79.99, art: '500'),
-  huge(coins: 1000, price: 119.99, art: '1000');
+  small(coins: 150, price: 29.99, art: '150'),
+  medium(coins: 300, price: 54.99, art: '300'),
+  large(coins: 600, price: 99.99, art: '600'),
+  huge(coins: 1500, price: 199.99, art: '1500');
 
   const CoinPack({
     required this.coins,

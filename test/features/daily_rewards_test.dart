@@ -123,45 +123,55 @@ void main() {
   });
 
   group('the shop', () {
-    test('the packs are what the user priced them at', () {
-      expect(CoinPack.small.coins, 180);
+    test('the packs are what was agreed on 2026-08-26', () {
+      expect(CoinPack.small.coins, 150);
       expect(CoinPack.small.price, 29.99);
       expect(CoinPack.medium.coins, 300);
-      expect(CoinPack.medium.price, 49.99);
-      expect(CoinPack.large.coins, 500);
-      expect(CoinPack.large.price, 79.99);
-      expect(CoinPack.huge.coins, 1000);
-      expect(CoinPack.huge.price, 119.99);
+      expect(CoinPack.medium.price, 54.99);
+      expect(CoinPack.large.coins, 600);
+      expect(CoinPack.large.price, 99.99);
+      expect(CoinPack.huge.coins, 1500);
+      expect(CoinPack.huge.price, 199.99);
     });
 
-    test('a bigger bag is never worse value than a smaller one', () {
-      // The badges say "+%N better", so a bag that cost more per coin than a
-      // smaller one would leave the badge claiming the opposite and nothing
-      // else would notice.
-      //
-      // Not strictly better, though: at the prices set, 300 works out a
-      // hundredth of a percent worse than 180 — the same value, effectively,
-      // and it carries no badge because the figure rounds to zero. The
-      // tolerance is what separates that from a price edit that actually made
-      // a bigger bag a worse deal.
-      const tolerance = 0.01;
-      final perCoin = CoinPack.values.map((p) => p.price / p.coins).toList();
-      for (var i = 1; i < perCoin.length; i++) {
+    test('a pack is a whole number of Discover swipes', () {
+      // A pack is bought to be spent, and an amount that does not divide by
+      // the swipe price ends as a stranded remainder at the bottom of the
+      // balance — small enough to be worthless, visible enough to read as
+      // theft. The first version sold 500, which is 33 swipes and 5 coins of
+      // exactly that.
+      for (final pack in CoinPack.values) {
         expect(
-          perCoin[i],
-          lessThan(perCoin[i - 1] * (1 + tolerance)),
-          reason: '${CoinPack.values[i].name} costs meaningfully more per coin '
-              'than ${CoinPack.values[i - 1].name}',
+          pack.coins % 15,
+          0,
+          reason: '${pack.name} would strand ${pack.coins % 15} coins',
         );
       }
     });
 
-    test('the badge only appears where there is something to claim', () {
-      // 300 is the same value as 180, so it says nothing rather than "+%0".
+    test('every bigger bag is strictly better value', () {
+      // Strictly, not merely no-worse: the first ladder priced the second
+      // pack at exactly the first pack's rate, which put a computed "0%
+      // better" on its tile and answered "why buy bigger" with nothing. The
+      // whole reason to show a ladder is that each step up has an argument.
+      final perCoin = CoinPack.values.map((p) => p.price / p.coins).toList();
+      for (var i = 1; i < perCoin.length; i++) {
+        expect(
+          perCoin[i],
+          lessThan(perCoin[i - 1]),
+          reason: '${CoinPack.values[i].name} gives no reason to prefer it '
+              'over ${CoinPack.values[i - 1].name}',
+        );
+      }
+    });
+
+    test('the badges say what the ladder actually gives', () {
+      // 3,00 -> 2,75 -> 2,50 -> 2,00 lira a swipe, stated against the
+      // smallest pack. The yardstick carries no badge about itself.
       expect(CoinPack.small.hasValueBadge, isFalse);
-      expect(CoinPack.medium.hasValueBadge, isFalse);
-      expect(CoinPack.large.valuePercent, 4);
-      expect(CoinPack.huge.valuePercent, 28);
+      expect(CoinPack.medium.valuePercent, 8);
+      expect(CoinPack.large.valuePercent, 17);
+      expect(CoinPack.huge.valuePercent, 33);
     });
 
     test('every pack has artwork that exists', () {
@@ -212,7 +222,7 @@ void main() {
       // than invented twice, in two places, differently. App-prefixed because
       // Apple treats a product id as spent for ever once any app on the
       // account has used it, and the bare name already had been.
-      expect(CoinPack.huge.productId, 'giftbox_coins_1000');
+      expect(CoinPack.huge.productId, 'giftbox_coins_1500');
     });
   });
 

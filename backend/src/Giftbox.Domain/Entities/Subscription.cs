@@ -95,9 +95,11 @@ public static class StoreProducts
     public static readonly IReadOnlyDictionary<string, int> CoinPacks =
         new Dictionary<string, int>
         {
-            ["giftbox_coins_180"] = 180,
+            // Multiples of the Discover swipe price, so a spent-down pack
+            // ends at zero rather than at a stranded remainder.
+            ["giftbox_coins_150"] = 150,
             ["giftbox_coins_300"] = 300,
-            ["giftbox_coins_500"] = 500,
-            ["giftbox_coins_1000"] = 1000
+            ["giftbox_coins_600"] = 600,
+            ["giftbox_coins_1500"] = 1500
         };
 }
