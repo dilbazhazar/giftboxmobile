@@ -9,14 +9,13 @@ Sıra önemli. Ürünler sözleşme imzalanmadan **sandbox'ta bile** çalışmaz
 
 ---
 
-## 1 · Sözleşme (bir kez)
+## 1 · Sözleşme (bir kez) — ✅ zaten tamam
 
-App Store Connect → **Business** (eski adıyla Agreements, Tax, and Banking):
-
-1. **Paid Apps** sözleşmesini imzala.
-2. Banka hesabını ve vergi bilgilerini gir. Onay birkaç gün sürebilir;
-   ürünleri beklemeden oluşturabilirsin ama sözleşme "Active" olana kadar
-   satın alma denemeleri ürün bulamaz.
+Hesapta önceki uygulamadan kalan sözleşme geçerli (2026-08-26'da doğrulandı):
+Paid Apps Agreement **Active** (27 Tem 2027'ye kadar), banka hesabı Active,
+W-8BEN Active. Sözleşme hesaba bağlıdır, uygulamaya değil — Giftbox için
+yeniden imzalanacak bir şey yok. Süresi dolduğunda Apple aynı sayfadan
+yenilemeni ister; o güne kadar bu bölümde iş yok.
 
 ## 2 · Abonelikler
 
