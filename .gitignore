@@ -95,3 +95,7 @@ wiztree_*.exe
 # Screenshots dropped into the project root while working. They are not
 # assets — anything the app ships lives under assets/ or giftboxicon/.
 /*.png
+
+# Build logs pasted in for diagnosis. Useful for an hour, noise for ever.
+/codemagic.txt
+/*.log
