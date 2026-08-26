@@ -769,5 +769,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "premiumCurrentPlan": "MEVCUT PLAN",
+  "premiumSwitchPlan": "Plana Geç",
+  "premiumYourPlan": "Mevcut Planın"
 }

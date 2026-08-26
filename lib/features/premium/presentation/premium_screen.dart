@@ -13,6 +13,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/premium_controller.dart';
+import '../data/store_service.dart';
+import '../domain/premium_plan.dart';
 import 'premium_benefits.dart';
 import 'premium_celebration.dart';
 import 'premium_plan_cards.dart';
@@ -97,6 +99,23 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(premiumControllerProvider);
     final owned = ref.watch(isPremiumProvider);
+
+    // What the store quotes and what this account already holds. Both are
+    // nullable and both nulls mean "carry on with the fallback": prices fall
+    // back to the constants, and an unknown current plan simply marks no card.
+    final prices = ref.watch(storePricesProvider).valueOrNull;
+    final currentPlan = owned
+        ? PremiumPlan.byProductId(
+            ref.watch(subscriptionStatusProvider).valueOrNull?.productId ?? '',
+          )
+        : null;
+
+    // A subscriber's buy button sells the *change*, not the subscription.
+    // Selecting the plan already owned leaves nothing to sell, and a button
+    // that would only ever fail is disabled with its reason as the label.
+    final state0 = ref.watch(premiumControllerProvider);
+    final samePlan = owned && currentPlan == state0.plan;
+    final canBuy = !owned || (currentPlan != null && !samePlan);
     final onDark = Theme.of(context).brightness == Brightness.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -171,15 +190,28 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
                                   PremiumPlanCards(
                                     selected: state.plan,
                                     enabled: !state.busy,
+                                    prices: prices,
+                                    currentPlan: currentPlan,
                                     onSelect: ref
                                         .read(premiumControllerProvider.notifier)
                                         .select,
                                   ),
                                   const SizedBox(height: AppSpacing.lg),
                                   _BuyButton(
-                                    label: l10n.premiumCta,
+                                    label: samePlan
+                                        ? l10n.premiumYourPlan
+                                        : owned
+                                        ? l10n.premiumSwitchPlan
+                                        : l10n.premiumCta,
                                     busy: state.busy,
-                                    onPressed: owned ? null : _buy,
+                                    // Buying a different product in the same
+                                    // subscription group is Apple's own
+                                    // upgrade/downgrade flow — proration,
+                                    // effective dates and refunds are theirs,
+                                    // the sheet explains all of it, and the
+                                    // renewal notification lands on the same
+                                    // originalTransactionId we already track.
+                                    onPressed: canBuy ? _buy : null,
                                   ),
                                   if (owned) ...[
                                     const SizedBox(height: AppSpacing.sm),

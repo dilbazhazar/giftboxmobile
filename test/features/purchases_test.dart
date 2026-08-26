@@ -112,6 +112,109 @@ void main() {
     });
   });
 
+  group('what the first live purchase taught', () {
+    test('a coin notification never mints a subscription row', () {
+      // Found in production logs: the ONE_TIME_CHARGE notification for the
+      // first sandbox coin purchase created a "subscription" for a bag of
+      // coins, expiring at the dawn of time. Coin notifications settle
+      // through the ledger — same deterministic subject as the app's own
+      // submission, so whichever arrives first pays and the other finds the
+      // row already there.
+      final service = _read(
+        'backend/src/Giftbox.Application/Purchases/PurchaseService.cs',
+      );
+      final guard = service.indexOf(
+        'StoreProducts.CoinPacks.TryGetValue(notifiedProduct',
+      );
+      final upsert = service.indexOf(
+        'subscriptions.FindByOriginalTransactionIdAsync(originalId',
+      );
+      expect(guard, greaterThan(0));
+      expect(
+        guard,
+        lessThan(upsert),
+        reason: 'consumables must be routed away before any subscription row',
+      );
+    });
+
+    test('an interrupted purchase is picked up at launch', () {
+      // The purchase stream replays unfinished transactions at startup, but
+      // only to a listener that exists. Waking the store service with the
+      // shell instead of with the first shop screen is what makes an
+      // ask-to-buy approved overnight actually deliver.
+      final shell = _read('lib/core/routing/app_shell.dart');
+      expect(shell, contains('ref.watch(storeServiceProvider)'));
+    });
+
+    test('pending releases the button instead of holding it hostage', () {
+      // Ask-to-buy and 3-D Secure can complete hours later, in another
+      // session. The waiter is released; the stream listener delivers the
+      // transaction whenever it lands.
+      final store = _code('lib/features/premium/data/store_service.dart');
+      final pending = store.substring(
+        store.indexOf('case PurchaseStatus.pending:'),
+      );
+      expect(pending, contains('_pending?.complete(null)'));
+    });
+  });
+
+  group('what the store is allowed to say about money', () {
+    test('the store price wins wherever one exists', () {
+      // Only the store knows the buyer's region, currency and tax. The
+      // constants stay as the fallback for the desktop and the emulator.
+      final cards = _read(
+        'lib/features/premium/presentation/premium_plan_cards.dart',
+      );
+      expect(cards, contains('price?.display ?? money.format(plan.price)'));
+
+      final shop = _read(
+        'lib/features/premium/presentation/buy_giftcoins_screen.dart',
+      );
+      expect(
+        shop,
+        contains('storePrice?.display ?? money.format(pack.price)'),
+      );
+    });
+
+    test('savings are computed inside one price world', () {
+      // A saving computed from our constants against the store's prices
+      // would compare two different worlds; with store prices present the
+      // percentages come from the store's own raw numbers.
+      final cards = _read(
+        'lib/features/premium/presentation/premium_plan_cards.dart',
+      );
+      expect(cards, contains('weeklyPrice!.raw * plan.weeks'));
+    });
+  });
+
+  group('a subscriber on the paywall', () {
+    test('sees their plan named and cannot buy it again', () {
+      final screen = _read(
+        'lib/features/premium/presentation/premium_screen.dart',
+      );
+      expect(screen, contains('currentPlan: currentPlan'));
+      expect(screen, contains('samePlan'));
+      // The buy button sells the change, or says why it cannot.
+      expect(screen, contains('l10n.premiumSwitchPlan'));
+      expect(screen, contains('l10n.premiumYourPlan'));
+      expect(screen, isNot(contains('onPressed: owned ? null : _buy')));
+    });
+
+    test('the current plan outranks the popular ribbon', () {
+      final cards = _read(
+        'lib/features/premium/presentation/premium_plan_cards.dart',
+      );
+      final current = cards.indexOf('if (isCurrent)');
+      final popular = cards.indexOf('else if (plan == PremiumPlan.popular)');
+      expect(current, greaterThan(0));
+      expect(
+        popular,
+        greaterThan(current),
+        reason: 'a card cannot advertise itself to its own owner',
+      );
+    });
+  });
+
   group('the manage screen', () {
     test('exists, is routed, and reachable from the paywall', () {
       final routes = _read('lib/core/routing/app_routes.dart');

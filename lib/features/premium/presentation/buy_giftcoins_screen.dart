@@ -284,7 +284,7 @@ class _GlassClose extends StatelessWidget {
   }
 }
 
-class _PackTile extends StatelessWidget {
+class _PackTile extends ConsumerWidget {
   const _PackTile({
     required this.pack,
     required this.busy,
@@ -298,7 +298,7 @@ class _PackTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final onDark = Theme.of(context).brightness == Brightness.dark;
     final text = onDark ? Colors.white : Colors.black;
 
@@ -307,6 +307,13 @@ class _PackTile extends StatelessWidget {
       symbol: '₺',
       decimalDigits: 2,
     );
+
+    // The store's own localised string when there is a store: only it knows
+    // the buyer's region, currency and tax. The constant underneath is the
+    // fallback for the desktop and the emulator.
+    final storePrice = ref
+        .watch(storePricesProvider)
+        .valueOrNull?[pack.productId];
 
     final tile = Material(
       color: onDark
@@ -373,7 +380,7 @@ class _PackTile extends StatelessWidget {
                         ),
                       )
                     : Text(
-                        money.format(pack.price),
+                        storePrice?.display ?? money.format(pack.price),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,

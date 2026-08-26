@@ -5,12 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../feedback/app_haptics.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../features/premium/data/store_service.dart';
 import '../../features/premium/data/visitors_repository.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_routes.dart';
 import '../widgets/unread_badge.dart';
 import '../../features/messages/data/chat_repository.dart';
+import 'dart:io';
+
+import '../config/app_config.dart';
 import '../../features/discover/data/discover_repository.dart';
 import '../../features/giftbox/data/giftbox_repository.dart';
 import '../../features/auth/presentation/auth_controller.dart';
@@ -27,6 +31,16 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
+
+    // Wakes the store listener with the app rather than with the first
+    // paywall. An interrupted purchase — the app killed between Apple's sheet
+    // and our server, an ask-to-buy approved overnight — arrives on the
+    // purchase stream at launch, and a listener that only exists once
+    // somebody opens a shop screen would leave that transaction undelivered
+    // until they happened to.
+    if (AppConfig.useLiveGiftboxes && (Platform.isIOS || Platform.isAndroid)) {
+      ref.watch(storeServiceProvider);
+    }
 
     return Scaffold(
       body: shell,

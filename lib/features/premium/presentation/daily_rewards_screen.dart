@@ -390,7 +390,11 @@ class _Board extends StatelessWidget {
           crossAxisCount: 3,
           crossAxisSpacing: AppSpacing.sm,
           mainAxisSpacing: AppSpacing.sm,
-          childAspectRatio: 0.72,
+          // Sized from the content, not the other way round: at 0.72 the
+          // tiles came up ~17 points short on a 390-point phone and the
+          // premium amounts were cut off at the bottom edge — reported from
+          // a device, invisible in the golden sizes we happened to try.
+          childAspectRatio: 0.58,
           children: [
             for (final day in rewards.days.take(6))
               _DayTile(day: day, isPremium: rewards.isPremium),
@@ -660,7 +664,7 @@ class _Slot extends StatelessWidget {
               // it is not for you, is easier to recognise than two.
               Opacity(
                 opacity: enabled ? 1 : 0.55,
-                child: GiftCoinMark(size: big ? 52 : 40),
+                child: GiftCoinMark(size: big ? 52 : 34),
               ),
               if (premium && !enabled)
                 const Icon(Icons.lock, size: 12, color: Colors.white),

@@ -2845,6 +2845,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{amount} GiftCoin yüklendi'**
   String coinsCredited(int amount);
+
+  /// No description provided for @premiumCurrentPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'MEVCUT PLAN'**
+  String get premiumCurrentPlan;
+
+  /// No description provided for @premiumSwitchPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Plana Geç'**
+  String get premiumSwitchPlan;
+
+  /// No description provided for @premiumYourPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut Planın'**
+  String get premiumYourPlan;
 }
 
 class _AppLocalizationsDelegate

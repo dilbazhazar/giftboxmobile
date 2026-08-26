@@ -1545,4 +1545,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String coinsCredited(int amount) {
     return '$amount GiftCoins added';
   }
+
+  @override
+  String get premiumCurrentPlan => 'YOUR PLAN';
+
+  @override
+  String get premiumSwitchPlan => 'Switch plan';
+
+  @override
+  String get premiumYourPlan => 'Your current plan';
 }

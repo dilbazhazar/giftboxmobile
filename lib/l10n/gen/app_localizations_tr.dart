@@ -1546,4 +1546,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String coinsCredited(int amount) {
     return '$amount GiftCoin yüklendi';
   }
+
+  @override
+  String get premiumCurrentPlan => 'MEVCUT PLAN';
+
+  @override
+  String get premiumSwitchPlan => 'Plana Geç';
+
+  @override
+  String get premiumYourPlan => 'Mevcut Planın';
 }

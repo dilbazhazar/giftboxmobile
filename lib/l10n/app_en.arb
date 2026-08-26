@@ -769,5 +769,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "premiumCurrentPlan": "YOUR PLAN",
+  "premiumSwitchPlan": "Switch plan",
+  "premiumYourPlan": "Your current plan"
 }

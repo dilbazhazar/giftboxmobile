@@ -11,7 +11,24 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/networking/dio_client.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../domain/coin_pack.dart';
+import '../domain/premium_plan.dart';
 import 'visitors_repository.dart';
+
+/// A price as the store quotes it, for one product.
+///
+/// [display] is Apple's already-localised string — currency symbol, grouping,
+/// decimal comma, everything — and it is shown verbatim. Reformatting it
+/// locally would be redoing, worse, work the store has already done for the
+/// buyer's own region. [raw] exists only for arithmetic the store cannot do
+/// for us: the savings percentages between plans.
+@immutable
+class StorePrice {
+  const StorePrice({required this.display, required this.raw});
+
+  final String display;
+  final double raw;
+}
 
 /// What one verified purchase turned out to be worth, per the server.
 @immutable
@@ -174,6 +191,35 @@ class StoreService {
     }
   }
 
+  Map<String, StorePrice>? _priceCache;
+
+  /// Every product's price, as the store quotes it right now.
+  ///
+  /// Cached for the life of the service: prices change on App Store Connect's
+  /// timescale, not mid-session, and the query is a network round trip the
+  /// paywall should not pay on every open.
+  Future<Map<String, StorePrice>> prices() async {
+    final cached = _priceCache;
+    if (cached != null) return cached;
+
+    final ids = <String>{
+      for (final plan in PremiumPlan.values) plan.productId,
+      for (final pack in CoinPack.values) pack.productId,
+    };
+
+    final response = await InAppPurchase.instance.queryProductDetails(ids);
+    final found = <String, StorePrice>{
+      for (final product in response.productDetails)
+        product.id: StorePrice(display: product.price, raw: product.rawPrice),
+    };
+
+    // Only a complete answer is worth caching: a partial one usually means
+    // the store was mid-hiccup, and freezing that for the session would show
+    // half the tiles with store prices and half with the fallback.
+    if (found.length == ids.length) _priceCache = found;
+    return found;
+  }
+
   /// The server's view of the subscription, for the manage screen.
   Future<SubscriptionStatus> status() async {
     try {
@@ -193,13 +239,25 @@ class StoreService {
         case PurchaseStatus.restored:
           await _deliver(purchase);
         case PurchaseStatus.error:
-          _pending?.complete(null);
+          // Surfaced, not swallowed: closing the sheet is a decision and
+          // arrives as canceled; this is the payment going wrong, and a
+          // person whose card was refused deserves a different sentence than
+          // silence.
+          _pending?.completeError(
+            const AppException(code: 'PURCHASE_FAILED', statusCode: 502),
+          );
+          _pending = null;
         case PurchaseStatus.canceled:
           _pending?.complete(null);
+          _pending = null;
         case PurchaseStatus.pending:
-          // Ask-to-buy, or a card being verified. The sheet is still up;
-          // nothing to do until the stream speaks again.
-          break;
+          // Ask-to-buy waiting on a parent, or a bank doing 3-D Secure. The
+          // transaction may complete hours from now, in another session — so
+          // the waiter is released instead of held hostage. When the
+          // purchased event finally arrives, this same listener delivers it
+          // to the server whether or not anybody is still watching.
+          _pending?.complete(null);
+          _pending = null;
       }
 
       if (purchase.pendingCompletePurchase) {
@@ -266,6 +324,21 @@ final storeAvailableProvider = FutureProvider<bool>((ref) async {
   if (!AppConfig.useLiveGiftboxes) return false;
   if (!(Platform.isIOS || Platform.isAndroid)) return false;
   return ref.watch(storeServiceProvider).available;
+});
+
+/// The store's price list, or null where no store can answer.
+///
+/// Null and empty are different answers: null paints the fallback prices from
+/// the code (desktop, emulator), empty-but-live would mean products missing in
+/// App Store Connect. keepAlive because a price list does not change
+/// mid-session and every paywall open should not be a network round trip.
+final storePricesProvider = FutureProvider<Map<String, StorePrice>?>((
+  ref,
+) async {
+  final available = await ref.watch(storeAvailableProvider.future);
+  if (!available) return null;
+  final prices = await ref.watch(storeServiceProvider).prices();
+  return prices.isEmpty ? null : prices;
 });
 
 /// The server's answer about the subscription, for the manage screen.

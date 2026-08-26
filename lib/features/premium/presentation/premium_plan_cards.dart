@@ -5,6 +5,7 @@ import '../../../core/feedback/app_haptics.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../data/store_service.dart';
 import '../domain/premium_plan.dart';
 
 /// The three periods, as rows rather than columns.
@@ -20,11 +21,23 @@ class PremiumPlanCards extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.enabled,
+    this.prices,
+    this.currentPlan,
   });
 
   final PremiumPlan selected;
   final ValueChanged<PremiumPlan> onSelect;
   final bool enabled;
+
+  /// The store's quotes, when there is a store to quote. Null falls back to
+  /// the constants in [PremiumPlan] — the desktop, an emulator, a store
+  /// mid-hiccup. Once these exist they win outright, because only the store
+  /// knows the buyer's region, currency and tax.
+  final Map<String, StorePrice>? prices;
+
+  /// The plan this account is already on, so its card can say so instead of
+  /// offering to sell it again.
+  final PremiumPlan? currentPlan;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +48,9 @@ class PremiumPlanCards extends StatelessWidget {
             plan: plan,
             selected: plan == selected,
             enabled: enabled,
+            price: prices?[plan.productId],
+            weeklyPrice: prices?[PremiumPlan.baseline.productId],
+            isCurrent: plan == currentPlan,
             onTap: () {
               AppHaptics.selection();
               onSelect(plan);
@@ -54,12 +70,18 @@ class _PlanRow extends StatelessWidget {
     required this.selected,
     required this.enabled,
     required this.onTap,
+    required this.price,
+    required this.weeklyPrice,
+    required this.isCurrent,
   });
 
   final PremiumPlan plan;
   final bool selected;
   final bool enabled;
   final VoidCallback onTap;
+  final StorePrice? price;
+  final StorePrice? weeklyPrice;
+  final bool isCurrent;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +95,26 @@ class _PlanRow extends StatelessWidget {
       symbol: '₺',
       decimalDigits: 2,
     );
+
+    // Everything priced prefers the store's word. The headline price is the
+    // store's own localised string, verbatim; the per-week figure and the
+    // saving are arithmetic the store cannot do, so they are recomputed from
+    // its raw numbers — a saving computed from our constants against the
+    // store's prices would be comparing two different worlds.
+    final headline = price?.display ?? money.format(plan.price);
+
+    final perWeekRaw = price != null ? price!.raw / plan.weeks : null;
+    final perWeek = perWeekRaw != null
+        ? NumberFormat.simpleCurrency(
+            locale: Localizations.localeOf(context).toString(),
+            decimalDigits: 2,
+          ).format(perWeekRaw)
+        : money.format(plan.pricePerWeek);
+
+    final savingPercent =
+        price != null && weeklyPrice != null && plan != PremiumPlan.baseline
+        ? ((1 - price!.raw / (weeklyPrice!.raw * plan.weeks)) * 100).round()
+        : plan.savingPercent;
 
     final name = switch (plan) {
       PremiumPlan.weekly => l10n.premiumPlanWeekly,
@@ -148,7 +190,12 @@ class _PlanRow extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if (plan == PremiumPlan.popular) ...[
+                            // "Yours" beats "popular": a card cannot
+                            // honestly advertise itself to its own owner.
+                            if (isCurrent) ...[
+                              const SizedBox(width: AppSpacing.sm),
+                              _Ribbon(label: l10n.premiumCurrentPlan),
+                            ] else if (plan == PremiumPlan.popular) ...[
                               const SizedBox(width: AppSpacing.sm),
                               _Ribbon(label: l10n.premiumPopular),
                             ],
@@ -156,7 +203,7 @@ class _PlanRow extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          l10n.premiumPerWeek(money.format(plan.pricePerWeek)),
+                          l10n.premiumPerWeek(perWeek),
                           style: TextStyle(
                             fontSize: 12,
                             color: text.withValues(alpha: 0.55),
@@ -170,16 +217,16 @@ class _PlanRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        money.format(plan.price),
+                        headline,
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: selected ? AppColors.premium : text,
                         ),
                       ),
-                      if (plan.hasSaving) ...[
+                      if (savingPercent > 0) ...[
                         const SizedBox(height: 3),
-                        _SavingChip(percent: plan.savingPercent),
+                        _SavingChip(percent: savingPercent),
                       ],
                     ],
                   ),

@@ -136,6 +136,68 @@ public sealed class PurchaseService(
         var info = transaction.RootElement;
         if (Read(info, "bundleId") != StoreProducts.BundleId) return false;
 
+        var notifiedProduct = Read(info, "productId");
+
+        // A consumable is not a subscription, and the first live sandbox
+        // purchase proved the difference the hard way: its ONE_TIME_CHARGE
+        // notification landed here and minted a "subscription" row for a bag
+        // of coins, expiring at the dawn of time. Coin notifications credit
+        // through the ledger instead — the same deterministic subject the
+        // app's own submission uses, so whichever of the two arrives first
+        // pays and the other finds the row already there. That also quietly
+        // covers the app dying between the sheet and the submission: Apple's
+        // notification becomes the delivery.
+        if (notifiedProduct is not null &&
+            StoreProducts.CoinPacks.TryGetValue(notifiedProduct, out var packCoins))
+        {
+            if (Read(info, "revocationDate") is not null)
+            {
+                // Refunded. Nothing to credit, nothing clawed back — a
+                // balance driven negative by a refund is a person who can
+                // never open anything again.
+                logger.LogInformation(
+                    "App Store notification {Type}: coin purchase revoked", type);
+                return true;
+            }
+
+            var buyer = ReadGuid(info, "appAccountToken");
+            var txId = Read(info, "transactionId");
+            if (buyer is null || txId is null) return true;
+
+            await unitOfWork.ExecuteInTransactionAsync(async () =>
+            {
+                var claim = await coins.TryClaimAsync(
+                    buyer.Value, GiftCoinReason.Purchase,
+                    SubjectFor(txId), packCoins, ct);
+                if (claim is not null)
+                {
+                    var balance = await coins.ApplyAsync(buyer.Value, packCoins, ct);
+                    if (balance is not null)
+                    {
+                        await coins.StampBalanceAsync(claim.Value, balance.Value, ct);
+                    }
+                }
+                await unitOfWork.SaveChangesAsync(ct);
+            }, ct);
+
+            logger.LogInformation(
+                "App Store notification {Type}: {Coins} coins settled", type, packCoins);
+            return true;
+        }
+
+        // Anything else that is not one of our subscriptions is Apple talking
+        // about a product this build has never heard of — log it and answer
+        // 200, because a retry will not teach us its name.
+        if (notifiedProduct is not null &&
+            !StoreProducts.Subscriptions.Contains(notifiedProduct))
+        {
+            logger.LogWarning(
+                "App Store notification {Type} for unknown product {Product}",
+                type,
+                notifiedProduct);
+            return true;
+        }
+
         var originalId = Read(info, "originalTransactionId");
         if (originalId is null) return true;
 
