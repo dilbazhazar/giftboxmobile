@@ -54,10 +54,10 @@ class PremiumBenefits extends StatelessWidget {
       ),
       _BenefitRow(
         icon: const GiftCoinMark(size: 24),
-        title: l10n.premiumBenefitCoins(PremiumBenefit.dailyCoins),
+        title: l10n.premiumBenefitCoins,
         body: l10n.premiumBenefitCoinsBody,
-        free: l10n.premiumValueNone,
-        premium: '${PremiumBenefit.dailyCoins}',
+        free: l10n.premiumValueSingle,
+        premium: '${PremiumBenefit.rewardMultiplier}×',
       ),
       _BenefitRow(
         icon: const Icon(Icons.visibility_outlined, size: 22),

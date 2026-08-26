@@ -1113,12 +1113,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumBenefitUnlimitedBody => 'No daily cap.';
 
   @override
-  String premiumBenefitCoins(int count) {
-    return '$count GiftCoins a day';
-  }
+  String get premiumBenefitCoins => 'Double daily rewards';
 
   @override
-  String get premiumBenefitCoinsBody => 'Topped up automatically, every day.';
+  String get premiumBenefitCoinsBody =>
+      'Every day of the reward run pays out twice.';
 
   @override
   String get premiumBenefitVisitors =>
@@ -1140,6 +1139,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumValueUnlimited => 'Unlimited';
+
+  @override
+  String get premiumValueSingle => '1×';
 
   @override
   String get premiumValueNone => 'No';

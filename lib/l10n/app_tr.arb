@@ -469,15 +469,8 @@
   "premiumBenefitBadgeBody": "Adının yanında, göründüğün her yerde.",
   "premiumBenefitUnlimited": "Sınırsız mesaj ve sınırsız arkadaşlık isteği",
   "premiumBenefitUnlimitedBody": "Günlük sınır yok.",
-  "premiumBenefitCoins": "Günlük {count} GiftCoin",
-  "@premiumBenefitCoins": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "premiumBenefitCoinsBody": "Her gün otomatik yüklenir.",
+  "premiumBenefitCoins": "Günlük ödüller 2 katı",
+  "premiumBenefitCoinsBody": "GiftCoin Topla'daki her günün ödülü ikiye katlanır.",
   "premiumBenefitVisitors": "Profilini görüntüleyenleri ve giftbox'ını kimin açtığını gör",
   "premiumBenefitVisitorsBody": "İsimleriyle ve saatiyle.",
   "premiumValueFreeRadius": "1 km",
@@ -491,6 +484,7 @@
   },
   "premiumValueLimited": "Günde 5 kişi",
   "premiumValueUnlimited": "Sınırsız",
+  "premiumValueSingle": "1×",
   "premiumValueNone": "Yok",
   "premiumPlanWeekly": "Haftalık",
   "premiumPlanMonthly": "Aylık",

@@ -50,7 +50,7 @@ public sealed class DailyRewardService(
             days.Add(new DailyRewardDayResponse(
                 day,
                 DailyRewards.FreeFor(day),
-                DailyRewards.PremiumDaily,
+                DailyRewards.PremiumFor(day),
                 Claimed: row is not null,
                 // Only today's tile can be taken, and only once.
                 Claimable: day == streak && !claimedToday));
@@ -88,7 +88,7 @@ public sealed class DailyRewardService(
         // read here rather than taken from the request. The app draws it
         // greyed out for everybody else, and the app is not the thing that
         // decides.
-        var premium = me.IsPremium ? DailyRewards.PremiumDaily : 0;
+        var premium = me.IsPremium ? DailyRewards.PremiumFor(streak) : 0;
 
         var reward = new DailyReward
         {

@@ -88,10 +88,12 @@ enum PremiumBenefit {
   /// mean changing every language.
   static const radiusKm = 30;
 
-  /// GiftCoins granted each day — ten Discover opens, and the number is a
-  /// swipe count first. The server pays the same figure from
-  /// `DailyRewards.PremiumDaily`; a contract test holds the two together.
-  static const dailyCoins = 150;
+  /// What premium does to the daily reward: doubles it. The premium slot
+  /// pays exactly what the free slot pays that day, so it is never drawn
+  /// beside a bigger number — the mistake both flat figures made, in
+  /// opposite directions. The server enforces the same rule in
+  /// `DailyRewards.PremiumFor`; a contract test holds the two together.
+  static const rewardMultiplier = 2;
 }
 
 @immutable

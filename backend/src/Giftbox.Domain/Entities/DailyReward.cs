@@ -46,27 +46,30 @@ public static class DailyRewards
     public static readonly IReadOnlyList<int> Free =
         [15, 30, 60, 155, 240, 500, 1000];
 
-    /// <summary>
-    /// The premium slot, every day of the run.
-    /// </summary>
-    /// <remarks>
-    /// Flat rather than climbing: it is the subscription's daily grant, and a
-    /// subscription that pays less on a Tuesday is a subscription somebody has
-    /// to keep track of.
-    /// <para>
-    /// 150 is ten Discover opens a day, and the number was chosen as a swipe
-    /// count rather than a coin count. The first version paid 1000, which
-    /// worked out to eleven times the coins of the identically priced coin
-    /// pack — a subscription that makes the shop it shares a screen with look
-    /// like a scam is underpriced, not generous. Cut on 2026-08-27 with the
-    /// user's sign-off.
-    /// </para>
-    /// </remarks>
-    public const int PremiumDaily = 150;
-
     /// <summary>What the free slot pays on <paramref name="streak"/>.</summary>
     public static int FreeFor(int streak) =>
         Free[Math.Clamp(streak, 1, CycleLength) - 1];
+
+    /// <summary>
+    /// The premium slot: exactly what the free slot pays that day, again.
+    /// </summary>
+    /// <remarks>
+    /// A doubling, not a number — and it became one after two numbers failed
+    /// in opposite directions. A flat 1000 handed the weekly subscription
+    /// eleven times the coins of the identically priced coin pack, which made
+    /// the shop unsellable to anyone who did the division. A flat 150 fixed
+    /// the arithmetic and broke the theatre: the board draws the premium slot
+    /// directly under the free one, and on day seven that put 150 under
+    /// 1000 — the paid slot looking like the consolation prize.
+    /// <para>
+    /// Mirroring the free slot cannot lose that comparison, because it is
+    /// never in one: 15 under 15, 1000 under 1000. The week's premium extra
+    /// is the free track over again — 2000 — which is a quarter of what the
+    /// flat 1000 gave away, and the pitch is one word instead of a figure
+    /// that has to be defended: double.
+    /// </para>
+    /// </remarks>
+    public static int PremiumFor(int streak) => FreeFor(streak);
 
     /// <summary>
     /// Where a run stands, given the last day claimed.

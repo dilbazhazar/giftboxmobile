@@ -90,14 +90,16 @@ void main() {
       }
     });
 
-    test('the daily coins are a placeholder too', () {
+    test('the reward benefit promises a doubling, not a figure', () {
+      // A number in the copy is a number that goes stale the day the reward
+      // track changes; "double" is true whatever the track pays. Both flat
+      // figures this replaced failed — 1000 dwarfed the shop, 150 was dwarfed
+      // by the free slot it was drawn under.
       for (final arb in [tr, en]) {
-        expect(arb['premiumBenefitCoins'], contains('{count}'));
-        expect(
-          arb['premiumBenefitCoins'],
-          isNot(contains('${PremiumBenefit.dailyCoins}')),
-        );
+        expect(arb['premiumBenefitCoins'], isNot(contains('1000')));
+        expect(arb['premiumBenefitCoins'], isNot(contains('150')));
       }
+      expect(PremiumBenefit.rewardMultiplier, 2);
     });
 
     test('both languages carry every premium string', () {

@@ -106,8 +106,14 @@ void main() {
       expect(server, contains('[15, 30, 60, 155, 240, 500, 1000]'));
     });
 
-    test('the premium slot is flat, and the app promises what it pays', () {
-      expect(server, contains('PremiumDaily = ${PremiumBenefit.dailyCoins}'));
+    test('the premium slot mirrors the free one, exactly', () {
+      // The board draws the premium slot directly under the free slot, so
+      // any premium figure smaller than its neighbour reads as the paid tier
+      // losing. Mirroring cannot lose: it is never in a comparison. The
+      // paywall promises a doubling, so the server paying anything other
+      // than the free amount again would make the promise a lie.
+      expect(server, contains('PremiumFor(int streak) => FreeFor(streak)'));
+      expect(PremiumBenefit.rewardMultiplier, 2);
     });
 
     test('a run is seven days', () {

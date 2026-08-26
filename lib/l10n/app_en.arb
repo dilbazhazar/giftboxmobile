@@ -469,15 +469,8 @@
   "premiumBenefitBadgeBody": "Beside your name, everywhere you appear.",
   "premiumBenefitUnlimited": "Unlimited messages and friend requests",
   "premiumBenefitUnlimitedBody": "No daily cap.",
-  "premiumBenefitCoins": "{count} GiftCoins a day",
-  "@premiumBenefitCoins": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "premiumBenefitCoinsBody": "Topped up automatically, every day.",
+  "premiumBenefitCoins": "Double daily rewards",
+  "premiumBenefitCoinsBody": "Every day of the reward run pays out twice.",
   "premiumBenefitVisitors": "See who viewed your profile and who opened your Giftboxes",
   "premiumBenefitVisitorsBody": "With names, and with times.",
   "premiumValueFreeRadius": "1 km",
@@ -491,6 +484,7 @@
   },
   "premiumValueLimited": "5 people a day",
   "premiumValueUnlimited": "Unlimited",
+  "premiumValueSingle": "1×",
   "premiumValueNone": "No",
   "premiumPlanWeekly": "Weekly",
   "premiumPlanMonthly": "Monthly",

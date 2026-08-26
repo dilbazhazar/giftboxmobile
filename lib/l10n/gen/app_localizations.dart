@@ -2123,13 +2123,13 @@ abstract class AppLocalizations {
   /// No description provided for @premiumBenefitCoins.
   ///
   /// In tr, this message translates to:
-  /// **'Günlük {count} GiftCoin'**
-  String premiumBenefitCoins(int count);
+  /// **'Günlük ödüller 2 katı'**
+  String get premiumBenefitCoins;
 
   /// No description provided for @premiumBenefitCoinsBody.
   ///
   /// In tr, this message translates to:
-  /// **'Her gün otomatik yüklenir.'**
+  /// **'GiftCoin Topla\'daki her günün ödülü ikiye katlanır.'**
   String get premiumBenefitCoinsBody;
 
   /// No description provided for @premiumBenefitVisitors.
@@ -2167,6 +2167,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sınırsız'**
   String get premiumValueUnlimited;
+
+  /// No description provided for @premiumValueSingle.
+  ///
+  /// In tr, this message translates to:
+  /// **'1×'**
+  String get premiumValueSingle;
 
   /// No description provided for @premiumValueNone.
   ///

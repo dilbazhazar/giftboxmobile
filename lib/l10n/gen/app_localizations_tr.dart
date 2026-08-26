@@ -1114,12 +1114,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get premiumBenefitUnlimitedBody => 'Günlük sınır yok.';
 
   @override
-  String premiumBenefitCoins(int count) {
-    return 'Günlük $count GiftCoin';
-  }
+  String get premiumBenefitCoins => 'Günlük ödüller 2 katı';
 
   @override
-  String get premiumBenefitCoinsBody => 'Her gün otomatik yüklenir.';
+  String get premiumBenefitCoinsBody =>
+      'GiftCoin Topla\'daki her günün ödülü ikiye katlanır.';
 
   @override
   String get premiumBenefitVisitors =>
@@ -1141,6 +1140,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get premiumValueUnlimited => 'Sınırsız';
+
+  @override
+  String get premiumValueSingle => '1×';
 
   @override
   String get premiumValueNone => 'Yok';
