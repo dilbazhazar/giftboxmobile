@@ -23,6 +23,7 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/premium/presentation/buy_giftcoins_screen.dart';
 import '../../features/premium/presentation/daily_rewards_screen.dart';
 import '../../features/premium/presentation/premium_screen.dart';
+import '../../features/premium/presentation/manage_subscription_screen.dart';
 import '../../features/giftbox/presentation/giftbox_viewers_screen.dart';
 import '../../features/premium/presentation/visitors_screen.dart';
 import '../../features/settings/presentation/profile_settings_screen.dart';
@@ -258,6 +259,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           fullscreenDialog: true,
           child: const PremiumScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.manageSubscription,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ManageSubscriptionScreen(),
       ),
       GoRoute(
         path: AppRoutes.friends,

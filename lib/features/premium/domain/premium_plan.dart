@@ -8,14 +8,31 @@ import 'package:flutter/foundation.dart';
 /// change quietly turns a discount into a lie — so nothing here is written by
 /// hand except the prices themselves.
 enum PremiumPlan {
-  weekly(weeks: 1, price: 99.99),
-  monthly(weeks: 4, price: 299.99),
-  yearly(weeks: 52, price: 1099.99);
+  weekly(weeks: 1, price: 99.99, productId: 'premium_weekly'),
+  monthly(weeks: 4, price: 299.99, productId: 'premium_monthly'),
+  yearly(weeks: 52, price: 1099.99, productId: 'premium_yearly');
 
-  const PremiumPlan({required this.weeks, required this.price});
+  const PremiumPlan({
+    required this.weeks,
+    required this.price,
+    required this.productId,
+  });
 
   /// How long it buys, counted in the yardstick's unit.
   final int weeks;
+
+  /// What App Store Connect calls it. The server holds the same three
+  /// strings, and all three places have to agree character for character — a
+  /// mismatch is not an error anyone sees, it is a purchase that verifies
+  /// and then grants nothing.
+  final String productId;
+
+  static PremiumPlan? byProductId(String id) {
+    for (final plan in values) {
+      if (plan.productId == id) return plan;
+    }
+    return null;
+  }
 
   /// Turkish lira. Mock until the stores are wired: these have to match the
   /// products created in App Store Connect and Play Console exactly, and the

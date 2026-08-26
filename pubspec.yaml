@@ -35,6 +35,14 @@ dependencies:
   # would be paying for a string the phone already knows.
   geocoding: ^3.0.0
 
+  # Money. The store plugin talks to StoreKit; every transaction it hands back
+  # is sent to our server, which verifies Apple's signature before granting
+  # anything — the client is a messenger, never a witness.
+  in_app_purchase: ^3.2.0
+  # For the one link the store rules require us to hand off rather than build:
+  # Apple's own manage-subscriptions page.
+  url_launcher: ^6.3.0
+
   # Media
   cached_network_image: ^3.4.1
   image_picker: ^1.1.2

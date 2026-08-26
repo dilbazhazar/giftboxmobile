@@ -1475,4 +1475,73 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get discoverBack => 'Haritaya dön';
+
+  @override
+  String get manageSubscription => 'Aboneliğimi Yönet';
+
+  @override
+  String get manageSubscriptionTitle => 'Aboneliğin';
+
+  @override
+  String get subscriptionPlanWeekly => 'Haftalık Premium';
+
+  @override
+  String get subscriptionPlanMonthly => 'Aylık Premium';
+
+  @override
+  String get subscriptionPlanYearly => 'Yıllık Premium';
+
+  @override
+  String subscriptionRenews(String date) {
+    return 'Yenilenme: $date';
+  }
+
+  @override
+  String subscriptionEnds(String date) {
+    return 'Bitiş: $date';
+  }
+
+  @override
+  String get subscriptionAutoRenewOn => 'Otomatik yenileme açık';
+
+  @override
+  String get subscriptionAutoRenewOff => 'Otomatik yenileme kapalı';
+
+  @override
+  String get subscriptionSandbox => 'TestFlight (Sandbox) aboneliği';
+
+  @override
+  String get subscriptionNone => 'Aktif aboneliğin yok';
+
+  @override
+  String get subscriptionNoneBody =>
+      'Premium\'a geçtiğinde aboneliğini buradan görebilir ve yönetebilirsin.';
+
+  @override
+  String get subscriptionManageInStore => 'App Store\'da Yönet';
+
+  @override
+  String get subscriptionManageNote =>
+      'İptal, plan değişikliği ve ödeme bilgileri App Store\'da yönetilir. Apple aboneliği bizim değil senin hesabına bağlar; bu yüzden bu düğme seni oraya götürür.';
+
+  @override
+  String get purchaseFailed => 'Satın alma tamamlanamadı';
+
+  @override
+  String get purchaseFailedBody => 'Ödeme alınmadı. Tekrar deneyebilirsin.';
+
+  @override
+  String get purchaseOwnedElsewhere =>
+      'Bu abonelik başka bir Giftbox hesabına bağlı.';
+
+  @override
+  String get restoreDone => 'Satın alımlar geri yüklendi';
+
+  @override
+  String get restoreNothing => 'Geri yüklenecek satın alım bulunamadı';
+
+  @override
+  String coinsCredited(int amount) {
+    return '$amount GiftCoin yüklendi';
+  }
 }

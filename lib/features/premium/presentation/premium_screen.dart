@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/errors/app_exception.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
@@ -52,10 +54,34 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
   }
 
   Future<void> _buy() async {
+    final l10n = AppLocalizations.of(context);
     final controller = ref.read(premiumControllerProvider.notifier);
     AppHaptics.impact();
-    final bought = await controller.purchase();
-    if (bought) AppHaptics.success();
+    try {
+      final bought = await controller.purchase();
+      if (bought) AppHaptics.success();
+    } on AppException catch (e) {
+      if (!mounted) return;
+      // Closing the sheet never lands here — that is a quiet null. This is
+      // the payment going wrong, and "nothing was charged" is the sentence
+      // that matters most in it.
+      AppFeedback.error(
+        context,
+        e.code == AppErrorCodes.purchaseOwnedElsewhere
+            ? l10n.purchaseOwnedElsewhere
+            : l10n.purchaseFailed,
+        description: e.code == AppErrorCodes.purchaseOwnedElsewhere
+            ? null
+            : l10n.purchaseFailedBody,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      AppFeedback.error(
+        context,
+        l10n.purchaseFailed,
+        description: l10n.purchaseFailedBody,
+      );
+    }
   }
 
   Future<void> _restore() async {
@@ -155,6 +181,40 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
                                     busy: state.busy,
                                     onPressed: owned ? null : _buy,
                                   ),
+                                  if (owned) ...[
+                                    const SizedBox(height: AppSpacing.sm),
+                                    // A subscriber landing back on the
+                                    // paywall is looking for the controls,
+                                    // not the pitch. This is the way to them.
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: OutlinedButton.icon(
+                                        onPressed: () => context.push(
+                                          AppRoutes.manageSubscription,
+                                        ),
+                                        icon: const Icon(
+                                          Icons.settings_outlined,
+                                          size: 17,
+                                        ),
+                                        label: Text(l10n.manageSubscription),
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: Colors.white,
+                                          side: const BorderSide(
+                                            color: AppColors.premium,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 13,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(
+                                                  AppRadius.pill,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                   const SizedBox(height: AppSpacing.md),
                                   _RenewNote(text: l10n.premiumRenewNote),
                                   const SizedBox(height: AppSpacing.lg),

@@ -13,9 +13,11 @@ using Giftbox.Application.Messages;
 using Giftbox.Application.Moderation;
 using Giftbox.Application.Notifications;
 using Giftbox.Application.Premium;
+using Giftbox.Application.Purchases;
 using Giftbox.Application.Posts;
 using Giftbox.Application.Users;
 using Giftbox.Infrastructure.Auth;
+using Giftbox.Infrastructure.Apple;
 using Giftbox.Infrastructure.Persistence;
 using Giftbox.Infrastructure.Push;
 using Giftbox.Infrastructure.Storage;
@@ -73,6 +75,7 @@ builder.Services.AddScoped<IProfileViewRepository, ProfileViewRepository>();
 builder.Services.AddScoped<IQuotaRepository, QuotaRepository>();
 builder.Services.AddScoped<IDailyRewardRepository, DailyRewardRepository>();
 builder.Services.AddScoped<IGiftCoinRepository, GiftCoinRepository>();
+builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
 
 // ----------------------------------------------------------------- domain ---
 builder.Services.AddSingleton<IJwtService, JwtService>();
@@ -92,6 +95,9 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<PremiumService>();
 builder.Services.AddScoped<DailyRewardService>();
 builder.Services.AddScoped<DiscoverService>();
+builder.Services.AddScoped<PurchaseService>();
+// Stateless and certificate-pinned; one instance serves every request.
+builder.Services.AddSingleton<IAppleTransactionVerifier, AppleJwsVerifier>();
 // Firebase needs a service account to reach FCM; without one this logs once
 // and does nothing, and the in-app notifications carry on regardless.
 builder.Services.Configure<FirebaseOptions>(
@@ -103,6 +109,7 @@ builder.Services.AddScoped<IPushSender, FirebasePushSender>();
 // and a missed pass costs nothing but a later one.
 builder.Services.AddHostedService<GiftboxExpiryWorker>();
 builder.Services.AddHostedService<MediaCleanupWorker>();
+builder.Services.AddHostedService<PremiumExpiryWorker>();
 
 // Realtime is delivery only; the writes stay on REST.
 builder.Services.AddSignalR();

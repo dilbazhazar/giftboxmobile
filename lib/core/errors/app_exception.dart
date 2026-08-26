@@ -67,6 +67,15 @@ abstract final class AppErrorCodes {
   /// retry, so this is the one balance error worth its own screen.
   static const giftCoinsInsufficient = 'GIFTCOINS_INSUFFICIENT';
 
+  /// The receipt did not verify, or named a product the store has never
+  /// heard of. Both are dead ends the user cannot retry out of.
+  static const purchaseInvalid = 'PURCHASE_INVALID';
+  static const purchaseUnknownProduct = 'PURCHASE_UNKNOWN_PRODUCT';
+
+  /// The same Apple subscription restored onto a different Giftbox account.
+  /// First claim wins.
+  static const purchaseOwnedElsewhere = 'PURCHASE_OWNED_ELSEWHERE';
+
   /// Discover was asked for something the map already reaches. Only ever a
   /// stale card in somebody's hand; the app re-deals rather than explaining.
   static const discoverTooClose = 'DISCOVER_TOO_CLOSE';

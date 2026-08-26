@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Giftbox.Domain.Entities;
 
 namespace Giftbox.Application.Abstractions;
@@ -94,6 +95,44 @@ public interface IGiftCoinRepository
     Task StampBalanceAsync(Guid entryId, int balance, CancellationToken ct);
 
     Task<int> BalanceAsync(Guid userId, CancellationToken ct);
+}
+
+/// <summary>
+/// Proves a StoreKit payload is Apple's, or refuses it.
+/// </summary>
+/// <remarks>
+/// An interface because the proof lives in Infrastructure with the pinned
+/// certificate, and the purchase logic must not care how the proving is done —
+/// only that a payload either carries Apple's signature or does not exist.
+/// </remarks>
+public interface IAppleTransactionVerifier
+{
+    JsonDocument? Verify(string jws);
+}
+
+public interface ISubscriptionRepository
+{
+    Task<Subscription?> FindByOriginalTransactionIdAsync(
+        string originalTransactionId,
+        CancellationToken ct);
+
+    /// <summary>The row whose paid period reaches furthest, if any.</summary>
+    Task<Subscription?> LatestForUserAsync(Guid userId, CancellationToken ct);
+
+    Task AddAsync(Subscription subscription, CancellationToken ct);
+
+    /// <summary>
+    /// People still flagged premium whose every subscription has been over
+    /// for longer than the grace period. The worker's read.
+    /// </summary>
+    /// <remarks>
+    /// Only accounts that have subscription rows at all: premium granted by
+    /// hand for testing has no row, and the worker has no business revoking
+    /// what it did not grant.
+    /// </remarks>
+    Task<IReadOnlyList<User>> ExpiredPremiumAsync(
+        DateTimeOffset expiredBefore,
+        CancellationToken ct);
 }
 
 public interface IUserRepository

@@ -12,6 +12,7 @@ import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/giftcoin.dart';
 import '../../../core/widgets/tracing_border.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../data/store_service.dart';
 import '../data/visitors_repository.dart';
 import '../domain/coin_pack.dart';
 
@@ -58,27 +59,71 @@ class _BuyGiftCoinsScreenState extends ConsumerState<BuyGiftCoinsScreen>
     if (_busy != null) return;
     AppHaptics.impact();
     setState(() => _busy = pack);
-
-    // Mock. The real one hands pack.productId to in_app_purchase, waits for
-    // the platform, sends the receipt to the server and re-reads the balance —
-    // the coins are credited there, never here, because a client that can add
-    // to its own balance is a client that will.
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
-
-    setState(() => _busy = null);
     final l10n = AppLocalizations.of(context);
-    AppFeedback.info(
-      context,
-      l10n.purchaseSoon,
-      description: l10n.purchaseSoonBody,
-    );
+
+    // Where no store can exist — the desktop, a bare emulator — the shop
+    // stays closed rather than pretending. The coins are credited on the
+    // server, never here, because a client that can add to its own balance
+    // is a client that will.
+    final hasStore = await ref
+        .read(storeAvailableProvider.future)
+        .catchError((_) => false);
+    if (!hasStore) {
+      if (!mounted) return;
+      setState(() => _busy = null);
+      AppFeedback.info(
+        context,
+        l10n.purchaseSoon,
+        description: l10n.purchaseSoonBody,
+      );
+      return;
+    }
+
+    try {
+      final outcome = await ref
+          .read(storeServiceProvider)
+          .buy(pack.productId, consumable: true);
+      if (!mounted) return;
+      setState(() => _busy = null);
+
+      // Null is the sheet being closed. Zero credited on success is a
+      // transaction the ledger had already paid — routine after a restore.
+      if (outcome != null && outcome.coinsCredited > 0) {
+        AppHaptics.success();
+        AppFeedback.success(context, l10n.coinsCredited(outcome.coinsCredited));
+      }
+      ref.invalidate(dailyRewardsProvider);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = null);
+      AppFeedback.error(
+        context,
+        l10n.purchaseFailed,
+        description: l10n.purchaseFailedBody,
+      );
+    }
   }
 
   Future<void> _restore() async {
     AppHaptics.tap();
     final l10n = AppLocalizations.of(context);
-    AppFeedback.info(context, l10n.purchaseSoon);
+
+    final hasStore = await ref
+        .read(storeAvailableProvider.future)
+        .catchError((_) => false);
+    if (!hasStore) {
+      if (!mounted) return;
+      AppFeedback.info(context, l10n.purchaseSoon);
+      return;
+    }
+
+    final found = await ref.read(storeServiceProvider).restore();
+    if (!mounted) return;
+    ref.invalidate(dailyRewardsProvider);
+    AppFeedback.info(
+      context,
+      found > 0 ? l10n.restoreDone : l10n.restoreNothing,
+    );
   }
 
   @override

@@ -2719,6 +2719,126 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Haritaya dön'**
   String get discoverBack;
+
+  /// No description provided for @manageSubscription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aboneliğimi Yönet'**
+  String get manageSubscription;
+
+  /// No description provided for @manageSubscriptionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aboneliğin'**
+  String get manageSubscriptionTitle;
+
+  /// No description provided for @subscriptionPlanWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık Premium'**
+  String get subscriptionPlanWeekly;
+
+  /// No description provided for @subscriptionPlanMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık Premium'**
+  String get subscriptionPlanMonthly;
+
+  /// No description provided for @subscriptionPlanYearly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık Premium'**
+  String get subscriptionPlanYearly;
+
+  /// No description provided for @subscriptionRenews.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenilenme: {date}'**
+  String subscriptionRenews(String date);
+
+  /// No description provided for @subscriptionEnds.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş: {date}'**
+  String subscriptionEnds(String date);
+
+  /// No description provided for @subscriptionAutoRenewOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik yenileme açık'**
+  String get subscriptionAutoRenewOn;
+
+  /// No description provided for @subscriptionAutoRenewOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik yenileme kapalı'**
+  String get subscriptionAutoRenewOff;
+
+  /// No description provided for @subscriptionSandbox.
+  ///
+  /// In tr, this message translates to:
+  /// **'TestFlight (Sandbox) aboneliği'**
+  String get subscriptionSandbox;
+
+  /// No description provided for @subscriptionNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif aboneliğin yok'**
+  String get subscriptionNone;
+
+  /// No description provided for @subscriptionNoneBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Premium\'a geçtiğinde aboneliğini buradan görebilir ve yönetebilirsin.'**
+  String get subscriptionNoneBody;
+
+  /// No description provided for @subscriptionManageInStore.
+  ///
+  /// In tr, this message translates to:
+  /// **'App Store\'da Yönet'**
+  String get subscriptionManageInStore;
+
+  /// No description provided for @subscriptionManageNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal, plan değişikliği ve ödeme bilgileri App Store\'da yönetilir. Apple aboneliği bizim değil senin hesabına bağlar; bu yüzden bu düğme seni oraya götürür.'**
+  String get subscriptionManageNote;
+
+  /// No description provided for @purchaseFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alma tamamlanamadı'**
+  String get purchaseFailed;
+
+  /// No description provided for @purchaseFailedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödeme alınmadı. Tekrar deneyebilirsin.'**
+  String get purchaseFailedBody;
+
+  /// No description provided for @purchaseOwnedElsewhere.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu abonelik başka bir Giftbox hesabına bağlı.'**
+  String get purchaseOwnedElsewhere;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alımlar geri yüklendi'**
+  String get restoreDone;
+
+  /// No description provided for @restoreNothing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri yüklenecek satın alım bulunamadı'**
+  String get restoreNothing;
+
+  /// No description provided for @coinsCredited.
+  ///
+  /// In tr, this message translates to:
+  /// **'{amount} GiftCoin yüklendi'**
+  String coinsCredited(int amount);
 }
 
 class _AppLocalizationsDelegate

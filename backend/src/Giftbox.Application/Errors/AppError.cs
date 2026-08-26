@@ -57,6 +57,13 @@ public static class ErrorCodes
     public const string GenderRequired = "GENDER_REQUIRED";
 
     public const string GiftCoinsInsufficient = "GIFTCOINS_INSUFFICIENT";
+
+    // One code for every way a receipt can fail to verify, on purpose: a
+    // server that says which check a forgery failed is a debugging aid for
+    // the forger.
+    public const string PurchaseInvalid = "PURCHASE_INVALID";
+    public const string PurchaseUnknownProduct = "PURCHASE_UNKNOWN_PRODUCT";
+    public const string PurchaseOwnedElsewhere = "PURCHASE_OWNED_ELSEWHERE";
     public const string DiscoverNoneLeft = "DISCOVER_NONE_LEFT";
     public const string DiscoverTooClose = "DISCOVER_TOO_CLOSE";
 

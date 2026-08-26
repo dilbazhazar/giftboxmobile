@@ -23,6 +23,17 @@ public enum GiftCoinReason
     DiscoverOpen,
 
     /// <summary>
+    /// Bought, with money, through the store.
+    /// </summary>
+    /// <remarks>
+    /// The subject is a Guid derived deterministically from Apple's
+    /// transaction id, which is what makes crediting idempotent: however many
+    /// times the same receipt is submitted — a retry, a restore, a second
+    /// device — the unique index sees the same subject and pays once.
+    /// </remarks>
+    Purchase,
+
+    /// <summary>
     /// Put there by hand, by us.
     /// </summary>
     /// <remarks>

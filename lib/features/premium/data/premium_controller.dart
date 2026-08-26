@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/presentation/auth_controller.dart';
 import '../domain/premium_plan.dart';
+import 'store_service.dart';
 
 /// Where the app stands on premium.
 ///
@@ -70,20 +71,46 @@ class PremiumController extends StateNotifier<PremiumState> {
 
   /// Buy the selected plan.
   ///
-  /// Mock: waits long enough to look like a store sheet and then says yes.
-  /// The real one will hand the plan's product id to `in_app_purchase`, wait
-  /// for the platform to answer, send the receipt to the server and re-read
-  /// the user — at which point `mockGranted` disappears and `isPremium` is
-  /// simply what the server said.
+  /// Through the store when there is one: the sheet, the payment and the
+  /// signed transaction are Apple's, the verification is our server's, and
+  /// `isPremium` afterwards is simply what the server said. Where no store
+  /// can exist — the desktop, a bare emulator — the mock stands in so the
+  /// screens stay walkable, and `mockGranted` marks how the grant happened.
   Future<bool> purchase() async {
     if (state.busy) return false;
     state = state.copyWith(busy: true);
 
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return false;
+    final store = _ref.read(storeServiceProvider);
+    final hasStore =
+        await _ref.read(storeAvailableProvider.future).catchError((_) => false);
 
-    state = state.copyWith(busy: false, mockGranted: true, justPurchased: true);
-    return true;
+    if (!hasStore) {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      if (!mounted) return false;
+      state = state.copyWith(
+        busy: false,
+        mockGranted: true,
+        justPurchased: true,
+      );
+      return true;
+    }
+
+    try {
+      final outcome = await store.buy(
+        state.plan.productId,
+        consumable: false,
+      );
+      if (!mounted) return false;
+
+      // Null is the person closing the sheet — a decision, not a failure.
+      final granted = outcome?.premium ?? false;
+      state = state.copyWith(busy: false, justPurchased: granted);
+      return granted;
+    } catch (_) {
+      if (!mounted) return false;
+      state = state.copyWith(busy: false);
+      rethrow;
+    }
   }
 
   /// Bring back a subscription bought on another device or before a reinstall.
@@ -94,12 +121,27 @@ class PremiumController extends StateNotifier<PremiumState> {
     if (state.busy) return false;
     state = state.copyWith(busy: true);
 
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return false;
+    final hasStore =
+        await _ref.read(storeAvailableProvider.future).catchError((_) => false);
 
-    // Nothing to find until there is a store to ask.
-    state = state.copyWith(busy: false);
-    return state.mockGranted;
+    if (!hasStore) {
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      if (!mounted) return false;
+      state = state.copyWith(busy: false);
+      return state.mockGranted;
+    }
+
+    try {
+      final found = await _ref.read(storeServiceProvider).restore();
+      if (!mounted) return false;
+      state = state.copyWith(busy: false);
+      return found > 0 ||
+          (_ref.read(currentUserProvider)?.isPremium ?? false);
+    } catch (_) {
+      if (!mounted) return false;
+      state = state.copyWith(busy: false);
+      rethrow;
+    }
   }
 
   void celebrationShown() {

@@ -28,6 +28,7 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<QuotaUsage> QuotaUsages => Set<QuotaUsage>();
     public DbSet<DailyReward> DailyRewards => Set<DailyReward>();
     public DbSet<GiftCoinEntry> GiftCoinEntries => Set<GiftCoinEntry>();
+    public DbSet<Subscription> Subscriptions => Set<Subscription>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -313,6 +314,28 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.HasOne(r => r.User)
                 .WithMany()
                 .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Subscription>(entity =>
+        {
+            entity.ToTable("subscriptions");
+            entity.HasKey(s => s.Id);
+
+            entity.Property(s => s.OriginalTransactionId)
+                .HasMaxLength(64)
+                .IsRequired();
+            entity.Property(s => s.ProductId).HasMaxLength(64).IsRequired();
+            entity.Property(s => s.Environment).HasMaxLength(16).IsRequired();
+
+            // One row per subscription at Apple, however many devices,
+            // restores or renewals talk about it.
+            entity.HasIndex(s => s.OriginalTransactionId).IsUnique();
+            entity.HasIndex(s => s.UserId);
+
+            entity.HasOne(s => s.User)
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

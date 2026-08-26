@@ -734,5 +734,46 @@
   },
   "reportReasonMisleadingGender": "Misleading gender",
   "reportReasonCopyright": "Copyright infringement",
-  "discoverBack": "Back to the map"
+  "discoverBack": "Back to the map",
+  "manageSubscription": "Manage my subscription",
+  "manageSubscriptionTitle": "Your subscription",
+  "subscriptionPlanWeekly": "Premium Weekly",
+  "subscriptionPlanMonthly": "Premium Monthly",
+  "subscriptionPlanYearly": "Premium Yearly",
+  "subscriptionRenews": "Renews: {date}",
+  "@subscriptionRenews": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEnds": "Ends: {date}",
+  "@subscriptionEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRenewOn": "Auto-renew is on",
+  "subscriptionAutoRenewOff": "Auto-renew is off",
+  "subscriptionSandbox": "TestFlight (sandbox) subscription",
+  "subscriptionNone": "No active subscription",
+  "subscriptionNoneBody": "When you go premium, this is where you will see and manage it.",
+  "subscriptionManageInStore": "Manage in the App Store",
+  "subscriptionManageNote": "Cancelling, changing plan and payment details are managed in the App Store. Apple ties the subscription to your account, not ours — which is why this button takes you there.",
+  "purchaseFailed": "The purchase did not complete",
+  "purchaseFailedBody": "Nothing was charged. You can try again.",
+  "purchaseOwnedElsewhere": "This subscription belongs to another Giftbox account.",
+  "restoreDone": "Purchases restored",
+  "restoreNothing": "Nothing to restore was found",
+  "coinsCredited": "{amount} GiftCoins added",
+  "@coinsCredited": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  }
 }

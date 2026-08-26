@@ -1474,4 +1474,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverBack => 'Back to the map';
+
+  @override
+  String get manageSubscription => 'Manage my subscription';
+
+  @override
+  String get manageSubscriptionTitle => 'Your subscription';
+
+  @override
+  String get subscriptionPlanWeekly => 'Premium Weekly';
+
+  @override
+  String get subscriptionPlanMonthly => 'Premium Monthly';
+
+  @override
+  String get subscriptionPlanYearly => 'Premium Yearly';
+
+  @override
+  String subscriptionRenews(String date) {
+    return 'Renews: $date';
+  }
+
+  @override
+  String subscriptionEnds(String date) {
+    return 'Ends: $date';
+  }
+
+  @override
+  String get subscriptionAutoRenewOn => 'Auto-renew is on';
+
+  @override
+  String get subscriptionAutoRenewOff => 'Auto-renew is off';
+
+  @override
+  String get subscriptionSandbox => 'TestFlight (sandbox) subscription';
+
+  @override
+  String get subscriptionNone => 'No active subscription';
+
+  @override
+  String get subscriptionNoneBody =>
+      'When you go premium, this is where you will see and manage it.';
+
+  @override
+  String get subscriptionManageInStore => 'Manage in the App Store';
+
+  @override
+  String get subscriptionManageNote =>
+      'Cancelling, changing plan and payment details are managed in the App Store. Apple ties the subscription to your account, not ours — which is why this button takes you there.';
+
+  @override
+  String get purchaseFailed => 'The purchase did not complete';
+
+  @override
+  String get purchaseFailedBody => 'Nothing was charged. You can try again.';
+
+  @override
+  String get purchaseOwnedElsewhere =>
+      'This subscription belongs to another Giftbox account.';
+
+  @override
+  String get restoreDone => 'Purchases restored';
+
+  @override
+  String get restoreNothing => 'Nothing to restore was found';
+
+  @override
+  String coinsCredited(int amount) {
+    return '$amount GiftCoins added';
+  }
 }

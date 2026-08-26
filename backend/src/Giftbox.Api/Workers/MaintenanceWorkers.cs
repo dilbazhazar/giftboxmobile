@@ -141,3 +141,51 @@ public sealed class MediaCleanupWorker(
         _logger.LogInformation("Reclaimed {Count} media", removed);
     }
 }
+
+/// <summary>
+/// Takes premium away from accounts whose subscription has run out.
+/// </summary>
+/// <remarks>
+/// The backstop, not the mechanism. Renewals and cancellations normally
+/// arrive as App Store server notifications and are applied on the spot; this
+/// exists for the notification that never came — an outage on either side, a
+/// subscription that lapsed while the endpoint was misconfigured. It waits
+/// out <see cref="PurchaseService.Grace"/> past expiry because Apple retries
+/// failed renewals for days, and revoking access faster than Apple gives up
+/// on collecting would punish a flaky card harder than Apple does.
+/// <para>
+/// It only ever touches accounts that have subscription rows. Premium set by
+/// hand for testing has none, and the worker has no business revoking what
+/// it never granted.
+/// </para>
+/// </remarks>
+public sealed class PremiumExpiryWorker(
+    IServiceProvider services,
+    ILogger<PremiumExpiryWorker> logger)
+    : PeriodicWorker(services, logger, TimeSpan.FromHours(1))
+{
+    private readonly ILogger<PremiumExpiryWorker> _logger = logger;
+
+    protected override async Task RunAsync(
+        IServiceProvider scope,
+        CancellationToken ct)
+    {
+        var subscriptions = scope.GetRequiredService<ISubscriptionRepository>();
+        var unitOfWork = scope.GetRequiredService<IUnitOfWork>();
+
+        var lapsed = await subscriptions.ExpiredPremiumAsync(
+            DateTimeOffset.UtcNow - Giftbox.Application.Purchases.PurchaseService.Grace,
+            ct);
+
+        if (lapsed.Count == 0) return;
+
+        foreach (var user in lapsed)
+        {
+            user.IsPremium = false;
+            user.UpdatedAt = DateTimeOffset.UtcNow;
+        }
+
+        await unitOfWork.SaveChangesAsync(ct);
+        _logger.LogInformation("Premium lapsed for {Count} accounts", lapsed.Count);
+    }
+}

@@ -31,6 +31,10 @@ abstract final class AppRoutes {
   static const friendCode = '/profile/friend-code';
   static const premium = '/premium';
 
+  /// The subscription, as the server knows it, and the door to Apple's
+  /// controls. TestFlight's sandbox subscriptions show here too.
+  static const manageSubscription = '/premium/manage';
+
   /// The seven-day run. Its own screen rather than a sheet, because it is
   /// a board and a board needs room.
   static const dailyRewards = '/rewards';

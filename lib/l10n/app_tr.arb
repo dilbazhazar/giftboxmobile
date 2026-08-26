@@ -734,5 +734,46 @@
   },
   "reportReasonMisleadingGender": "Yanıltıcı cinsiyet tercihi",
   "reportReasonCopyright": "Telif hakkı ihlali",
-  "discoverBack": "Haritaya dön"
+  "discoverBack": "Haritaya dön",
+  "manageSubscription": "Aboneliğimi Yönet",
+  "manageSubscriptionTitle": "Aboneliğin",
+  "subscriptionPlanWeekly": "Haftalık Premium",
+  "subscriptionPlanMonthly": "Aylık Premium",
+  "subscriptionPlanYearly": "Yıllık Premium",
+  "subscriptionRenews": "Yenilenme: {date}",
+  "@subscriptionRenews": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEnds": "Bitiş: {date}",
+  "@subscriptionEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRenewOn": "Otomatik yenileme açık",
+  "subscriptionAutoRenewOff": "Otomatik yenileme kapalı",
+  "subscriptionSandbox": "TestFlight (Sandbox) aboneliği",
+  "subscriptionNone": "Aktif aboneliğin yok",
+  "subscriptionNoneBody": "Premium'a geçtiğinde aboneliğini buradan görebilir ve yönetebilirsin.",
+  "subscriptionManageInStore": "App Store'da Yönet",
+  "subscriptionManageNote": "İptal, plan değişikliği ve ödeme bilgileri App Store'da yönetilir. Apple aboneliği bizim değil senin hesabına bağlar; bu yüzden bu düğme seni oraya götürür.",
+  "purchaseFailed": "Satın alma tamamlanamadı",
+  "purchaseFailedBody": "Ödeme alınmadı. Tekrar deneyebilirsin.",
+  "purchaseOwnedElsewhere": "Bu abonelik başka bir Giftbox hesabına bağlı.",
+  "restoreDone": "Satın alımlar geri yüklendi",
+  "restoreNothing": "Geri yüklenecek satın alım bulunamadı",
+  "coinsCredited": "{amount} GiftCoin yüklendi",
+  "@coinsCredited": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  }
 }

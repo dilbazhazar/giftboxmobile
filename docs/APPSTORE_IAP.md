@@ -1,0 +1,133 @@
+# App Store satın almaları — kurulum
+
+Kodun iki yakası hazır: uygulama StoreKit 2 ile satın alıyor, sunucu Apple'ın
+imzasını doğrulayıp hakkı veriyor (`backend/ops` değil, canlıda). Bu belge
+**yalnızca sizin yapabileceğiniz** kısmı anlatıyor — App Store Connect'e
+benim erişimim yok ve olamaz; giriş, 2FA ve sözleşme imzası hesap sahibinindir.
+
+Sıra önemli. Ürünler sözleşme imzalanmadan **sandbox'ta bile** çalışmaz.
+
+---
+
+## 1 · Sözleşme (bir kez)
+
+App Store Connect → **Business** (eski adıyla Agreements, Tax, and Banking):
+
+1. **Paid Apps** sözleşmesini imzala.
+2. Banka hesabını ve vergi bilgilerini gir. Onay birkaç gün sürebilir;
+   ürünleri beklemeden oluşturabilirsin ama sözleşme "Active" olana kadar
+   satın alma denemeleri ürün bulamaz.
+
+## 2 · Abonelikler
+
+App Store Connect → uygulama → **Monetization → Subscriptions**:
+
+1. Bir **Subscription Group** oluştur — adı `Premium` olsun (grup adı
+   kullanıcıya App Store'un yönet sayfasında görünür).
+2. Grubun içine üç abonelik ekle. **Product ID'ler harfi harfine şöyle
+   olmalı** — kod ve sunucu bu üç dizeyi bekliyor, bir harf farkı "doğrulanan
+   ama hiçbir şey vermeyen satın alma" demek:
+
+   | Product ID        | Süre    | Fiyat (₺)  | Referans adı     |
+   |-------------------|---------|-----------|------------------|
+   | `premium_weekly`  | 1 hafta | 99,99     | Premium Weekly   |
+   | `premium_monthly` | 1 ay    | 299,99    | Premium Monthly  |
+   | `premium_yearly`  | 1 yıl   | 1.099,99  | Premium Yearly   |
+
+3. Her birine en az bir yerelleştirme (Türkçe ad + açıklama) ve fiyat gir.
+   Fiyatı Türkiye vitrini için yukarıdaki değere sabitle; diğer ülkeleri
+   Apple'ın önerdiği eşiklere bırakabilirsin.
+4. Üçünün de durumu "Ready to Submit" olmalı.
+
+> Uygulamadaki ekran fiyatı şimdilik koddan gösteriyor. Mağaza bağlandığında
+> gösterilen fiyatın mağazadan okunması gerekecek (yerelleştirme ve vergiyi
+> yalnızca mağaza bilir) — ürünler oluşup ilk gerçek sorgu çalışınca o geçişi
+> yaparız.
+
+## 3 · GiftCoin paketleri
+
+Aynı yerde **In-App Purchases → Consumable** olarak dört ürün:
+
+| Product ID       | Coin | Fiyat (₺) |
+|------------------|------|-----------|
+| `giftcoins_180`  | 180  | 29,99     |
+| `giftcoins_300`  | 300  | 49,99     |
+| `giftcoins_500`  | 500  | 79,99     |
+| `giftcoins_1000` | 1000 | 119,99    |
+
+Sunucu her ürünün kaç coin verdiğini kendi tablosundan okur
+(`StoreProducts.CoinPacks`); mağazadaki ID'ler buradakiyle aynı olduğu sürece
+miktarlar doğru iner. Bir testimiz iki tablonun uyumunu kilitliyor.
+
+## 4 · Sunucu bildirimleri (kritik)
+
+Yenileme, iptal ve iade uygulama kapalıyken olur; sunucu bunları Apple'ın
+bildirimlerinden öğrenir. Bunu bağlamazsan abonelik ilk aydan sonra sessizce
+"süresi doldu"ya düşer.
+
+App Store Connect → uygulama → **App Information → App Store Server
+Notifications**:
+
+- **Version 2** seç.
+- **Production Server URL** ve **Sandbox Server URL** — ikisine de aynı
+  adres:
+
+  ```
+  https://backend-cti.dropgiftbox.com/api/v1/purchases/apple/notifications
+  ```
+
+- Kaydettikten sonra **Send Test Notification**'a bas. Sunucu loglarında
+  `App Store notification TEST` satırı görünmeli:
+
+  ```
+  ssh giftbox 'docker logs giftbox-api-1 --since 5m 2>&1 | grep "App Store"'
+  ```
+
+Uç nokta anonimdir ve bunun bilinçli olduğu koda yazılmıştır: Apple bizim
+jetonumuzu taşımaz, kimlik payload'un kendi imzasıdır ve doğrulanmayan her
+şey 401 alır.
+
+## 5 · Sandbox test hesabı
+
+**Users and Access → Sandbox → Test Accounts** → yeni bir test Apple ID'si
+oluştur (gerçek e-posta gerekmez, `+` alias yeterli).
+
+Cihazda: **Ayarlar → App Store → Sandbox Account** kısmına bu hesabı gir.
+TestFlight derlemesi satın almaları otomatik olarak sandbox'a yönlendirir —
+gerçek kart, gerçek para yok. Sandbox'ta süreler kısalır: 1 hafta ≈ 3 dakika,
+1 ay ≈ 5 dakika, 1 yıl ≈ 1 saat; yani yenilemeyi ve bitişi bir öğleden sonra
+test edebilirsin.
+
+Uygulamadaki "Aboneliğin" ekranı sandbox aboneliğini `TestFlight (Sandbox)`
+etiketiyle gösterir — hangi dünyada olduğun hep belli.
+
+## 6 · Doğrulama listesi
+
+Ürünler + sözleşme hazır olduktan sonra, TestFlight derlemesiyle:
+
+1. Premium ekranı → plan seç → satın al → Apple'ın sandbox sayfası açılır →
+   onayla → kutlama animasyonu → profil rozet kazanır.
+2. `Aboneliğimi Yönet` → plan, yenileme tarihi ve sandbox etiketi görünür;
+   "App Store'da Yönet" Apple'ın sayfasını açar.
+3. GiftCoin ekranından paket al → bakiye sunucudan güncellenir; makbuz
+   `giftcoin_entries` tablosuna `Purchase` satırı düşer.
+4. Uygulamayı sil → kur → giriş yap → "Satın alımları geri yükle" →
+   premium geri gelir, coin'ler **ikinci kez inmez** (defter aynı işlemi
+   tanır).
+5. Sandbox aboneliğinin bitmesini bekle (dakikalar) → sunucu bildirimi
+   loglarda → premium düşer.
+
+---
+
+## Kodun tarafı (bilgi için — yapılacak bir şey yok)
+
+- **Doğrulama:** sunucu, cihazın gönderdiği StoreKit 2 JWS'ini Apple'ın
+  köküne sabitlenmiş zincirle doğrular. API anahtarı, paylaşılan sır yok;
+  Apple'ın imzasını Apple'dan başkası üretemez.
+- **Hak:** `IsPremium` yalnızca doğrulanmış işlemle açılır, süre + 16 saat
+  tolerans bitince saatlik işçi kapatır. Elle verilmiş premium'a (test
+  hesapları) işçi dokunmaz — abonelik satırı olmayan hesabı tanımaz.
+- **Coin:** her Apple işlemi deftere tek satır düşer; aynı makbuz kaç kez
+  gönderilirse gönderilsin bir kez öder.
+- **Çakışma:** aynı Apple aboneliği ikinci bir Giftbox hesabında geri
+  yüklenirse `PURCHASE_OWNED_ELSEWHERE` — ilk sahip kazanır.
