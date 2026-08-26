@@ -122,14 +122,14 @@ void main() {
       // the conversion pressure, not a bug: with back-pay the smart move is
       // always to wait for day seven, and nobody subscribes early for a
       // benefit that waiting hands them anyway.
-      expect(
-        server,
-        contains('me.IsPremium ? DailyRewards.PremiumFor(streak) : 0'),
-        reason: 'premium must be read at the moment of the claim',
-      );
       final serviceFile = File(
         'backend/src/Giftbox.Application/Premium/DailyRewardService.cs',
       ).readAsStringSync();
+      expect(
+        serviceFile,
+        contains('me.IsPremium ? DailyRewards.PremiumFor(streak) : 0'),
+        reason: 'premium must be read at the moment of the claim',
+      );
       expect(
         serviceFile,
         isNot(contains('ExecuteUpdate')),
