@@ -19,7 +19,7 @@ definitions:
   # Aynı sürümleri her iş akışında tekrar yazmamak için. Flutter 3.35.2:
   # pubspec `sdk: ^3.9.0` diyor, yani Dart 3.9, yani Flutter 3.35.x.
   flutter_versions: &flutter_versions
-    flutter: 3.35.2
+    flutter: 3.47.1
     xcode: 26.2
     cocoapods: default
 
@@ -264,7 +264,7 @@ workflows:
     environment:
       groups:
         - giftbox_keys
-      flutter: 3.35.2
+      flutter: 3.47.1
       java: 17
     scripts:
       - *pub_get
@@ -286,7 +286,7 @@ workflows:
     instance_type: linux_x2
     max_build_duration: 20
     environment:
-      flutter: 3.35.2
+      flutter: 3.47.1
       java: 17
     triggering:
       events:
