@@ -88,8 +88,10 @@ enum PremiumBenefit {
   /// mean changing every language.
   static const radiusKm = 30;
 
-  /// GiftCoins granted each day.
-  static const dailyCoins = 1000;
+  /// GiftCoins granted each day — ten Discover opens, and the number is a
+  /// swipe count first. The server pays the same figure from
+  /// `DailyRewards.PremiumDaily`; a contract test holds the two together.
+  static const dailyCoins = 150;
 }
 
 @immutable

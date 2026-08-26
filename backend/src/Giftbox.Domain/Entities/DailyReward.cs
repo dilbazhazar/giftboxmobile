@@ -53,8 +53,16 @@ public static class DailyRewards
     /// Flat rather than climbing: it is the subscription's daily grant, and a
     /// subscription that pays less on a Tuesday is a subscription somebody has
     /// to keep track of.
+    /// <para>
+    /// 150 is ten Discover opens a day, and the number was chosen as a swipe
+    /// count rather than a coin count. The first version paid 1000, which
+    /// worked out to eleven times the coins of the identically priced coin
+    /// pack — a subscription that makes the shop it shares a screen with look
+    /// like a scam is underpriced, not generous. Cut on 2026-08-27 with the
+    /// user's sign-off.
+    /// </para>
     /// </remarks>
-    public const int PremiumDaily = 1000;
+    public const int PremiumDaily = 150;
 
     /// <summary>What the free slot pays on <paramref name="streak"/>.</summary>
     public static int FreeFor(int streak) =>

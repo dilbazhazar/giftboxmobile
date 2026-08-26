@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:giftbox/core/widgets/giftcoin.dart';
 import 'package:giftbox/features/premium/domain/coin_pack.dart';
 import 'package:giftbox/features/premium/domain/daily_reward.dart';
+import 'package:giftbox/features/premium/domain/premium_plan.dart';
 
 /// The run, and what the app is allowed to know about it.
 ///
@@ -105,8 +106,8 @@ void main() {
       expect(server, contains('[15, 30, 60, 155, 240, 500, 1000]'));
     });
 
-    test('the premium slot is flat', () {
-      expect(server, contains('PremiumDaily = 1000'));
+    test('the premium slot is flat, and the app promises what it pays', () {
+      expect(server, contains('PremiumDaily = ${PremiumBenefit.dailyCoins}'));
     });
 
     test('a run is seven days', () {
