@@ -57,10 +57,15 @@ Aynı yerde **In-App Purchases → Consumable** olarak dört ürün:
 | Product ID           | Coin | Açılış | Fiyat (₺) |
 |----------------------|------|--------|-----------|
 | `giftbox_coins_150`  | 150  | 10     | 29,99     |
-| `giftbox_coins_300`  | 300  | 20     | 54,99     |
+| `giftbox_coinss_300` | 300  | 20     | 54,99     |
 | `giftbox_coins_600`  | 600  | 40     | 99,99     |
 | `giftbox_coins_1500` | 1500 | 100    | 199,99    |
 
+> **`giftbox_coinss_300`'deki çift s yazım hatası değildir, düzeltmeyin.**
+> Temiz kimlik ASC'de oluşturulup yanlışlıkla silindi; Apple harcanan
+> kimliği bir daha vermez. Kimlik kullanıcıya görünmez — tek zarar yolu,
+> birinin "düzeltip" canlı ürünün bağlantısını koparmasıdır.
+>
 > Miktarlar bilerek 15'in (bir Keşfet açılışının) katı: paket sıfırda biter,
 > dipte harcanamayan kırıntı kalmaz. Fiyat merdiveni açılış başına
 > 3,00 → 2,75 → 2,50 → 2,00 ₺ — her büyük paket kesin olarak daha avantajlı.

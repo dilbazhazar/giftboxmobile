@@ -43,13 +43,22 @@ enum CoinPack {
 
   String get asset => 'assets/brand/coins/$art.png';
 
-  /// What the store will call it. Written down now so the products can be
-  /// created against something rather than invented twice.
+  /// What the store actually calls it — which is not always what the
+  /// pattern says it should.
   ///
   /// App-prefixed like the subscriptions: Apple treats product ids as spent
   /// for ever once used anywhere in the account, so a name another app has
   /// touched is a name this one can never have.
-  String get productId => 'giftbox_coins_$coins';
+  ///
+  /// The double s in the 300 pack is NOT a typo and must never be "fixed".
+  /// The clean id was created in App Store Connect, deleted by mistake, and
+  /// is now spent for ever — the same rule that forced the prefix. The id is
+  /// invisible to users; the only way it can hurt anybody is if somebody
+  /// tidies it here and silently disconnects the live product.
+  String get productId => switch (this) {
+    CoinPack.medium => 'giftbox_coinss_300',
+    _ => 'giftbox_coins_$coins',
+  };
 
   /// How much better value than the smallest bag, 0–1.
   ///

@@ -98,7 +98,11 @@ public static class StoreProducts
             // Multiples of the Discover swipe price, so a spent-down pack
             // ends at zero rather than at a stranded remainder.
             ["giftbox_coins_150"] = 150,
-            ["giftbox_coins_300"] = 300,
+            // The double s is not a typo and must never be "fixed": the
+            // clean id was created in App Store Connect, deleted by mistake,
+            // and Apple never re-issues a spent id. Tidying it here would
+            // silently disconnect the live product.
+            ["giftbox_coinss_300"] = 300,
             ["giftbox_coins_600"] = 600,
             ["giftbox_coins_1500"] = 1500
         };
