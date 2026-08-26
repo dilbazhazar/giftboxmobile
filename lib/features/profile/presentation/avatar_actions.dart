@@ -93,7 +93,7 @@ Future<Uint8List?> _bytesOf(Media avatar) async {
     if (inline != null && inline.isNotEmpty) return base64Decode(inline);
 
     final path = avatar.localPath;
-    if (path != null && path.isNotEmpty) return File(path).readAsBytes();
+    if (path != null && path.isNotEmpty) return await File(path).readAsBytes();
 
     // The largest variant: cropping a thumbnail would bake its blur in.
     final url = CloudflareImageUrlBuilder.source(avatar, MediaVariant.avatarLarge);

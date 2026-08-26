@@ -363,7 +363,9 @@ class ApiAuthRepository implements AuthRepository {
           'gender': gender.wireValue,
         },
       );
-      return _storeSession(response.data!);
+      // Awaited so a failure inside the store still lands in this catch and
+      // comes out as an AppException rather than a raw Dio error.
+      return await _storeSession(response.data!);
     } catch (e) {
       throw DioClient.mapError(e);
     }

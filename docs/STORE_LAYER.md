@@ -13,7 +13,11 @@ yazılacak şeyler değil, o yüzden burada duruyor.
 
 ## 1. Hukuki metinler
 
-### ⬜ Kullanım Koşulları (EULA / Terms of Service)
+### ✅ Kullanım Koşulları (EULA / Terms of Service)
+
+**Yayında (2026-08-27):** https://dropgiftbox.com/tr/terms — TR + EN.
+Kabul edilebilir kullanım listesi uygulamadaki bildirim sebepleriyle birebir
+aynı ve `website_test.dart` bunu kilitliyor.
 
 **Neden zorunlu:** App Store'da Content Rights sorusuna "Evet, üçüncü taraf
 içerik var ve gerekli haklara sahibim" cevabını verdik. Gösterilen fotoğrafların
@@ -42,7 +46,11 @@ kullanıcı içeriği barındıran her uygulamada bir EULA istiyor.
 **Not:** Apple'ın standart EULA'sı da kullanılabilir ama kullanıcı içeriği ve
 konum için kendi metnimiz gerekiyor.
 
-### ⬜ Gizlilik Politikası
+### ✅ Gizlilik Politikası
+
+**Yayında (2026-08-27):** https://dropgiftbox.com/tr/privacy — TR + EN,
+KVKK + GDPR. App Privacy anketi doldurulurken 2. bölümdeki veri listesi
+birebir kaynak olarak kullanılabilir.
 
 **Neden zorunlu:** App Store Connect gönderim için URL istiyor, alan boş
 bırakılamıyor. Play Console da aynı.
@@ -64,7 +72,10 @@ Ayrıca: verinin nerede tutulduğu (kendi sunucumuz), ne kadar süreyle
 mezar taşına dönüşür, giftbox'lar ve gönderiler kaldırılır — bu davranış
 kodda var ve doğrulandı), üçüncü taraflar (Google: giriş ve harita).
 
-### ⬜ İkisini de uygulamadan tıklanabilir yapmak
+### ✅ İkisini de uygulamadan tıklanabilir yapmak
+
+**Yapıldı (2026-08-27):** paywall ve GiftCoin ekranındaki linkler
+`LegalLinks` üzerinden canlı sayfaları tarayıcıda açıyor, okuyucunun dilinde.
 
 `lib/features/auth/presentation/welcome_screen.dart` şu an şunu yazıyor:
 
@@ -253,12 +264,20 @@ kullanıcı kimliğine **bağlı**. Bunu küçültmeye çalışmak yanlış beya
 
 ## 3. Destek yüzeyi
 
-### ⬜ Destek URL'i
+### ✅ Destek URL'i
+
+**Yayında (2026-08-27):** https://dropgiftbox.com/tr/support — SSS, iletişim
+ve telif bildirimi kanalı tek sayfada. ASC'nin Support URL alanına bu girilir.
 
 App Store Connect zorunlu kılıyor ve Guideline 1.2 "yayınlanmış iletişim
 bilgisi" istiyor. Bir sayfa ve bir e-posta adresi yeterli.
 
-### ⬜ Telif bildirimi kanalı
+### ✅ Telif bildirimi kanalı
+
+**Yayında (2026-08-27):** destek sayfasının Telif hakkı bildirimi bölümü +
+legal@dropgiftbox.com. ⚠️ **Posta kutuları henüz açılmadı:**
+support@dropgiftbox.com ve legal@dropgiftbox.com adreslerinin gerçekten mail
+alabilmesi gerekiyor — belgelere yazıldılar.
 
 **Neden gerekli:** 2026-08-24'te bildirme sebeplerine **telif hakkı ihlali**
 eklendi. Uygulama içindeki o düğme hızlı yol — hukuki yol değil: hakkını

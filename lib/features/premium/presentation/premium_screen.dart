@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/config/legal_links.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -193,7 +194,9 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
                                     prices: prices,
                                     currentPlan: currentPlan,
                                     onSelect: ref
-                                        .read(premiumControllerProvider.notifier)
+                                        .read(
+                                          premiumControllerProvider.notifier,
+                                        )
                                         .select,
                                   ),
                                   const SizedBox(height: AppSpacing.lg),
@@ -238,10 +241,9 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
                                             vertical: 13,
                                           ),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(
-                                                  AppRadius.pill,
-                                                ),
+                                            borderRadius: BorderRadius.circular(
+                                              AppRadius.pill,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -311,7 +313,9 @@ class _Header extends StatelessWidget {
           // error message.
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
-            children: [_CloseButton(onPressed: onClose, label: l10n.premiumClose)],
+            children: [
+              _CloseButton(onPressed: onClose, label: l10n.premiumClose),
+            ],
           ),
           Opacity(
             opacity: reveal,
@@ -323,7 +327,10 @@ class _Header extends StatelessWidget {
                     builder: (context, constraints) => PremiumWordmark(
                       // Scales with the page. On a small phone the wordmark
                       // shrinks rather than the margins collapsing.
-                      fontSize: (constraints.maxWidth * 0.115).clamp(28.0, 46.0),
+                      fontSize: (constraints.maxWidth * 0.115).clamp(
+                        28.0,
+                        46.0,
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -560,32 +567,33 @@ class _LegalRow extends StatelessWidget {
       ),
     );
 
-    Widget dot() => Text(
-      '·',
-      style: TextStyle(color: colour.withValues(alpha: 0.5)),
-    );
+    Widget dot() =>
+        Text('·', style: TextStyle(color: colour.withValues(alpha: 0.5)));
 
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        // The documents do not exist yet — see docs/STORE_LAYER.md. They are
-        // wired to a placeholder rather than omitted, because a paywall that
-        // grows its legal row late is a paywall that ships without one.
-        link(l10n.premiumTerms, () => _openLegal(context, l10n.premiumTerms)),
+        // Live documents at dropgiftbox.com, in the reader's language. The
+        // same URLs go into App Store Connect's metadata, so the paywall and
+        // the store listing can never point at different terms.
+        link(
+          l10n.premiumTerms,
+          () => LegalLinks.open(
+            LegalLinks.terms(Localizations.localeOf(context)),
+          ),
+        ),
         dot(),
         link(
           l10n.premiumPrivacy,
-          () => _openLegal(context, l10n.premiumPrivacy),
+          () => LegalLinks.open(
+            LegalLinks.privacy(Localizations.localeOf(context)),
+          ),
         ),
         dot(),
         link(l10n.premiumRestore, onRestore),
       ],
     );
-  }
-
-  void _openLegal(BuildContext context, String what) {
-    AppFeedback.info(context, what);
   }
 }
 

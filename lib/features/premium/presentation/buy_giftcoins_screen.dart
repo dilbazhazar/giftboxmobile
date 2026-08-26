@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/config/legal_links.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
@@ -27,8 +28,7 @@ class BuyGiftCoinsScreen extends ConsumerStatefulWidget {
   const BuyGiftCoinsScreen({super.key});
 
   @override
-  ConsumerState<BuyGiftCoinsScreen> createState() =>
-      _BuyGiftCoinsScreenState();
+  ConsumerState<BuyGiftCoinsScreen> createState() => _BuyGiftCoinsScreenState();
 }
 
 class _BuyGiftCoinsScreenState extends ConsumerState<BuyGiftCoinsScreen>
@@ -226,20 +226,12 @@ class _Header extends StatelessWidget {
           ),
           // The balance, big, with its mark beside it. This is what somebody
           // came to change, so it is the largest thing on the page.
-          GiftCoinBalance(
-            amount: balance,
-            size: 42,
-            fontSize: 34,
-            color: text,
-          ),
+          GiftCoinBalance(amount: balance, size: 42, fontSize: 34, color: text),
           const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.buyGiftCoinsSubtitle,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: text.withValues(alpha: 0.55),
-            ),
+            style: TextStyle(fontSize: 13, color: text.withValues(alpha: 0.55)),
           ),
         ],
       ),
@@ -501,11 +493,18 @@ class _LegalRow extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        link(l10n.premiumTerms, () => AppFeedback.info(context, l10n.premiumTerms)),
+        link(
+          l10n.premiumTerms,
+          () => LegalLinks.open(
+            LegalLinks.terms(Localizations.localeOf(context)),
+          ),
+        ),
         Text('·', style: TextStyle(color: colour.withValues(alpha: 0.5))),
         link(
           l10n.premiumPrivacy,
-          () => AppFeedback.info(context, l10n.premiumPrivacy),
+          () => LegalLinks.open(
+            LegalLinks.privacy(Localizations.localeOf(context)),
+          ),
         ),
         Text('·', style: TextStyle(color: colour.withValues(alpha: 0.5))),
         link(l10n.restorePurchases, onRestore),
