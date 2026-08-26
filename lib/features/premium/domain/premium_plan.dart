@@ -8,9 +8,12 @@ import 'package:flutter/foundation.dart';
 /// change quietly turns a discount into a lie — so nothing here is written by
 /// hand except the prices themselves.
 enum PremiumPlan {
-  weekly(weeks: 1, price: 99.99, productId: 'premium_weekly'),
-  monthly(weeks: 4, price: 299.99, productId: 'premium_monthly'),
-  yearly(weeks: 52, price: 1099.99, productId: 'premium_yearly');
+  // Prefixed with the app's name because Apple makes subscription product ids
+  // unique across the whole developer account, for ever — the bare names were
+  // already spent by an earlier app and even deletion does not free them.
+  weekly(weeks: 1, price: 99.99, productId: 'giftbox_premium_weekly'),
+  monthly(weeks: 4, price: 299.99, productId: 'giftbox_premium_monthly'),
+  yearly(weeks: 52, price: 1099.99, productId: 'giftbox_premium_yearly');
 
   const PremiumPlan({
     required this.weeks,

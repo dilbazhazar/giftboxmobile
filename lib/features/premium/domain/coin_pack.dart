@@ -35,7 +35,11 @@ enum CoinPack {
 
   /// What the store will call it. Written down now so the products can be
   /// created against something rather than invented twice.
-  String get productId => 'giftcoins_$coins';
+  ///
+  /// App-prefixed like the subscriptions: Apple treats product ids as spent
+  /// for ever once used anywhere in the account, so a name another app has
+  /// touched is a name this one can never have.
+  String get productId => 'giftbox_coins_$coins';
 
   /// How much better value than the smallest bag, 0–1.
   ///

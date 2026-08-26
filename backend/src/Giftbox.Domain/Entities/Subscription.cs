@@ -77,9 +77,12 @@ public static class StoreProducts
 {
     public const string BundleId = "com.dropgiftbox";
 
-    public const string PremiumWeekly = "premium_weekly";
-    public const string PremiumMonthly = "premium_monthly";
-    public const string PremiumYearly = "premium_yearly";
+    // App-prefixed because Apple makes subscription product ids unique
+    // across the whole developer account for ever, and the bare names were
+    // already spent by an earlier app on the same account.
+    public const string PremiumWeekly = "giftbox_premium_weekly";
+    public const string PremiumMonthly = "giftbox_premium_monthly";
+    public const string PremiumYearly = "giftbox_premium_yearly";
 
     public static readonly IReadOnlySet<string> Subscriptions = new HashSet<string>
     {
@@ -92,9 +95,9 @@ public static class StoreProducts
     public static readonly IReadOnlyDictionary<string, int> CoinPacks =
         new Dictionary<string, int>
         {
-            ["giftcoins_180"] = 180,
-            ["giftcoins_300"] = 300,
-            ["giftcoins_500"] = 500,
-            ["giftcoins_1000"] = 1000
+            ["giftbox_coins_180"] = 180,
+            ["giftbox_coins_300"] = 300,
+            ["giftbox_coins_500"] = 500,
+            ["giftbox_coins_1000"] = 1000
         };
 }

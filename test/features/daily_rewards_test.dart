@@ -209,8 +209,10 @@ void main() {
 
     test('a pack knows what the store will call it', () {
       // Written down now so the products are created against something rather
-      // than invented twice, in two places, differently.
-      expect(CoinPack.huge.productId, 'giftcoins_1000');
+      // than invented twice, in two places, differently. App-prefixed because
+      // Apple treats a product id as spent for ever once any app on the
+      // account has used it, and the bare name already had been.
+      expect(CoinPack.huge.productId, 'giftbox_coins_1000');
     });
   });
 

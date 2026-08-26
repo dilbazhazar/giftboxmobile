@@ -27,11 +27,18 @@ App Store Connect → uygulama → **Monetization → Subscriptions**:
    olmalı** — kod ve sunucu bu üç dizeyi bekliyor, bir harf farkı "doğrulanan
    ama hiçbir şey vermeyen satın alma" demek:
 
-   | Product ID        | Süre    | Fiyat (₺)  | Referans adı     |
-   |-------------------|---------|-----------|------------------|
-   | `premium_weekly`  | 1 hafta | 99,99     | Premium Weekly   |
-   | `premium_monthly` | 1 ay    | 299,99    | Premium Monthly  |
-   | `premium_yearly`  | 1 yıl   | 1.099,99  | Premium Yearly   |
+   | Product ID                | Süre    | Fiyat (₺)  | Referans adı     |
+   |---------------------------|---------|-----------|------------------|
+   | `giftbox_premium_weekly`  | 1 hafta | 99,99     | Premium Weekly   |
+   | `giftbox_premium_monthly` | 1 ay    | 299,99    | Premium Monthly  |
+   | `giftbox_premium_yearly`  | 1 yıl   | 1.099,99  | Premium Yearly   |
+
+   > **Neden önekli:** Apple, abonelik Product ID'lerini uygulama başına
+   > değil **hesap başına** tekil sayar ve bir kez kullanılan kimliği silinse
+   > bile bir daha vermez. Öneksiz adlar önceki uygulamada harcandığı için
+   > buradakiler `giftbox_` ile başlıyor. Grupta öneksiz oluşturulmuş bir
+   > `premium_weekly` kaldıysa sil — "Prepare for Submission" durumunda
+   > silinebilir; kod artık o adı hiçbir yerde kullanmıyor.
 
 3. Her birine en az bir yerelleştirme (Türkçe ad + açıklama) ve fiyat gir.
    Fiyatı Türkiye vitrini için yukarıdaki değere sabitle; diğer ülkeleri
@@ -47,12 +54,12 @@ App Store Connect → uygulama → **Monetization → Subscriptions**:
 
 Aynı yerde **In-App Purchases → Consumable** olarak dört ürün:
 
-| Product ID       | Coin | Fiyat (₺) |
-|------------------|------|-----------|
-| `giftcoins_180`  | 180  | 29,99     |
-| `giftcoins_300`  | 300  | 49,99     |
-| `giftcoins_500`  | 500  | 79,99     |
-| `giftcoins_1000` | 1000 | 119,99    |
+| Product ID           | Coin | Fiyat (₺) |
+|----------------------|------|-----------|
+| `giftbox_coins_180`  | 180  | 29,99     |
+| `giftbox_coins_300`  | 300  | 49,99     |
+| `giftbox_coins_500`  | 500  | 79,99     |
+| `giftbox_coins_1000` | 1000 | 119,99    |
 
 Sunucu her ürünün kaç coin verdiğini kendi tablosundan okur
 (`StoreProducts.CoinPacks`); mağazadaki ID'ler buradakiyle aynı olduğu sürece
