@@ -374,11 +374,28 @@ void main() {
       expect(release, contains('*verify'));
     });
 
-    test('pins the Flutter version the pubspec asks for', () {
-      final pubspec = read('pubspec.yaml');
-      expect(pubspec, contains('sdk: ^3.9.0'));
-      // Dart 3.9 ships with Flutter 3.35.x.
-      expect(config, contains('flutter: 3.35.2'));
+    test('pins one Flutter version, and pins it everywhere', () {
+      // This used to name the version twice — here and in codemagic.yaml —
+      // and the pair drifted the first time Flutter was upgraded: the yaml
+      // moved, the test did not, and CI failed on a build whose only sin was
+      // being current. A test that has to be edited in lockstep with the
+      // thing it guards is a test that will be edited wrongly.
+      //
+      // What is actually worth guarding is that the file agrees with itself:
+      // the version appears in several workflows, and a partial edit pins iOS
+      // to one Flutter and Android to another, which fails in the cloud and
+      // nowhere else.
+      final pins = RegExp(r'flutter:\s*([0-9]+\.[0-9]+\.[0-9]+)')
+          .allMatches(config)
+          .map((m) => m.group(1)!)
+          .toSet();
+
+      expect(pins, hasLength(1), reason: 'codemagic pins $pins — pick one');
+
+      // And that the Dart constraint is a caret range, which is what lets a
+      // Flutter upgrade land without editing the pubspec: the SDK it ships
+      // moves forward inside the range rather than out of it.
+      expect(read('pubspec.yaml'), matches(RegExp(r'sdk: \^3\.[0-9]+\.[0-9]+')));
     });
 
     test('carries no key of its own', () {

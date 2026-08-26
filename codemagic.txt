@@ -1,0 +1,1657 @@
+
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.59 (1.3.77 available)
+  archive 4.1.0 (4.2.0 available)
+  audioplayers 6.7.1 (6.8.1 available)
+  audioplayers_android 5.2.1 (5.3.0 available)
+  audioplayers_darwin 6.4.0 (6.5.0 available)
+  audioplayers_linux 4.2.1 (4.3.0 available)
+  audioplayers_platform_interface 7.1.1 (7.2.0 available)
+  audioplayers_web 5.2.1 (5.3.0 available)
+  audioplayers_windows 4.3.1 (4.4.1 available)
+  camera 0.11.4 (0.12.0+2 available)
+  camera_android_camerax 0.6.30 (0.7.4+6 available)
+  camera_avfoundation 0.9.23+2 (0.10.2 available)
+  camera_platform_interface 2.13.0 (2.13.1 available)
+  camera_web 0.3.5+3 (0.3.5+5 available)
+  cli_util 0.4.2 (0.6.0 available)
+  cross_file 0.3.5+2 (0.3.5+5 available)
+  firebase_core 3.15.2 (4.14.0 available)
+  firebase_core_platform_interface 6.0.3 (8.1.1 available)
+  firebase_core_web 2.24.1 (3.11.0 available)
+  firebase_messaging 15.2.10 (16.6.0 available)
+  firebase_messaging_platform_interface 4.6.10 (4.10.0 available)
+  firebase_messaging_web 3.10.10 (4.2.5 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_riverpod 2.6.1 (3.4.2 available)
+  flutter_secure_storage 9.2.4 (11.0.0 available)
+  flutter_secure_storage_linux 1.2.3 (3.0.2 available)
+  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
+  flutter_secure_storage_platform_interface 1.1.2 (2.0.3 available)
+  flutter_secure_storage_web 1.2.1 (2.1.1 available)
+  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
+  geocoding 3.0.0 (5.0.0 available)
+  geocoding_android 3.3.1 (5.1.0 available)
+  geocoding_platform_interface 3.2.0 (5.0.0 available)
+  geolocator 13.0.4 (14.0.3 available)
+  geolocator_android 4.6.2 (5.0.3 available)
+  geolocator_platform_interface 4.2.8 (4.3.0 available)
+  go_router 14.8.1 (18.0.0 available)
+  google_maps_flutter 2.14.2 (2.18.0 available)
+  google_maps_flutter_android 2.19.8 (2.19.12 available)
+  google_maps_flutter_ios 2.17.4 (2.18.5 available)
+  google_maps_flutter_platform_interface 2.15.0 (2.16.1 available)
+  google_maps_flutter_web 0.5.14+3 (0.6.3 available)
+  google_sign_in_android 7.2.11 (7.2.16 available)
+  google_sign_in_ios 6.2.5 (6.3.1 available)
+  image_picker 1.2.2 (1.2.3 available)
+  image_picker_android 0.8.13+17 (0.8.13+19 available)
+  image_picker_ios 0.8.13+3 (0.8.13+6 available)
+  in_app_purchase 3.2.3 (3.3.0 available)
+  in_app_purchase_android 0.4.0+10 (0.5.2 available)
+  in_app_purchase_platform_interface 1.4.0 (1.4.1 available)
+  in_app_purchase_storekit 0.4.8+1 (0.4.11+1 available)
+  js 0.6.7 (0.7.2 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  path_provider 2.1.5 (2.1.6 available)
+  path_provider_android 2.2.23 (2.3.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  path_provider_linux 2.2.1 (2.2.2 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  qr 3.0.2 (4.0.0 available)
+  riverpod 2.6.1 (3.4.2 available)
+  share_plus 12.0.2 (13.3.0 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  shared_preferences_android 2.4.23 (2.4.27 available)
+  sign_in_with_apple 6.1.4 (8.1.0 available)
+  sign_in_with_apple_platform_interface 1.1.0 (2.0.0 available)
+  sign_in_with_apple_web 2.1.1 (3.0.0 available)
+  sqflite 2.4.2 (2.4.3 available)
+  sqflite_android 2.4.2+2 (2.4.3 available)
+  sqflite_common 2.5.6 (2.5.11 available)
+  sqflite_darwin 2.4.2 (2.4.3+1 available)
+  sqflite_platform_interface 2.4.0 (2.4.1 available)
+  synchronized 3.4.0 (3.4.1+2 available)
+  test_api 0.7.12 (0.7.13 available)
+  url_launcher_android 6.3.29 (6.3.32 available)
+  url_launcher_ios 6.3.6 (6.4.1 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  vector_graphics 1.2.2 (1.2.3 available)
+  vector_graphics_compiler 1.2.3 (1.3.0 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.0.1 available)
+Got dependencies!
+82 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing clone...                                              
+
+   info • 'onReorder' is deprecated and shouldn't be used. Use the onReorderItem callback instead. The onReorderItem callback adjusts the newIndex parameter for a removed item at the oldIndex. This feature was deprecated after v3.41.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/posts/presentation/create_post_screen.dart:241:9 • deprecated_member_use
+warning • The asset directory 'assets/images/' doesn't exist. Try creating the directory or fixing the path to the directory • pubspec.yaml:114:7 • asset_directory_does_not_exist
+
+2 issues found. (ran in 8.1s)
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.59 (1.3.77 available)
+  archive 4.1.0 (4.2.0 available)
+  audioplayers 6.7.1 (6.8.1 available)
+  audioplayers_android 5.2.1 (5.3.0 available)
+  audioplayers_darwin 6.4.0 (6.5.0 available)
+  audioplayers_linux 4.2.1 (4.3.0 available)
+  audioplayers_platform_interface 7.1.1 (7.2.0 available)
+  audioplayers_web 5.2.1 (5.3.0 available)
+  audioplayers_windows 4.3.1 (4.4.1 available)
+  camera 0.11.4 (0.12.0+2 available)
+  camera_android_camerax 0.6.30 (0.7.4+6 available)
+  camera_avfoundation 0.9.23+2 (0.10.2 available)
+  camera_platform_interface 2.13.0 (2.13.1 available)
+  camera_web 0.3.5+3 (0.3.5+5 available)
+  cli_util 0.4.2 (0.6.0 available)
+  cross_file 0.3.5+2 (0.3.5+5 available)
+  firebase_core 3.15.2 (4.14.0 available)
+  firebase_core_platform_interface 6.0.3 (8.1.1 available)
+  firebase_core_web 2.24.1 (3.11.0 available)
+  firebase_messaging 15.2.10 (16.6.0 available)
+  firebase_messaging_platform_interface 4.6.10 (4.10.0 available)
+  firebase_messaging_web 3.10.10 (4.2.5 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_riverpod 2.6.1 (3.4.2 available)
+  flutter_secure_storage 9.2.4 (11.0.0 available)
+  flutter_secure_storage_linux 1.2.3 (3.0.2 available)
+  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
+  flutter_secure_storage_platform_interface 1.1.2 (2.0.3 available)
+  flutter_secure_storage_web 1.2.1 (2.1.1 available)
+  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
+  geocoding 3.0.0 (5.0.0 available)
+  geocoding_android 3.3.1 (5.1.0 available)
+  geocoding_platform_interface 3.2.0 (5.0.0 available)
+  geolocator 13.0.4 (14.0.3 available)
+  geolocator_android 4.6.2 (5.0.3 available)
+  geolocator_platform_interface 4.2.8 (4.3.0 available)
+  go_router 14.8.1 (18.0.0 available)
+  google_maps_flutter 2.14.2 (2.18.0 available)
+  google_maps_flutter_android 2.19.8 (2.19.12 available)
+  google_maps_flutter_ios 2.17.4 (2.18.5 available)
+  google_maps_flutter_platform_interface 2.15.0 (2.16.1 available)
+  google_maps_flutter_web 0.5.14+3 (0.6.3 available)
+  google_sign_in_android 7.2.11 (7.2.16 available)
+  google_sign_in_ios 6.2.5 (6.3.1 available)
+  image_picker 1.2.2 (1.2.3 available)
+  image_picker_android 0.8.13+17 (0.8.13+19 available)
+  image_picker_ios 0.8.13+3 (0.8.13+6 available)
+  in_app_purchase 3.2.3 (3.3.0 available)
+  in_app_purchase_android 0.4.0+10 (0.5.2 available)
+  in_app_purchase_platform_interface 1.4.0 (1.4.1 available)
+  in_app_purchase_storekit 0.4.8+1 (0.4.11+1 available)
+  js 0.6.7 (0.7.2 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  path_provider 2.1.5 (2.1.6 available)
+  path_provider_android 2.2.23 (2.3.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  path_provider_linux 2.2.1 (2.2.2 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  qr 3.0.2 (4.0.0 available)
+  riverpod 2.6.1 (3.4.2 available)
+  share_plus 12.0.2 (13.3.0 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  shared_preferences_android 2.4.23 (2.4.27 available)
+  sign_in_with_apple 6.1.4 (8.1.0 available)
+  sign_in_with_apple_platform_interface 1.1.0 (2.0.0 available)
+  sign_in_with_apple_web 2.1.1 (3.0.0 available)
+  sqflite 2.4.2 (2.4.3 available)
+  sqflite_android 2.4.2+2 (2.4.3 available)
+  sqflite_common 2.5.6 (2.5.11 available)
+  sqflite_darwin 2.4.2 (2.4.3+1 available)
+  sqflite_platform_interface 2.4.0 (2.4.1 available)
+  synchronized 3.4.0 (3.4.1+2 available)
+  test_api 0.7.12 (0.7.13 available)
+  url_launcher_android 6.3.29 (6.3.32 available)
+  url_launcher_ios 6.3.6 (6.4.1 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  vector_graphics 1.2.2 (1.2.3 available)
+  vector_graphics_compiler 1.2.3 (1.3.0 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.0.1 available)
+Got dependencies!
+82 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Error: unable to find directory entry in pubspec.yaml: /Users/builder/clone/assets/images/
+00:00 +0: loading /Users/builder/clone/test/core/theme_test.dart
+00:00 +0: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +1: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +2: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +3: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +4: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +5: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +6: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +7: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +8: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +9: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +10: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +11: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +12: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +13: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +14: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +15: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +16: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +17: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +18: /Users/builder/clone/test/core/token_refresh_test.dart: two requests caught by one expiry cause one refresh
+00:00 +19: /Users/builder/clone/test/core/token_refresh_test.dart: two requests caught by one expiry cause one refresh
+00:00 +20: /Users/builder/clone/test/core/token_refresh_test.dart: two requests caught by one expiry cause one refresh
+00:00 +21: /Users/builder/clone/test/core/token_refresh_test.dart: two requests caught by one expiry cause one refresh
+00:00 +22: /Users/builder/clone/test/core/token_refresh_test.dart: the replayed request carries the new token, not the dead one
+00:00 +23: /Users/builder/clone/test/core/token_refresh_test.dart: a later expiry refreshes again rather than reusing the answer
+00:00 +24: /Users/builder/clone/test/core/token_refresh_test.dart: a refresh that fails is not retried in a loop
+00:02 +25: /Users/builder/clone/test/core/ios_release_config_test.dart: bundle identity the app is com.dropgiftbox everywhere it is named
+00:02 +26: /Users/builder/clone/test/core/ios_release_config_test.dart: bundle identity codemagic signs the same bundle id the project builds
+00:02 +27: /Users/builder/clone/test/core/ios_release_config_test.dart: Firebase GoogleService-Info.plist exists
+00:02 +28: /Users/builder/clone/test/core/ios_release_config_test.dart: Firebase the Runner target actually copies it into the bundle
+00:02 +29: /Users/builder/clone/test/core/ios_release_config_test.dart: Firebase it is configured for the app being built
+00:02 +30: /Users/builder/clone/test/core/ios_release_config_test.dart: Firebase push is enabled in it
+00:02 +31: /Users/builder/clone/test/core/ios_release_config_test.dart: Info.plist declares encryption compliance
+00:02 +32: /Users/builder/clone/test/core/ios_release_config_test.dart: Info.plist explains every permission it asks for
+00:02 +33: /Users/builder/clone/test/core/ios_release_config_test.dart: Info.plist takes the Maps key from a build setting, never from the file
+00:02 +34: /Users/builder/clone/test/core/ios_release_config_test.dart: Info.plist is valid XML
+00:02 +35: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple the entitlement exists and asks for the capability
+00:02 +36: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple push asks for the production environment
+00:02 +37: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple a data payload can wake the app
+00:02 +38: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple every Runner configuration is signed with it
+00:02 +39: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple the backend pins the audience to this bundle id
+00:02 +40: /Users/builder/clone/test/core/ios_release_config_test.dart: the app icon the App Store icon is 1024 and carries no alpha
+00:02 +41: /Users/builder/clone/test/core/ios_release_config_test.dart: the app icon every size the platforms ask for was generated
+00:02 +42: /Users/builder/clone/test/core/ios_release_config_test.dart: the app icon android has an adaptive icon, not just a square
+00:02 +43: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +44: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +45: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +46: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +47: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +48: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +49: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +50: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +51: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +51 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +51 -1: /Users/builder/clone/test/core/ios_release_config_test.dart: codemagic pins the Flutter version the pubspec asks for [E]
+  Expected: contains 'flutter: 3.35.2'
+    Actual: '# Codemagic CI/CD — Giftbox\n'
+              '#\n'
+              '# Kurulum:\n'
+              '#   1. https://codemagic.io → GitHub ile giriş\n'
+              '#   2. giftboxmobile deposunu bağla\n'
+              '#   3. "codemagic.yaml" otomatik algılanır\n'
+              '#   4. Workflow seç + Start build\n'
+              '#\n'
+              '# Ayrıntılı, adım adım kurulum: docs/IOS_RELEASE.md\n'
+              '#\n'
+              '# Notlar:\n'
+              '#   - Google Maps anahtarı depoda YOK. Android\'de `GOOGLE_MAPS_API_KEY`\n'
+              '#     ortam değişkeninden okunur (android/app/build.gradle.kts), iOS\'ta\n'
+              '#     derleme sırasında `ios/Flutter/Secrets.xcconfig` dosyasına yazılır.\n'
+              '#   - Backend bu depoda ama derlemeye girmiyor; iş akışları yalnızca\n'
+              '#     Flutter istemcisini derler.\n'
+              '\n'
+              'definitions:\n'
+              '  # Aynı sürümleri her iş akışında tekrar yazmamak için. Flutter 3.35.2:\n'
+              '  # pubspec `sdk: ^3.9.0` diyor, yani Dart 3.9, yani Flutter 3.35.x.\n'
+              '  flutter_versions: &flutter_versions\n'
+              '    flutter: 3.47.1\n'
+              '    xcode: 26.2\n'
+              '    cocoapods: default\n'
+              '\n'
+              '  scripts:\n'
+              '    - &pub_get\n'
+              '      name: Get Flutter packages\n'
+              '      script: flutter pub get\n'
+              '\n'
+              '    - &gen_l10n\n'
+              '      name: Generate localizations\n'
+              '      script: flutter gen-l10n\n'
+              '\n'
+              '    - &verify\n'
+              '      name: Analyze and test\n'
+              '      # Yayına giden her derleme testten geçer. Bir dakikalık bu adım,\n'
+              '      # TestFlight\'a çıkıp geri dönmekten ucuzdur.\n'
+              '      script: |\n'
+              '        flutter analyze\n'
+              '        flutter test\n'
+              '\n'
+              '    - &ios_maps_key\n'
+              '      name: Write the iOS Maps key\n'
+              '      # Anahtar depoda tutulmaz; Info.plist `$(GOOGLE_MAPS_API_KEY)` build\n'
+              '      # ayarını okur ve o ayar bu dosyadan gelir. Anahtar yoksa derleme\n'
+              '      # devam eder — harita boş çizer ama IPA üretilir, ve imzalama\n'
+              '      # sorununu harita sorunundan ayırmak buna bağlıdır.\n'
+              '      script: |\n'
+              '        if [ -z "$GOOGLE_MAPS_API_KEY" ]; then\n'
+              '          echo "WARNING: GOOGLE_MAPS_API_KEY is not set — the map will render blank."\n'
+              '          exit 0\n'
+              '        fi\n'
+              '        printf \'GOOGLE_MAPS_API_KEY = %s\\n\' "$GOOGLE_MAPS_API_KEY" \\\n'
+              '          > ios/Flutter/Secrets.xcconfig\n'
+              '        echo "wrote ios/Flutter/Secrets.xcconfig"\n'
+              '\n'
+              'workflows:\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  # iOS Release → TestFlight (imzalı).\n'
+              '  #\n'
+              '  # MAC GEREKMEZ: sertifikayı ve provisioning profile\'ı Codemagic, App Store\n'
+              '  # Connect API anahtarıyla Apple portalında kendisi üretir (`--create`).\n'
+              '  # Depoda hiçbir imza materyali yok; hepsi Codemagic ortam değişkenlerinde.\n'
+              '  #\n'
+              '  # Ön koşullar (bir kez, docs/IOS_RELEASE.md):\n'
+              '  #   * App ID `com.dropgiftbox`\n'
+              '  #   * App Store Connect API anahtarı (.p8 + Issuer ID + Key ID)\n'
+              '  #   * Codemagic Team → Integrations → App Store Connect: `giftbox_asc_key`\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  ios-release:\n'
+              '    name: Giftbox iOS Release (TestFlight)\n'
+              '    instance_type: mac_mini_m2\n'
+              '    max_build_duration: 90\n'
+              '    integrations:\n'
+              '      app_store_connect: giftbox_asc_key\n'
+              '    environment:\n'
+              '      groups:\n'
+              '        # CERTIFICATE_PRIVATE_KEY_B64 — imza anahtarının TEK SATIRLIK base64\n'
+              '        # hâli. Ham PEM olarak saklamak çok satırlı bir değeri kopyala-yapıştır\n'
+              '        # ile taşımak demek; arada bozulur ve komut daha çalışmadan "Provided\n'
+              '        # value is not valid" der. Base64\'te satır sonu yok, bozulacak bir şey\n'
+              '        # de yok.\n'
+              '        - appstore_credentials\n'
+              '        # GOOGLE_MAPS_API_KEY. Ayrı grup, çünkü imzalamayla ilgisi yok ve\n'
+              '        # unsigned iş akışının da ona ihtiyacı var.\n'
+              '        - giftbox_keys\n'
+              '      # Otomatik imzalama (environment.ios_signing) bilerek kullanılmıyor:\n'
+              '      # mevcut bir provisioning profile arar, ilk kez yayınlanan bir uygulamada\n'
+              '      # öyle bir profil henüz yoktur ve kendisi oluşturmaz — "No matching\n'
+              '      # profiles found" ile scriptler daha başlamadan durur. Profil aşağıda\n'
+              '      # açıkça oluşturuluyor.\n'
+              '      <<: *flutter_versions\n'
+              '    scripts:\n'
+              '      - name: Set up Flutter\n'
+              '        # Precache ağ ister ve ağ bazen yoktur. Üç deneme, derlemenin\n'
+              '        # tamamını bir kere düşen bağlantı yüzünden kaybetmemek için.\n'
+              '        script: |\n'
+              '          flutter --version\n'
+              '          for i in 1 2 3; do\n'
+              '            flutter precache --ios && break\n'
+              '            echo "Precache attempt $i failed, retrying in 10s..."\n'
+              '            sleep 10\n'
+              '          done\n'
+              '      - name: Derive the build number\n'
+              '        # pubspec\'teki +N Play\'in sayacıdır. İki mağaza ayrı sayaç tutar ve\n'
+              '        # TestFlight aynı (sürüm, build) ikilisini iki kez kabul etmez.\n'
+              '        #\n'
+              '        # Tercih edilen kaynak App Store Connect\'in kendisi, ama\n'
+              '        # APP_STORE_APPLE_ID zorunlu DEĞİL: yoksa Codemagic\'in kendi otomatik\n'
+              '        # artan sayacı kullanılır. Bu uygulamanın TestFlight\'a giden her\n'
+              '        # derlemesi buradan çıktığı için o sayaç zaten monotondur — ve bir\n'
+              '        # değişkeni unutmak yayın hattını bloklamamalı.\n'
+              '        script: |\n'
+              '          LATEST=""\n'
+              '          if [ -n "$APP_STORE_APPLE_ID" ]; then\n'
+              '            LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo "")\n'
+              '          fi\n'
+              '          if [ -n "$LATEST" ]; then\n'
+              '            NUMBER=$((LATEST + 1))\n'
+              '            echo "build number from App Store Connect: $NUMBER (latest was $LATEST)"\n'
+              '          else\n'
+              '            NUMBER=$PROJECT_BUILD_NUMBER\n'
+              '            echo "build number from Codemagic counter: $NUMBER"\n'
+              '          fi\n'
+              '          echo "BUILD_NUMBER=$NUMBER" >> $CM_ENV\n'
+              '      - *pub_get\n'
+              '      - *gen_l10n\n'
+              '      - *verify\n'
+              '      - *ios_maps_key\n'
+              '      - name: Pod install\n'
+              '        script: cd ios && pod install --repo-update\n'
+              '      - name: Create signing files (certificate + profile)\n'
+              '        # `--create`: sertifika ve profil portalda yoksa OLUŞTURULUR. Mac\'siz\n'
+              '        # kurulumun tamamı bu bayrakta.\n'
+              '        #\n'
+              '        # Önce tanı çıktısı: "profil yok" ile "API anahtarının yetkisi yok"\n'
+              '        # birbirine benzeyen iki farklı sorundur ve ikisi de aynı mesajla\n'
+              '        # sonuçlanır. Ne göründüğünü yazdırmak, tahmin etmekten ucuzdur.\n'
+              '        #\n'
+              '        # Sertifika özel anahtarı ZORUNLU: komut kendi anahtarını üretmiyor,\n'
+              '        # anahtarsız çalıştığında "Cannot save Signing Certificates without\n'
+              '        # certificate private key" diyor. Anahtar base64 olarak saklanıyor ve\n'
+              '        # burada dosyaya çözülüyor; --certificate-key\'e dosya yolu olarak\n'
+              '        # veriliyor, böylece kabuk hiçbir noktada çok satırlı bir değeri\n'
+              '        # taşımak zorunda kalmıyor.\n'
+              '        script: |\n'
+              '          if [ -z "$CERTIFICATE_PRIVATE_KEY_B64" ]; then\n'
+              '            echo "MISSING: CERTIFICATE_PRIVATE_KEY_B64 (appstore_credentials group)"\n'
+              '            exit 1\n'
+              '          fi\n'
+              '          printf \'%s\' "$CERTIFICATE_PRIVATE_KEY_B64" \\\n'
+              '            | openssl base64 -d -A -out /tmp/cert_key.pem\n'
+              '          head -1 /tmp/cert_key.pem   # sadece başlığı doğrula, içeriği değil\n'
+              '\n'
+              '          echo "--- bundle ids this API key can see ---"\n'
+              '          app-store-connect bundle-ids list \\\n'
+              '            --bundle-id-identifier com.dropgiftbox || true\n'
+              '\n'
+              '          # What the App ID can actually do. A profile is issued for whatever\n'
+              '          # is switched on at the moment it is created and is then reused for\n'
+              '          # a year, so an entitlement added later fails at the signing step\n'
+              '          # with a message about the profile rather than about the App ID —\n'
+              '          # which is where the fault is. Printing both makes the mismatch\n'
+              '          # visible here instead of in an Xcode error.\n'
+              '          echo "--- capabilities this App ID has ---"\n'
+              '          app-store-connect bundle-ids list --bundle-id-identifier com.dropgiftbox --json 2>/dev/null | grep -iE \'capabilityType|identifier\' || true\n'
+              '\n'
+              '          echo "--- what the app is asking for ---"\n'
+              '          grep -oE "<key>[a-z.-]+</key>" ios/Runner/Runner.entitlements || true\n'
+              '          echo "--- existing distribution certificates ---"\n'
+              '          app-store-connect certificates list --type IOS_DISTRIBUTION || true\n'
+              '          echo "--- existing app store profiles ---"\n'
+              '          app-store-connect profiles list --type IOS_APP_STORE || true\n'
+              '\n'
+              '          echo "--- creating what is missing ---"\n'
+              '          app-store-connect fetch-signing-files com.dropgiftbox \\\n'
+              '            --type IOS_APP_STORE \\\n'
+              '            --certificate-key=@file:/tmp/cert_key.pem \\\n'
+              '            --create\n'
+              '          keychain initialize\n'
+              '          # Argümansız: --certificate-key yalnızca fetch-signing-files\'in\n'
+              '          # anladığı bir bayrak. `add-certificates` bir önceki adımın diske\n'
+              '          # yazdığı .p12 dosyalarını kendisi bulur.\n'
+              '          keychain add-certificates\n'
+              '      - name: Apply provisioning profiles to the Xcode project\n'
+              '        # DEVELOPMENT_TEAM / PROVISIONING_PROFILE_SPECIFIER / CODE_SIGN_IDENTITY\n'
+              '        # projeye BURADA yazılır. Depoda yoklar: bir profil adını commit etmek,\n'
+              '        # derlemeyi süresi dolacak tek bir profile çivilemek demektir.\n'
+              '        script: xcode-project use-profiles\n'
+              '      - name: Flutter build IPA (signed)\n'
+              '        script: >\n'
+              '          flutter build ipa --release\n'
+              '          --build-number=$BUILD_NUMBER\n'
+              '          --export-options-plist=/Users/builder/export_options.plist\n'
+              '    artifacts:\n'
+              '      - build/ios/ipa/*.ipa\n'
+              '      - /tmp/xcodebuild_logs/*.log\n'
+              '    publishing:\n'
+              '      app_store_connect:\n'
+              '        auth: integration\n'
+              '        submit_to_testflight: true\n'
+              '        # `beta_groups` BİLEREK yok: iç test grupları her yeni build\'i otomatik\n'
+              '        # alır ve Apple bir build\'in iç gruba ELLE atanmasına izin vermez\n'
+              '        # ("Cannot add internal group to a build"). Burada Internal\'ı\n'
+              '        # listelemek, zaten olmuş bir işi tekrar yapmaya çalışıp yayın adımını\n'
+              '        # kırmızı gösterir. Harici gruplar için gerekli olur.\n'
+              '      email:\n'
+              '        recipients:\n'
+              '          - mesyazilimai@gmail.com\n'
+              '        notify:\n'
+              '          success: true\n'
+              '          failure: true\n'
+              '\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  # iOS Unsigned — derleme kontrolü. App Store Connect anahtarına dokunmadan\n'
+              '  # "derleniyor mu?" sorusunu yanıtlayan tek iş akışı; imzalama sorunlarını\n'
+              '  # derleme sorunlarından ayırmak için duruyor. Mağazaya gitmez.\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  ios-unsigned:\n'
+              '    name: Giftbox iOS Unsigned IPA\n'
+              '    instance_type: mac_mini_m2\n'
+              '    max_build_duration: 60\n'
+              '    environment:\n'
+              '      groups:\n'
+              '        - giftbox_keys\n'
+              '      <<: *flutter_versions\n'
+              '    scripts:\n'
+              '      - name: Set up Flutter\n'
+              '        script: |\n'
+              '          flutter --version\n'
+              '          for i in 1 2 3; do\n'
+              '            flutter precache --ios && break\n'
+              '            echo "Precache attempt $i failed, retrying in 10s..."\n'
+              '            sleep 10\n'
+              '          done\n'
+              '      - *pub_get\n'
+              '      - *gen_l10n\n'
+              '      - *ios_maps_key\n'
+              '      - name: Pod install\n'
+              '        script: cd ios && pod install --repo-update\n'
+              '      - name: Flutter build (unsigned)\n'
+              '        script: flutter build ios --release --no-codesign\n'
+              '      - name: Create unsigned IPA\n'
+              '        script: |\n'
+              '          cd build/ios/iphoneos\n'
+              '          mkdir -p Payload\n'
+              '          cp -r Runner.app Payload/\n'
+              '          zip -r ../../../giftbox-unsigned.ipa Payload\n'
+              '          ls -la ../../../giftbox-unsigned.ipa\n'
+              '    artifacts:\n'
+              '      - giftbox-unsigned.ipa\n'
+              '\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  # Android Release APK — cihaza kurulan sürüm.\n'
+              '  #\n'
+              '  # Şu an hata ayıklama anahtarıyla imzalanıyor (android/app/build.gradle.kts).\n'
+              '  # Play\'e yüklemeden önce gerçek bir upload keystore gerekir.\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  android-release:\n'
+              '    name: Giftbox Android Release APK\n'
+              '    instance_type: linux_x2\n'
+              '    max_build_duration: 45\n'
+              '    environment:\n'
+              '      groups:\n'
+              '        - giftbox_keys\n'
+              '      flutter: 3.47.1\n'
+              '      java: 17\n'
+              '    scripts:\n'
+              '      - *pub_get\n'
+              '      - *gen_l10n\n'
+              '      - *verify\n'
+              '      - name: Build release APK\n'
+              '        # Maps anahtarı GOOGLE_MAPS_API_KEY ortam değişkeninden okunur;\n'
+              '        # build.gradle.kts onu manifest placeholder\'ına yazar.\n'
+              '        script: flutter build apk --release\n'
+              '    artifacts:\n'
+              '      - build/app/outputs/flutter-apk/app-release.apk\n'
+              '\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  # Doğrulama — her push\'ta. Ne imzalar ne yayınlar; sadece kırık bir şeyin\n'
+              '  # sessizce ilerlemediğini söyler.\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  checks:\n'
+              '    name: Giftbox analyze + test\n'
+              '    instance_type: linux_x2\n'
+              '    max_build_duration: 20\n'
+              '    environment:\n'
+              '      flutter: 3.47.1\n'
+              '      java: 17\n'
+              '    triggering:\n'
+              '      events:\n'
+              '        - push\n'
+              '      branch_patterns:\n'
+              '        - pattern: development\n'
+              '          include: true\n'
+              '        - pattern: main\n'
+              '          include: true\n'
+              '    scripts:\n'
+              '      - *pub_get\n'
+              '      - *gen_l10n\n'
+              '      - *verify\n'
+              ''
+     Which: does not contain 'flutter: 3.35.2'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core/ios_release_config_test.dart 381:7        main.<fn>.<fn>
+  
+00:02 +52 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +53 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +54 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +55 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +56 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +57 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +58 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +59 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +60 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +61 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +62 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +63 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +64 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +65 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +66 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +67 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +68 -1: /Users/builder/clone/test/core/app_sheet_test.dart: a sheet shows exactly one grabber
+00:02 +69 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:02 +70 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+Push: Firebase unavailable — Binding has not yet been initialized.
+The "instance" getter on the ServicesBinding binding mixin is only available once that binding has been initialized.
+Typically, this is done by calling "WidgetsFlutterBinding.ensureInitialized()" or "runApp()" (the latter calls the former). Typically this call is done in the "void main()" method. The "ensureInitialized" method is idempotent; calling it multiple times is not harmful. After calling that method, the "instance" getter will return the binding.
+In a test, one can call "TestWidgetsFlutterBinding.ensureInitialized()" as the first line in the test's "main()" method to initialize the binding.
+If ServicesBinding is a custom binding mixin, there must also be a custom binding class, like WidgetsFlutterBinding, but that mixes in the selected binding, and that is the class that must be constructed before using the "instance" getter.
+00:03 +71 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +72 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +73 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +74 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +75 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +76 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +77 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +78 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +79 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +80 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +81 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +82 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +83 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +84 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +85 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +86 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +87 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +88 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +89 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +90 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +91 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +92 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+Push: Firebase unavailable — Binding has not yet been initialized.
+The "instance" getter on the ServicesBinding binding mixin is only available once that binding has been initialized.
+Typically, this is done by calling "WidgetsFlutterBinding.ensureInitialized()" or "runApp()" (the latter calls the former). Typically this call is done in the "void main()" method. The "ensureInitialized" method is idempotent; calling it multiple times is not harmful. After calling that method, the "instance" getter will return the binding.
+In a test, one can call "TestWidgetsFlutterBinding.ensureInitialized()" as the first line in the test's "main()" method to initialize the binding.
+If ServicesBinding is a custom binding mixin, there must also be a custom binding class, like WidgetsFlutterBinding, but that mixes in the selected binding, and that is the class that must be constructed before using the "instance" getter.
+00:03 +93 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +94 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +95 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +96 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +97 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +98 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +99 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +100 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +101 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +102 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +103 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +104 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +105 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +106 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +107 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +108 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +109 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +110 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +111 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +112 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +113 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +114 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +115 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +116 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +117 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:04 +118 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:04 +119 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary an impact is a single weighty beat
+00:04 +120 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary an impact is a single weighty beat
+00:04 +121 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes success rises
+00:04 +122 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes warning falls, which is success reversed
+00:05 +123 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes error is three, so it cannot be mistaken for either
+00:05 +124 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +125 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +126 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +127 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +128 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +129 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +130 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +131 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +132 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +133 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +134 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +135 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +136 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +137 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +138 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +139 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +140 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +141 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +142 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +143 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +144 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +145 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +146 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +147 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +148 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +149 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +150 -1: /Users/builder/clone/test/features/open_chat_route_test.dart: a pushed chat is recognised as the open thread
+00:07 +151 -1: /Users/builder/clone/test/features/discover_test.dart: the answer an account gives once nothing is preselected
+00:07 +152 -1: /Users/builder/clone/test/features/discover_test.dart: the answer an account gives once nothing is preselected
+00:07 +153 -1: /Users/builder/clone/test/features/discover_test.dart: the answer an account gives once nothing is preselected
+00:07 +154 -1: /Users/builder/clone/test/features/discover_test.dart: the answer an account gives once nothing is preselected
+00:07 +155 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +156 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +157 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +158 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +159 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +160 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +161 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +162 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +163 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +164 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +165 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +166 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +167 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +168 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +169 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +170 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +171 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +172 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +173 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +174 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +175 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +176 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +177 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +178 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +179 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +180 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +181 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +182 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +183 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +184 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +185 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +186 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +187 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +188 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +189 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +190 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it a friend
+00:08 +191 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it a chat peer
+00:08 +192 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it a notification actor
+00:08 +193 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it a post author
+00:08 +194 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it somebody who opened a Giftbox
+00:08 +195 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it an older server that does not send it means no, not a crash
+00:08 +196 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it copyWith does not quietly drop it
+00:08 +197 -1: /Users/builder/clone/test/features/premium_mark_test.dart: the server sends it on every person summary a response carries
+00:08 +198 -1: /Users/builder/clone/test/features/registration_test.dart: registration is not an account a pending identity carries no session token
+00:08 +199 -1: /Users/builder/clone/test/features/registration_test.dart: registration is not an account nothing is remembered until registration completes
+00:08 +200 -1: /Users/builder/clone/test/features/registration_test.dart: registration is not an account abandoning registration leaves nothing behind
+00:08 +201 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a phone number can only back one account
+00:08 +202 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness deleting an account frees its handle and number
+00:08 +203 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +204 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +205 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +206 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +207 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +208 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +209 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +210 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +211 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +212 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +213 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +214 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +215 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +216 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +217 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +218 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +219 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +220 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +221 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +222 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +223 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +224 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +225 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +226 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +227 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +228 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +229 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +230 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +231 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +232 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +233 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +234 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +235 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +236 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +237 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +238 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +239 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +240 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +241 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +242 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +243 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +244 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +245 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +246 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +247 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +248 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +249 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +250 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +251 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +252 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +253 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +254 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +255 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +256 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +257 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +258 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +259 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +260 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +261 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +262 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +263 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +264 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +265 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +266 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +267 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +268 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +269 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +270 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +271 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +272 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +273 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +274 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +275 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +276 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +277 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +278 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +279 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +280 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +281 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +282 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +283 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +284 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +285 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +286 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +287 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +288 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +289 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +290 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +291 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:11 +292 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request clearing a thread also forgets the messages in it
+00:11 +293 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request clearing a thread also forgets the messages in it
+00:11 +294 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request clearing a thread also forgets the messages in it
+00:11 +295 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request clearing a thread also forgets the messages in it
+00:11 +296 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation lives for exactly 24 hours
+00:11 +297 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation lives for exactly 24 hours
+00:11 +298 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request declining removes it entirely
+00:11 +299 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +300 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +301 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +302 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +303 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +304 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation belongs to its creator and is not addressed to anyone
+00:13 +305 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation accepts one or two photos and rejects anything else
+00:13 +306 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation carries the media it was created with
+00:13 +307 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: map consistency reported distance matches the plotted coordinates
+00:14 +308 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: map consistency openability agrees with the free access radius
+00:14 +309 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: map consistency every giftbox carries between one and two photos
+00:14 +310 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: opening authorization a box outside the radius cannot be opened
+00:15 +311 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: opening authorization a box within the radius opens
+00:16 +312 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: reach privacy another creator's viewers are never exposed
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.59 (1.3.77 available)
+  archive 4.1.0 (4.2.0 available)
+  audioplayers 6.7.1 (6.8.1 available)
+  audioplayers_android 5.2.1 (5.3.0 available)
+  audioplayers_darwin 6.4.0 (6.5.0 available)
+  audioplayers_linux 4.2.1 (4.3.0 available)
+  audioplayers_platform_interface 7.1.1 (7.2.0 available)
+  audioplayers_web 5.2.1 (5.3.0 available)
+  audioplayers_windows 4.3.1 (4.4.1 available)
+  camera 0.11.4 (0.12.0+2 available)
+  camera_android_camerax 0.6.30 (0.7.4+6 available)
+  camera_avfoundation 0.9.23+2 (0.10.2 available)
+  camera_platform_interface 2.13.0 (2.13.1 available)
+  camera_web 0.3.5+3 (0.3.5+5 available)
+  cli_util 0.4.2 (0.6.0 available)
+  cross_file 0.3.5+2 (0.3.5+5 available)
+  firebase_core 3.15.2 (4.14.0 available)
+  firebase_core_platform_interface 6.0.3 (8.1.1 available)
+  firebase_core_web 2.24.1 (3.11.0 available)
+  firebase_messaging 15.2.10 (16.6.0 available)
+  firebase_messaging_platform_interface 4.6.10 (4.10.0 available)
+  firebase_messaging_web 3.10.10 (4.2.5 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_riverpod 2.6.1 (3.4.2 available)
+  flutter_secure_storage 9.2.4 (11.0.0 available)
+  flutter_secure_storage_linux 1.2.3 (3.0.2 available)
+  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
+  flutter_secure_storage_platform_interface 1.1.2 (2.0.3 available)
+  flutter_secure_storage_web 1.2.1 (2.1.1 available)
+  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
+  geocoding 3.0.0 (5.0.0 available)
+  geocoding_android 3.3.1 (5.1.0 available)
+  geocoding_platform_interface 3.2.0 (5.0.0 available)
+  geolocator 13.0.4 (14.0.3 available)
+  geolocator_android 4.6.2 (5.0.3 available)
+  geolocator_platform_interface 4.2.8 (4.3.0 available)
+  go_router 14.8.1 (18.0.0 available)
+  google_maps_flutter 2.14.2 (2.18.0 available)
+  google_maps_flutter_android 2.19.8 (2.19.12 available)
+  google_maps_flutter_ios 2.17.4 (2.18.5 available)
+  google_maps_flutter_platform_interface 2.15.0 (2.16.1 available)
+  google_maps_flutter_web 0.5.14+3 (0.6.3 available)
+  google_sign_in_android 7.2.11 (7.2.16 available)
+  google_sign_in_ios 6.2.5 (6.3.1 available)
+  image_picker 1.2.2 (1.2.3 available)
+  image_picker_android 0.8.13+17 (0.8.13+19 available)
+  image_picker_ios 0.8.13+3 (0.8.13+6 available)
+  in_app_purchase 3.2.3 (3.3.0 available)
+  in_app_purchase_android 0.4.0+10 (0.5.2 available)
+  in_app_purchase_platform_interface 1.4.0 (1.4.1 available)
+  in_app_purchase_storekit 0.4.8+1 (0.4.11+1 available)
+  js 0.6.7 (0.7.2 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  path_provider 2.1.5 (2.1.6 available)
+  path_provider_android 2.2.23 (2.3.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  path_provider_linux 2.2.1 (2.2.2 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  qr 3.0.2 (4.0.0 available)
+  riverpod 2.6.1 (3.4.2 available)
+  share_plus 12.0.2 (13.3.0 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  shared_preferences_android 2.4.23 (2.4.27 available)
+  sign_in_with_apple 6.1.4 (8.1.0 available)
+  sign_in_with_apple_platform_interface 1.1.0 (2.0.0 available)
+  sign_in_with_apple_web 2.1.1 (3.0.0 available)
+  sqflite 2.4.2 (2.4.3 available)
+  sqflite_android 2.4.2+2 (2.4.3 available)
+  sqflite_common 2.5.6 (2.5.11 available)
+  sqflite_darwin 2.4.2 (2.4.3+1 available)
+  sqflite_platform_interface 2.4.0 (2.4.1 available)
+  synchronized 3.4.0 (3.4.1+2 available)
+  test_api 0.7.12 (0.7.13 available)
+  url_launcher_android 6.3.29 (6.3.32 available)
+  url_launcher_ios 6.3.6 (6.4.1 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  vector_graphics 1.2.2 (1.2.3 available)
+  vector_graphics_compiler 1.2.3 (1.3.0 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.0.1 available)
+Got dependencies!
+82 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing clone...                                              
+
+   info • 'onReorder' is deprecated and shouldn't be used. Use the onReorderItem callback instead. The onReorderItem callback adjusts the newIndex parameter for a removed item at the oldIndex. This feature was deprecated after v3.41.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/posts/presentation/create_post_screen.dart:241:9 • deprecated_member_use
+warning • The asset directory 'assets/images/' doesn't exist. Try creating the directory or fixing the path to the directory • pubspec.yaml:114:7 • asset_directory_does_not_exist
+
+2 issues found. (ran in 8.1s)
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.59 (1.3.77 available)
+  archive 4.1.0 (4.2.0 available)
+  audioplayers 6.7.1 (6.8.1 available)
+  audioplayers_android 5.2.1 (5.3.0 available)
+  audioplayers_darwin 6.4.0 (6.5.0 available)
+  audioplayers_linux 4.2.1 (4.3.0 available)
+  audioplayers_platform_interface 7.1.1 (7.2.0 available)
+  audioplayers_web 5.2.1 (5.3.0 available)
+  audioplayers_windows 4.3.1 (4.4.1 available)
+  camera 0.11.4 (0.12.0+2 available)
+  camera_android_camerax 0.6.30 (0.7.4+6 available)
+  camera_avfoundation 0.9.23+2 (0.10.2 available)
+  camera_platform_interface 2.13.0 (2.13.1 available)
+  camera_web 0.3.5+3 (0.3.5+5 available)
+  cli_util 0.4.2 (0.6.0 available)
+  cross_file 0.3.5+2 (0.3.5+5 available)
+  firebase_core 3.15.2 (4.14.0 available)
+  firebase_core_platform_interface 6.0.3 (8.1.1 available)
+  firebase_core_web 2.24.1 (3.11.0 available)
+  firebase_messaging 15.2.10 (16.6.0 available)
+  firebase_messaging_platform_interface 4.6.10 (4.10.0 available)
+  firebase_messaging_web 3.10.10 (4.2.5 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_riverpod 2.6.1 (3.4.2 available)
+  flutter_secure_storage 9.2.4 (11.0.0 available)
+  flutter_secure_storage_linux 1.2.3 (3.0.2 available)
+  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
+  flutter_secure_storage_platform_interface 1.1.2 (2.0.3 available)
+  flutter_secure_storage_web 1.2.1 (2.1.1 available)
+  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
+  geocoding 3.0.0 (5.0.0 available)
+  geocoding_android 3.3.1 (5.1.0 available)
+  geocoding_platform_interface 3.2.0 (5.0.0 available)
+  geolocator 13.0.4 (14.0.3 available)
+  geolocator_android 4.6.2 (5.0.3 available)
+  geolocator_platform_interface 4.2.8 (4.3.0 available)
+  go_router 14.8.1 (18.0.0 available)
+  google_maps_flutter 2.14.2 (2.18.0 available)
+  google_maps_flutter_android 2.19.8 (2.19.12 available)
+  google_maps_flutter_ios 2.17.4 (2.18.5 available)
+  google_maps_flutter_platform_interface 2.15.0 (2.16.1 available)
+  google_maps_flutter_web 0.5.14+3 (0.6.3 available)
+  google_sign_in_android 7.2.11 (7.2.16 available)
+  google_sign_in_ios 6.2.5 (6.3.1 available)
+  image_picker 1.2.2 (1.2.3 available)
+  image_picker_android 0.8.13+17 (0.8.13+19 available)
+  image_picker_ios 0.8.13+3 (0.8.13+6 available)
+  in_app_purchase 3.2.3 (3.3.0 available)
+  in_app_purchase_android 0.4.0+10 (0.5.2 available)
+  in_app_purchase_platform_interface 1.4.0 (1.4.1 available)
+  in_app_purchase_storekit 0.4.8+1 (0.4.11+1 available)
+  js 0.6.7 (0.7.2 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  path_provider 2.1.5 (2.1.6 available)
+  path_provider_android 2.2.23 (2.3.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  path_provider_linux 2.2.1 (2.2.2 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  qr 3.0.2 (4.0.0 available)
+  riverpod 2.6.1 (3.4.2 available)
+  share_plus 12.0.2 (13.3.0 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  shared_preferences_android 2.4.23 (2.4.27 available)
+  sign_in_with_apple 6.1.4 (8.1.0 available)
+  sign_in_with_apple_platform_interface 1.1.0 (2.0.0 available)
+  sign_in_with_apple_web 2.1.1 (3.0.0 available)
+  sqflite 2.4.2 (2.4.3 available)
+  sqflite_android 2.4.2+2 (2.4.3 available)
+  sqflite_common 2.5.6 (2.5.11 available)
+  sqflite_darwin 2.4.2 (2.4.3+1 available)
+  sqflite_platform_interface 2.4.0 (2.4.1 available)
+  synchronized 3.4.0 (3.4.1+2 available)
+  test_api 0.7.12 (0.7.13 available)
+  url_launcher_android 6.3.29 (6.3.32 available)
+  url_launcher_ios 6.3.6 (6.4.1 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  vector_graphics 1.2.2 (1.2.3 available)
+  vector_graphics_compiler 1.2.3 (1.3.0 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.0.1 available)
+Got dependencies!
+82 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Error: unable to find directory entry in pubspec.yaml: /Users/builder/clone/assets/images/
+00:00 +0: loading /Users/builder/clone/test/core/theme_test.dart
+00:00 +0: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +1: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +2: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +3: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +4: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +5: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +6: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +7: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +8: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +9: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +10: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +11: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +12: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +13: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +14: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +15: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +16: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +17: /Users/builder/clone/test/core/theme_test.dart: AppTheme light theme uses the required primary action colour
+00:00 +18: /Users/builder/clone/test/core/token_refresh_test.dart: two requests caught by one expiry cause one refresh
+00:00 +19: /Users/builder/clone/test/core/token_refresh_test.dart: two requests caught by one expiry cause one refresh
+00:00 +20: /Users/builder/clone/test/core/token_refresh_test.dart: two requests caught by one expiry cause one refresh
+00:00 +21: /Users/builder/clone/test/core/token_refresh_test.dart: two requests caught by one expiry cause one refresh
+00:00 +22: /Users/builder/clone/test/core/token_refresh_test.dart: the replayed request carries the new token, not the dead one
+00:00 +23: /Users/builder/clone/test/core/token_refresh_test.dart: a later expiry refreshes again rather than reusing the answer
+00:00 +24: /Users/builder/clone/test/core/token_refresh_test.dart: a refresh that fails is not retried in a loop
+00:02 +25: /Users/builder/clone/test/core/ios_release_config_test.dart: bundle identity the app is com.dropgiftbox everywhere it is named
+00:02 +26: /Users/builder/clone/test/core/ios_release_config_test.dart: bundle identity codemagic signs the same bundle id the project builds
+00:02 +27: /Users/builder/clone/test/core/ios_release_config_test.dart: Firebase GoogleService-Info.plist exists
+00:02 +28: /Users/builder/clone/test/core/ios_release_config_test.dart: Firebase the Runner target actually copies it into the bundle
+00:02 +29: /Users/builder/clone/test/core/ios_release_config_test.dart: Firebase it is configured for the app being built
+00:02 +30: /Users/builder/clone/test/core/ios_release_config_test.dart: Firebase push is enabled in it
+00:02 +31: /Users/builder/clone/test/core/ios_release_config_test.dart: Info.plist declares encryption compliance
+00:02 +32: /Users/builder/clone/test/core/ios_release_config_test.dart: Info.plist explains every permission it asks for
+00:02 +33: /Users/builder/clone/test/core/ios_release_config_test.dart: Info.plist takes the Maps key from a build setting, never from the file
+00:02 +34: /Users/builder/clone/test/core/ios_release_config_test.dart: Info.plist is valid XML
+00:02 +35: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple the entitlement exists and asks for the capability
+00:02 +36: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple push asks for the production environment
+00:02 +37: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple a data payload can wake the app
+00:02 +38: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple every Runner configuration is signed with it
+00:02 +39: /Users/builder/clone/test/core/ios_release_config_test.dart: sign in with apple the backend pins the audience to this bundle id
+00:02 +40: /Users/builder/clone/test/core/ios_release_config_test.dart: the app icon the App Store icon is 1024 and carries no alpha
+00:02 +41: /Users/builder/clone/test/core/ios_release_config_test.dart: the app icon every size the platforms ask for was generated
+00:02 +42: /Users/builder/clone/test/core/ios_release_config_test.dart: the app icon android has an adaptive icon, not just a square
+00:02 +43: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +44: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +45: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +46: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +47: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +48: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +49: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +50: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +51: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +51 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +51 -1: /Users/builder/clone/test/core/ios_release_config_test.dart: codemagic pins the Flutter version the pubspec asks for [E]
+  Expected: contains 'flutter: 3.35.2'
+    Actual: '# Codemagic CI/CD — Giftbox\n'
+              '#\n'
+              '# Kurulum:\n'
+              '#   1. https://codemagic.io → GitHub ile giriş\n'
+              '#   2. giftboxmobile deposunu bağla\n'
+              '#   3. "codemagic.yaml" otomatik algılanır\n'
+              '#   4. Workflow seç + Start build\n'
+              '#\n'
+              '# Ayrıntılı, adım adım kurulum: docs/IOS_RELEASE.md\n'
+              '#\n'
+              '# Notlar:\n'
+              '#   - Google Maps anahtarı depoda YOK. Android\'de `GOOGLE_MAPS_API_KEY`\n'
+              '#     ortam değişkeninden okunur (android/app/build.gradle.kts), iOS\'ta\n'
+              '#     derleme sırasında `ios/Flutter/Secrets.xcconfig` dosyasına yazılır.\n'
+              '#   - Backend bu depoda ama derlemeye girmiyor; iş akışları yalnızca\n'
+              '#     Flutter istemcisini derler.\n'
+              '\n'
+              'definitions:\n'
+              '  # Aynı sürümleri her iş akışında tekrar yazmamak için. Flutter 3.35.2:\n'
+              '  # pubspec `sdk: ^3.9.0` diyor, yani Dart 3.9, yani Flutter 3.35.x.\n'
+              '  flutter_versions: &flutter_versions\n'
+              '    flutter: 3.47.1\n'
+              '    xcode: 26.2\n'
+              '    cocoapods: default\n'
+              '\n'
+              '  scripts:\n'
+              '    - &pub_get\n'
+              '      name: Get Flutter packages\n'
+              '      script: flutter pub get\n'
+              '\n'
+              '    - &gen_l10n\n'
+              '      name: Generate localizations\n'
+              '      script: flutter gen-l10n\n'
+              '\n'
+              '    - &verify\n'
+              '      name: Analyze and test\n'
+              '      # Yayına giden her derleme testten geçer. Bir dakikalık bu adım,\n'
+              '      # TestFlight\'a çıkıp geri dönmekten ucuzdur.\n'
+              '      script: |\n'
+              '        flutter analyze\n'
+              '        flutter test\n'
+              '\n'
+              '    - &ios_maps_key\n'
+              '      name: Write the iOS Maps key\n'
+              '      # Anahtar depoda tutulmaz; Info.plist `$(GOOGLE_MAPS_API_KEY)` build\n'
+              '      # ayarını okur ve o ayar bu dosyadan gelir. Anahtar yoksa derleme\n'
+              '      # devam eder — harita boş çizer ama IPA üretilir, ve imzalama\n'
+              '      # sorununu harita sorunundan ayırmak buna bağlıdır.\n'
+              '      script: |\n'
+              '        if [ -z "$GOOGLE_MAPS_API_KEY" ]; then\n'
+              '          echo "WARNING: GOOGLE_MAPS_API_KEY is not set — the map will render blank."\n'
+              '          exit 0\n'
+              '        fi\n'
+              '        printf \'GOOGLE_MAPS_API_KEY = %s\\n\' "$GOOGLE_MAPS_API_KEY" \\\n'
+              '          > ios/Flutter/Secrets.xcconfig\n'
+              '        echo "wrote ios/Flutter/Secrets.xcconfig"\n'
+              '\n'
+              'workflows:\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  # iOS Release → TestFlight (imzalı).\n'
+              '  #\n'
+              '  # MAC GEREKMEZ: sertifikayı ve provisioning profile\'ı Codemagic, App Store\n'
+              '  # Connect API anahtarıyla Apple portalında kendisi üretir (`--create`).\n'
+              '  # Depoda hiçbir imza materyali yok; hepsi Codemagic ortam değişkenlerinde.\n'
+              '  #\n'
+              '  # Ön koşullar (bir kez, docs/IOS_RELEASE.md):\n'
+              '  #   * App ID `com.dropgiftbox`\n'
+              '  #   * App Store Connect API anahtarı (.p8 + Issuer ID + Key ID)\n'
+              '  #   * Codemagic Team → Integrations → App Store Connect: `giftbox_asc_key`\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  ios-release:\n'
+              '    name: Giftbox iOS Release (TestFlight)\n'
+              '    instance_type: mac_mini_m2\n'
+              '    max_build_duration: 90\n'
+              '    integrations:\n'
+              '      app_store_connect: giftbox_asc_key\n'
+              '    environment:\n'
+              '      groups:\n'
+              '        # CERTIFICATE_PRIVATE_KEY_B64 — imza anahtarının TEK SATIRLIK base64\n'
+              '        # hâli. Ham PEM olarak saklamak çok satırlı bir değeri kopyala-yapıştır\n'
+              '        # ile taşımak demek; arada bozulur ve komut daha çalışmadan "Provided\n'
+              '        # value is not valid" der. Base64\'te satır sonu yok, bozulacak bir şey\n'
+              '        # de yok.\n'
+              '        - appstore_credentials\n'
+              '        # GOOGLE_MAPS_API_KEY. Ayrı grup, çünkü imzalamayla ilgisi yok ve\n'
+              '        # unsigned iş akışının da ona ihtiyacı var.\n'
+              '        - giftbox_keys\n'
+              '      # Otomatik imzalama (environment.ios_signing) bilerek kullanılmıyor:\n'
+              '      # mevcut bir provisioning profile arar, ilk kez yayınlanan bir uygulamada\n'
+              '      # öyle bir profil henüz yoktur ve kendisi oluşturmaz — "No matching\n'
+              '      # profiles found" ile scriptler daha başlamadan durur. Profil aşağıda\n'
+              '      # açıkça oluşturuluyor.\n'
+              '      <<: *flutter_versions\n'
+              '    scripts:\n'
+              '      - name: Set up Flutter\n'
+              '        # Precache ağ ister ve ağ bazen yoktur. Üç deneme, derlemenin\n'
+              '        # tamamını bir kere düşen bağlantı yüzünden kaybetmemek için.\n'
+              '        script: |\n'
+              '          flutter --version\n'
+              '          for i in 1 2 3; do\n'
+              '            flutter precache --ios && break\n'
+              '            echo "Precache attempt $i failed, retrying in 10s..."\n'
+              '            sleep 10\n'
+              '          done\n'
+              '      - name: Derive the build number\n'
+              '        # pubspec\'teki +N Play\'in sayacıdır. İki mağaza ayrı sayaç tutar ve\n'
+              '        # TestFlight aynı (sürüm, build) ikilisini iki kez kabul etmez.\n'
+              '        #\n'
+              '        # Tercih edilen kaynak App Store Connect\'in kendisi, ama\n'
+              '        # APP_STORE_APPLE_ID zorunlu DEĞİL: yoksa Codemagic\'in kendi otomatik\n'
+              '        # artan sayacı kullanılır. Bu uygulamanın TestFlight\'a giden her\n'
+              '        # derlemesi buradan çıktığı için o sayaç zaten monotondur — ve bir\n'
+              '        # değişkeni unutmak yayın hattını bloklamamalı.\n'
+              '        script: |\n'
+              '          LATEST=""\n'
+              '          if [ -n "$APP_STORE_APPLE_ID" ]; then\n'
+              '            LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo "")\n'
+              '          fi\n'
+              '          if [ -n "$LATEST" ]; then\n'
+              '            NUMBER=$((LATEST + 1))\n'
+              '            echo "build number from App Store Connect: $NUMBER (latest was $LATEST)"\n'
+              '          else\n'
+              '            NUMBER=$PROJECT_BUILD_NUMBER\n'
+              '            echo "build number from Codemagic counter: $NUMBER"\n'
+              '          fi\n'
+              '          echo "BUILD_NUMBER=$NUMBER" >> $CM_ENV\n'
+              '      - *pub_get\n'
+              '      - *gen_l10n\n'
+              '      - *verify\n'
+              '      - *ios_maps_key\n'
+              '      - name: Pod install\n'
+              '        script: cd ios && pod install --repo-update\n'
+              '      - name: Create signing files (certificate + profile)\n'
+              '        # `--create`: sertifika ve profil portalda yoksa OLUŞTURULUR. Mac\'siz\n'
+              '        # kurulumun tamamı bu bayrakta.\n'
+              '        #\n'
+              '        # Önce tanı çıktısı: "profil yok" ile "API anahtarının yetkisi yok"\n'
+              '        # birbirine benzeyen iki farklı sorundur ve ikisi de aynı mesajla\n'
+              '        # sonuçlanır. Ne göründüğünü yazdırmak, tahmin etmekten ucuzdur.\n'
+              '        #\n'
+              '        # Sertifika özel anahtarı ZORUNLU: komut kendi anahtarını üretmiyor,\n'
+              '        # anahtarsız çalıştığında "Cannot save Signing Certificates without\n'
+              '        # certificate private key" diyor. Anahtar base64 olarak saklanıyor ve\n'
+              '        # burada dosyaya çözülüyor; --certificate-key\'e dosya yolu olarak\n'
+              '        # veriliyor, böylece kabuk hiçbir noktada çok satırlı bir değeri\n'
+              '        # taşımak zorunda kalmıyor.\n'
+              '        script: |\n'
+              '          if [ -z "$CERTIFICATE_PRIVATE_KEY_B64" ]; then\n'
+              '            echo "MISSING: CERTIFICATE_PRIVATE_KEY_B64 (appstore_credentials group)"\n'
+              '            exit 1\n'
+              '          fi\n'
+              '          printf \'%s\' "$CERTIFICATE_PRIVATE_KEY_B64" \\\n'
+              '            | openssl base64 -d -A -out /tmp/cert_key.pem\n'
+              '          head -1 /tmp/cert_key.pem   # sadece başlığı doğrula, içeriği değil\n'
+              '\n'
+              '          echo "--- bundle ids this API key can see ---"\n'
+              '          app-store-connect bundle-ids list \\\n'
+              '            --bundle-id-identifier com.dropgiftbox || true\n'
+              '\n'
+              '          # What the App ID can actually do. A profile is issued for whatever\n'
+              '          # is switched on at the moment it is created and is then reused for\n'
+              '          # a year, so an entitlement added later fails at the signing step\n'
+              '          # with a message about the profile rather than about the App ID —\n'
+              '          # which is where the fault is. Printing both makes the mismatch\n'
+              '          # visible here instead of in an Xcode error.\n'
+              '          echo "--- capabilities this App ID has ---"\n'
+              '          app-store-connect bundle-ids list --bundle-id-identifier com.dropgiftbox --json 2>/dev/null | grep -iE \'capabilityType|identifier\' || true\n'
+              '\n'
+              '          echo "--- what the app is asking for ---"\n'
+              '          grep -oE "<key>[a-z.-]+</key>" ios/Runner/Runner.entitlements || true\n'
+              '          echo "--- existing distribution certificates ---"\n'
+              '          app-store-connect certificates list --type IOS_DISTRIBUTION || true\n'
+              '          echo "--- existing app store profiles ---"\n'
+              '          app-store-connect profiles list --type IOS_APP_STORE || true\n'
+              '\n'
+              '          echo "--- creating what is missing ---"\n'
+              '          app-store-connect fetch-signing-files com.dropgiftbox \\\n'
+              '            --type IOS_APP_STORE \\\n'
+              '            --certificate-key=@file:/tmp/cert_key.pem \\\n'
+              '            --create\n'
+              '          keychain initialize\n'
+              '          # Argümansız: --certificate-key yalnızca fetch-signing-files\'in\n'
+              '          # anladığı bir bayrak. `add-certificates` bir önceki adımın diske\n'
+              '          # yazdığı .p12 dosyalarını kendisi bulur.\n'
+              '          keychain add-certificates\n'
+              '      - name: Apply provisioning profiles to the Xcode project\n'
+              '        # DEVELOPMENT_TEAM / PROVISIONING_PROFILE_SPECIFIER / CODE_SIGN_IDENTITY\n'
+              '        # projeye BURADA yazılır. Depoda yoklar: bir profil adını commit etmek,\n'
+              '        # derlemeyi süresi dolacak tek bir profile çivilemek demektir.\n'
+              '        script: xcode-project use-profiles\n'
+              '      - name: Flutter build IPA (signed)\n'
+              '        script: >\n'
+              '          flutter build ipa --release\n'
+              '          --build-number=$BUILD_NUMBER\n'
+              '          --export-options-plist=/Users/builder/export_options.plist\n'
+              '    artifacts:\n'
+              '      - build/ios/ipa/*.ipa\n'
+              '      - /tmp/xcodebuild_logs/*.log\n'
+              '    publishing:\n'
+              '      app_store_connect:\n'
+              '        auth: integration\n'
+              '        submit_to_testflight: true\n'
+              '        # `beta_groups` BİLEREK yok: iç test grupları her yeni build\'i otomatik\n'
+              '        # alır ve Apple bir build\'in iç gruba ELLE atanmasına izin vermez\n'
+              '        # ("Cannot add internal group to a build"). Burada Internal\'ı\n'
+              '        # listelemek, zaten olmuş bir işi tekrar yapmaya çalışıp yayın adımını\n'
+              '        # kırmızı gösterir. Harici gruplar için gerekli olur.\n'
+              '      email:\n'
+              '        recipients:\n'
+              '          - mesyazilimai@gmail.com\n'
+              '        notify:\n'
+              '          success: true\n'
+              '          failure: true\n'
+              '\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  # iOS Unsigned — derleme kontrolü. App Store Connect anahtarına dokunmadan\n'
+              '  # "derleniyor mu?" sorusunu yanıtlayan tek iş akışı; imzalama sorunlarını\n'
+              '  # derleme sorunlarından ayırmak için duruyor. Mağazaya gitmez.\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  ios-unsigned:\n'
+              '    name: Giftbox iOS Unsigned IPA\n'
+              '    instance_type: mac_mini_m2\n'
+              '    max_build_duration: 60\n'
+              '    environment:\n'
+              '      groups:\n'
+              '        - giftbox_keys\n'
+              '      <<: *flutter_versions\n'
+              '    scripts:\n'
+              '      - name: Set up Flutter\n'
+              '        script: |\n'
+              '          flutter --version\n'
+              '          for i in 1 2 3; do\n'
+              '            flutter precache --ios && break\n'
+              '            echo "Precache attempt $i failed, retrying in 10s..."\n'
+              '            sleep 10\n'
+              '          done\n'
+              '      - *pub_get\n'
+              '      - *gen_l10n\n'
+              '      - *ios_maps_key\n'
+              '      - name: Pod install\n'
+              '        script: cd ios && pod install --repo-update\n'
+              '      - name: Flutter build (unsigned)\n'
+              '        script: flutter build ios --release --no-codesign\n'
+              '      - name: Create unsigned IPA\n'
+              '        script: |\n'
+              '          cd build/ios/iphoneos\n'
+              '          mkdir -p Payload\n'
+              '          cp -r Runner.app Payload/\n'
+              '          zip -r ../../../giftbox-unsigned.ipa Payload\n'
+              '          ls -la ../../../giftbox-unsigned.ipa\n'
+              '    artifacts:\n'
+              '      - giftbox-unsigned.ipa\n'
+              '\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  # Android Release APK — cihaza kurulan sürüm.\n'
+              '  #\n'
+              '  # Şu an hata ayıklama anahtarıyla imzalanıyor (android/app/build.gradle.kts).\n'
+              '  # Play\'e yüklemeden önce gerçek bir upload keystore gerekir.\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  android-release:\n'
+              '    name: Giftbox Android Release APK\n'
+              '    instance_type: linux_x2\n'
+              '    max_build_duration: 45\n'
+              '    environment:\n'
+              '      groups:\n'
+              '        - giftbox_keys\n'
+              '      flutter: 3.47.1\n'
+              '      java: 17\n'
+              '    scripts:\n'
+              '      - *pub_get\n'
+              '      - *gen_l10n\n'
+              '      - *verify\n'
+              '      - name: Build release APK\n'
+              '        # Maps anahtarı GOOGLE_MAPS_API_KEY ortam değişkeninden okunur;\n'
+              '        # build.gradle.kts onu manifest placeholder\'ına yazar.\n'
+              '        script: flutter build apk --release\n'
+              '    artifacts:\n'
+              '      - build/app/outputs/flutter-apk/app-release.apk\n'
+              '\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  # Doğrulama — her push\'ta. Ne imzalar ne yayınlar; sadece kırık bir şeyin\n'
+              '  # sessizce ilerlemediğini söyler.\n'
+              '  # ─────────────────────────────────────────────────────────────\n'
+              '  checks:\n'
+              '    name: Giftbox analyze + test\n'
+              '    instance_type: linux_x2\n'
+              '    max_build_duration: 20\n'
+              '    environment:\n'
+              '      flutter: 3.47.1\n'
+              '      java: 17\n'
+              '    triggering:\n'
+              '      events:\n'
+              '        - push\n'
+              '      branch_patterns:\n'
+              '        - pattern: development\n'
+              '          include: true\n'
+              '        - pattern: main\n'
+              '          include: true\n'
+              '    scripts:\n'
+              '      - *pub_get\n'
+              '      - *gen_l10n\n'
+              '      - *verify\n'
+              ''
+     Which: does not contain 'flutter: 3.35.2'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core/ios_release_config_test.dart 381:7        main.<fn>.<fn>
+  
+00:02 +52 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +53 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +54 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +55 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +56 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +57 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +58 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +59 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +60 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +61 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +62 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +63 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +64 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +65 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +66 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +67 -1: /Users/builder/clone/test/core/session_scope_test.dart: the map is read once while the same person stays signed in
+00:02 +68 -1: /Users/builder/clone/test/core/app_sheet_test.dart: a sheet shows exactly one grabber
+00:02 +69 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:02 +70 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+Push: Firebase unavailable — Binding has not yet been initialized.
+The "instance" getter on the ServicesBinding binding mixin is only available once that binding has been initialized.
+Typically, this is done by calling "WidgetsFlutterBinding.ensureInitialized()" or "runApp()" (the latter calls the former). Typically this call is done in the "void main()" method. The "ensureInitialized" method is idempotent; calling it multiple times is not harmful. After calling that method, the "instance" getter will return the binding.
+In a test, one can call "TestWidgetsFlutterBinding.ensureInitialized()" as the first line in the test's "main()" method to initialize the binding.
+If ServicesBinding is a custom binding mixin, there must also be a custom binding class, like WidgetsFlutterBinding, but that mixes in the selected binding, and that is the class that must be constructed before using the "instance" getter.
+00:03 +71 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +72 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +73 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +74 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +75 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +76 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +77 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing in as someone else throws the cached map away
+00:03 +78 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +79 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +80 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +81 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +82 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +83 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +84 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +85 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +86 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +87 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +88 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +89 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +90 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +91 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary a tap is felt and heard
+00:03 +92 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+Push: Firebase unavailable — Binding has not yet been initialized.
+The "instance" getter on the ServicesBinding binding mixin is only available once that binding has been initialized.
+Typically, this is done by calling "WidgetsFlutterBinding.ensureInitialized()" or "runApp()" (the latter calls the former). Typically this call is done in the "void main()" method. The "ensureInitialized" method is idempotent; calling it multiple times is not harmful. After calling that method, the "instance" getter will return the binding.
+In a test, one can call "TestWidgetsFlutterBinding.ensureInitialized()" as the first line in the test's "main()" method to initialize the binding.
+If ServicesBinding is a custom binding mixin, there must also be a custom binding class, like WidgetsFlutterBinding, but that mixes in the selected binding, and that is the class that must be constructed before using the "instance" getter.
+00:03 +93 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +94 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +95 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +96 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +97 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +98 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +99 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +100 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +101 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +102 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +103 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +104 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +105 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +106 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +107 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +108 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +109 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +110 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +111 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +112 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +113 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +114 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +115 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +116 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:03 +117 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:04 +118 -1: /Users/builder/clone/test/core/session_scope_test.dart: signing out clears it too
+00:04 +119 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary an impact is a single weighty beat
+00:04 +120 -1: /Users/builder/clone/test/core/haptics_test.dart: the vocabulary an impact is a single weighty beat
+00:04 +121 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes success rises
+00:04 +122 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes warning falls, which is success reversed
+00:05 +123 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes error is three, so it cannot be mistaken for either
+00:05 +124 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +125 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +126 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +127 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +128 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +129 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +130 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +131 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +132 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +133 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +134 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +135 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +136 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +137 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +138 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +139 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +140 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +141 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +142 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +143 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +144 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +145 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +146 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +147 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +148 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +149 -1: /Users/builder/clone/test/core/haptics_test.dart: outcomes have their own shapes the three outcomes are all distinguishable
+00:06 +150 -1: /Users/builder/clone/test/features/open_chat_route_test.dart: a pushed chat is recognised as the open thread
+00:07 +151 -1: /Users/builder/clone/test/features/discover_test.dart: the answer an account gives once nothing is preselected
+00:07 +152 -1: /Users/builder/clone/test/features/discover_test.dart: the answer an account gives once nothing is preselected
+00:07 +153 -1: /Users/builder/clone/test/features/discover_test.dart: the answer an account gives once nothing is preselected
+00:07 +154 -1: /Users/builder/clone/test/features/discover_test.dart: the answer an account gives once nothing is preselected
+00:07 +155 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +156 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +157 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +158 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +159 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +160 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +161 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +162 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +163 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +164 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +165 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +166 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +167 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +168 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +169 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +170 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +171 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +172 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +173 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +174 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +175 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +176 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +177 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +178 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +179 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +180 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +181 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +182 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +183 -1: /Users/builder/clone/test/core/haptics_test.dart: the switches sound off leaves the feel alone
+00:07 +184 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +185 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +186 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +187 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +188 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +189 -1: /Users/builder/clone/test/core/haptics_test.dart: platform manners android is not given a second click
+00:08 +190 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it a friend
+00:08 +191 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it a chat peer
+00:08 +192 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it a notification actor
+00:08 +193 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it a post author
+00:08 +194 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it somebody who opened a Giftbox
+00:08 +195 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it an older server that does not send it means no, not a crash
+00:08 +196 -1: /Users/builder/clone/test/features/premium_mark_test.dart: every summary the client parses keeps it copyWith does not quietly drop it
+00:08 +197 -1: /Users/builder/clone/test/features/premium_mark_test.dart: the server sends it on every person summary a response carries
+00:08 +198 -1: /Users/builder/clone/test/features/registration_test.dart: registration is not an account a pending identity carries no session token
+00:08 +199 -1: /Users/builder/clone/test/features/registration_test.dart: registration is not an account nothing is remembered until registration completes
+00:08 +200 -1: /Users/builder/clone/test/features/registration_test.dart: registration is not an account abandoning registration leaves nothing behind
+00:08 +201 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a phone number can only back one account
+00:08 +202 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness deleting an account frees its handle and number
+00:08 +203 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +204 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +205 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +206 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +207 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +208 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +209 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +210 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +211 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +212 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +213 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +214 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +215 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +216 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +217 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +218 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +219 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +220 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +221 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +222 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +223 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +224 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +225 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +226 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +227 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +228 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +229 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +230 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +231 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +232 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +233 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +234 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +235 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +236 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +237 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +238 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +239 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +240 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +241 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +242 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +243 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +244 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +245 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness a claimed handle is reported as unavailable
+00:09 +246 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +247 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +248 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +249 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +250 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +251 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +252 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +253 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +254 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +255 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +256 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +257 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +258 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +259 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +260 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +261 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +262 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +263 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +264 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +265 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +266 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +267 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +268 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +269 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +270 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +271 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +272 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +273 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +274 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +275 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +276 -1: /Users/builder/clone/test/features/registration_test.dart: uniqueness reserved handles are never available
+00:10 +277 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +278 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +279 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +280 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +281 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +282 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +283 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +284 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +285 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +286 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +287 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +288 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +289 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +290 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:10 +291 -1: /Users/builder/clone/test/features/onboarding_test.dart: renders the first page in Turkish and advances
+00:11 +292 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request clearing a thread also forgets the messages in it
+00:11 +293 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request clearing a thread also forgets the messages in it
+00:11 +294 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request clearing a thread also forgets the messages in it
+00:11 +295 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request clearing a thread also forgets the messages in it
+00:11 +296 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation lives for exactly 24 hours
+00:11 +297 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation lives for exactly 24 hours
+00:11 +298 -1: /Users/builder/clone/test/features/messaging_test.dart: acting on a request declining removes it entirely
+00:11 +299 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +300 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +301 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +302 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +303 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation is pinned to the coordinates captured at publish time
+00:12 +304 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation belongs to its creator and is not addressed to anyone
+00:13 +305 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation accepts one or two photos and rejects anything else
+00:13 +306 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: giftbox creation carries the media it was created with
+00:13 +307 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: map consistency reported distance matches the plotted coordinates
+00:14 +308 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: map consistency openability agrees with the free access radius
+00:14 +309 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: map consistency every giftbox carries between one and two photos
+00:14 +310 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: opening authorization a box outside the radius cannot be opened
+00:15 +311 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: opening authorization a box within the radius opens
+00:16 +312 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: reach privacy another creator's viewers are never exposed
+00:16 +313 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: reach privacy your own giftboxes do carry their reach
+00:16 +314 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: reach privacy the map carries none of your own
+00:17 +315 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: reach privacy a giftbox you just dropped is on your list, not on the map
+00:18 +316 -1: Some tests failed.
+
+Failing tests:
+  /Users/builder/clone/test/core/ios_release_config_test.dart: codemagic pins the Flutter version the pubspec asks for
+
+
+Build failed :|
+Step 7 script `Analyze and test` exited with status code 1
+00:16 +313 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: reach privacy your own giftboxes do carry their reach
+00:16 +314 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: reach privacy the map carries none of your own
+00:17 +315 -1: /Users/builder/clone/test/features/giftbox_rules_test.dart: reach privacy a giftbox you just dropped is on your list, not on the map
+00:18 +316 -1: Some tests failed.
+
+Failing tests:
+  /Users/builder/clone/test/core/ios_release_config_test.dart: codemagic pins the Flutter version the pubspec asks for
+
+
+Build failed :|
+Step 7 script `Analyze and test` exited with status code 1
