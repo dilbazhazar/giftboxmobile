@@ -68,6 +68,16 @@ public static class DailyRewards
     /// flat 1000 gave away, and the pitch is one word instead of a figure
     /// that has to be defended: double.
     /// </para>
+    /// <para>
+    /// And it pays at claim time only, never retroactively. Somebody who
+    /// collects six days free and subscribes on the seventh gets the seventh
+    /// doubled and nothing back-paid: a claimed day is a closed row. This is
+    /// the conversion pressure, not a meanness — with back-pay the smart move
+    /// is always to wait for day seven, and nobody subscribes early for a
+    /// benefit that waiting hands them anyway. Under this rule every day
+    /// unsubscribed is premium coin left on the table, which is the argument
+    /// the board makes daily.
+    /// </para>
     /// </remarks>
     public static int PremiumFor(int streak) => FreeFor(streak);
 
