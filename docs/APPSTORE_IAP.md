@@ -82,11 +82,21 @@ Notifications**:
   https://backend-cti.dropgiftbox.com/api/v1/purchases/apple/notifications
   ```
 
-- Kaydettikten sonra **Send Test Notification**'a bas. Sunucu loglarında
-  `App Store notification TEST` satırı görünmeli:
+- ✅ İki URL de girildi (2026-08-26).
+
+**Arayüzde test düğmesi yok** — Apple onu App Store Server API'ye taşıdı ve o
+API bir anahtar ister; bizim doğrulama mimarisi bilerek anahtarsız (imza
+zinciri yetiyor). Bir düğme için anahtar üretmeye değmez.
+
+Ucun kendisi zaten canlıda doğrulandı: adrese sahte ve boş payload atıldı,
+ikisi de 401 aldı — yani yönlendirme, TLS ve işleyici çalışıyor; 401 aynı
+zamanda Apple'ın "tekrar deneme" dediği koddur, sahte payload doğru şekilde
+gömülüyor. Gerçek uçtan uca teyit, ilk sandbox satın almasıyla gelir: ürünler
+oluştuğunda bir abonelik al, birkaç dakika içinde loglarda gerçek bildirim
+görünür:
 
   ```
-  ssh giftbox 'docker logs giftbox-api-1 --since 5m 2>&1 | grep "App Store"'
+  ssh giftbox 'docker logs giftbox-api-1 --since 30m 2>&1 | grep "App Store"'
   ```
 
 Uç nokta anonimdir ve bunun bilinçli olduğu koda yazılmıştır: Apple bizim
