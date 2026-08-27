@@ -772,5 +772,8 @@
   },
   "premiumCurrentPlan": "YOUR PLAN",
   "premiumSwitchPlan": "Switch plan",
-  "premiumYourPlan": "Your current plan"
+  "premiumYourPlan": "Your current plan",
+  "myPlan": "My Plan",
+  "planFree": "Free",
+  "planPremium": "Premium"
 }

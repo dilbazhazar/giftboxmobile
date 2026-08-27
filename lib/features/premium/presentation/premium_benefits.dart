@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/giftcoin.dart';
+import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../domain/premium_plan.dart';
 
@@ -39,7 +40,7 @@ class PremiumBenefits extends StatelessWidget {
       _BenefitRow(
         // The same mark the badge itself uses, so the row and the thing it
         // describes are recognisably one thing.
-        icon: const Icon(Icons.verified, size: 22),
+        icon: const PremiumTick(size: 24),
         title: l10n.premiumBenefitBadge,
         body: l10n.premiumBenefitBadgeBody,
         free: l10n.premiumValueNone,

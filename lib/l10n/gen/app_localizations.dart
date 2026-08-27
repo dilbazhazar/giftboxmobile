@@ -2863,6 +2863,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Mevcut Planın'**
   String get premiumYourPlan;
+
+  /// No description provided for @myPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planım'**
+  String get myPlan;
+
+  /// No description provided for @planFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free'**
+  String get planFree;
+
+  /// No description provided for @planPremium.
+  ///
+  /// In tr, this message translates to:
+  /// **'Premium'**
+  String get planPremium;
 }
 
 class _AppLocalizationsDelegate

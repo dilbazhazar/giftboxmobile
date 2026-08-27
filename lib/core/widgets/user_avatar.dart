@@ -187,28 +187,64 @@ class PremiumTick extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // A ring of page colour underneath, so the badge reads as sitting on
+          // A disc of page colour underneath, so the mark reads as sitting on
           // the avatar rather than being part of the photograph.
-          Icon(Icons.verified, size: size, color: palette.background),
-
-          // The check in this glyph is a hole, not a stroke — whatever is
-          // behind it shows through. Left alone that is the page, which makes
-          // the mark read as a dark check on a light theme and an invisible
-          // one on a dark theme. This disc is what the check is made of.
           Container(
-            width: size * 0.52,
-            height: size * 0.52,
-            decoration: const BoxDecoration(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
+              color: palette.background,
             ),
           ),
 
-          Icon(Icons.verified, size: size * 0.88, color: AppColors.premium),
+          // The star itself, filled — the same shape the website's premium
+          // card uses, so the badge somebody sees on a profile is the badge
+          // they saw on the page that sold it to them. It replaced a verified
+          // tick, which is a borrowed vocabulary: that glyph means "this
+          // account is who it claims to be" everywhere else on a phone, and
+          // premium is a subscription, not an identity check.
+          CustomPaint(
+            size: Size.square(size * 0.78),
+            painter: const _StarPainter(colour: AppColors.premium),
+          ),
         ],
       ),
     );
   }
+}
+
+/// The five-pointed star, drawn rather than taken from an icon font.
+///
+/// Material has no filled star that matches the website's, and a badge that
+/// differs between the page and the app is two badges. The path is the site's,
+/// scaled from its 24-unit viewport to whatever size is asked for.
+class _StarPainter extends CustomPainter {
+  const _StarPainter({required this.colour});
+
+  final Color colour;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 24;
+    final path = Path()
+      ..moveTo(12 * scale, 2 * scale)
+      ..lineTo(8.9 * scale, 8.3 * scale)
+      ..lineTo(2 * scale, 9.3 * scale)
+      ..lineTo(7 * scale, 14.2 * scale)
+      ..lineTo(5.8 * scale, 21 * scale)
+      ..lineTo(12 * scale, 17.8 * scale)
+      ..lineTo(18.2 * scale, 21 * scale)
+      ..lineTo(17 * scale, 14.2 * scale)
+      ..lineTo(22 * scale, 9.3 * scale)
+      ..lineTo(15.1 * scale, 8.3 * scale)
+      ..close();
+
+    canvas.drawPath(path, Paint()..color = colour);
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter old) => old.colour != colour;
 }
 
 /// Avatar wrapped in a remaining-time ring — the same composition the map

@@ -61,6 +61,7 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: user == null ? null : '@${user.username}',
                   onTap: () => context.push(AppRoutes.profileSettings),
                 ),
+                _PlanTile(isPremium: ref.watch(isPremiumProvider)),
               ],
             ),
 
@@ -245,5 +246,48 @@ Future<void> _setPresence(
   } catch (_) {
     if (!context.mounted) return;
     AppFeedback.error(context, l10n.errorGeneric);
+  }
+}
+
+/// Where this account stands, and the one tap that changes it.
+///
+/// Two destinations behind one row, chosen by what the account already has: a
+/// subscriber wants the page that shows their plan and renewal date, and
+/// somebody without one wants the page that sells it. A single row that
+/// answers "what am I on" and "how do I change it" is why it reads the state
+/// rather than being two rows, one of which is always wrong for the reader.
+class _PlanTile extends StatelessWidget {
+  const _PlanTile({required this.isPremium});
+
+  final bool isPremium;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+
+    return SettingsTile(
+      icon: isPremium ? Icons.workspace_premium_outlined : Icons.star_outline,
+      title: l10n.myPlan,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isPremium) ...[
+            const PremiumTick(size: 17),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            isPremium ? l10n.planPremium : l10n.planFree,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: isPremium ? AppColors.premium : palette.mutedText,
+              fontWeight: isPremium ? FontWeight.w700 : null,
+            ),
+          ),
+        ],
+      ),
+      onTap: () => context.push(
+        isPremium ? AppRoutes.manageSubscription : AppRoutes.premium,
+      ),
+    );
   }
 }

@@ -772,5 +772,8 @@
   },
   "premiumCurrentPlan": "MEVCUT PLAN",
   "premiumSwitchPlan": "Plana Geç",
-  "premiumYourPlan": "Mevcut Planın"
+  "premiumYourPlan": "Mevcut Planın",
+  "myPlan": "Planım",
+  "planFree": "Free",
+  "planPremium": "Premium"
 }

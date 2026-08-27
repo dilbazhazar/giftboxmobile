@@ -108,4 +108,65 @@ void main() {
       }
     });
   });
+
+  group('the badge is a star, everywhere', () {
+    String read(String path) => File(path).readAsStringSync();
+
+    test('no verified tick is left anywhere', () {
+      // The tick was borrowed vocabulary: on every other app that glyph means
+      // "this account is who it claims to be". Premium is a subscription, not
+      // an identity check, and the star is what the website already sells it
+      // with — a badge that differs between the page and the app is two
+      // badges.
+      final offenders = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .where((f) => f.readAsStringSync().contains('Icons.verified'))
+          .map((f) => f.path)
+          .toList();
+
+      expect(offenders, isEmpty);
+    });
+
+    test("the mark is drawn from the site's own path", () {
+      final avatar = read('lib/core/widgets/user_avatar.dart');
+      final site = read('frontend/src/pages/Home.jsx');
+
+      // The star's first two commands, shared by both files. If the website's
+      // artwork changes, this is what notices.
+      expect(avatar, contains('_StarPainter'));
+      expect(site, contains('M12 2 8.9 8.3 2 9.3'));
+      expect(avatar, contains('moveTo(12 * scale, 2 * scale)'));
+      expect(avatar, contains('lineTo(8.9 * scale, 8.3 * scale)'));
+    });
+
+    test('the paywall wears the same mark it sells', () {
+      for (final screen in [
+        'lib/features/premium/presentation/premium_benefits.dart',
+        'lib/features/premium/presentation/premium_screen.dart',
+      ]) {
+        expect(read(screen), contains('PremiumTick('));
+      }
+    });
+  });
+
+  group('the plan row in settings', () {
+    test('sends a subscriber to manage and everyone else to the paywall', () {
+      final settings = File(
+        'lib/features/settings/presentation/settings_screen.dart',
+      ).readAsStringSync();
+
+      expect(settings, contains('_PlanTile(isPremium:'));
+      expect(
+        settings,
+        contains(
+          'isPremium ? AppRoutes.manageSubscription : AppRoutes.premium',
+        ),
+        reason: 'one row, two destinations, chosen by what the account has',
+      );
+      // The preview on the right is the whole point of the row.
+      expect(settings, contains('l10n.planPremium : l10n.planFree'));
+    });
+  });
 }

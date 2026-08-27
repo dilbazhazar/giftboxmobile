@@ -31,7 +31,12 @@ public sealed class GiftboxRepository(GiftboxDbContext db) : IGiftboxRepository
 
         return db.Giftboxes
             .AsNoTracking()
-            .Include(g => g.Creator)
+            // The avatar too, not just the creator: the mapper reads
+            // `user.Avatar` first and only falls back to the provider
+            // photo URL. Without this the fallback is all there is, so
+            // everyone who signed in with Google kept their picture and
+            // everyone who uploaded one showed an initial instead.
+            .Include(g => g.Creator).ThenInclude(c => c!.Avatar)
             .Include(g => g.Media).ThenInclude(m => m.Media)
             .Where(g => g.Status == GiftboxStatus.Active && g.ExpiresAt > now)
             // Not your own. The map is for finding what other people left;
@@ -208,7 +213,7 @@ public sealed class GiftboxRepository(GiftboxDbContext db) : IGiftboxRepository
 
         var rows = await db.Giftboxes
             .AsNoTracking()
-            .Include(g => g.Creator)
+            .Include(g => g.Creator).ThenInclude(c => c!.Avatar)
             .Include(g => g.Media).ThenInclude(m => m.Media)
             .Where(g => g.CreatorId == creatorId)
             .Where(g => g.Status == GiftboxStatus.Active && g.ExpiresAt > now)
@@ -233,7 +238,7 @@ public sealed class GiftboxRepository(GiftboxDbContext db) : IGiftboxRepository
 
     public Task<Domain.Entities.Giftbox?> FindAsync(Guid id, CancellationToken ct) =>
         db.Giftboxes
-            .Include(g => g.Creator)
+            .Include(g => g.Creator).ThenInclude(c => c!.Avatar)
             .Include(g => g.Media).ThenInclude(m => m.Media)
             .Include(g => g.Views).ThenInclude(v => v.Viewer)
             .FirstOrDefaultAsync(g => g.Id == id, ct);

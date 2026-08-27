@@ -1555,4 +1555,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get premiumYourPlan => 'Mevcut Planın';
+
+  @override
+  String get myPlan => 'Planım';
+
+  @override
+  String get planFree => 'Free';
+
+  @override
+  String get planPremium => 'Premium';
 }
