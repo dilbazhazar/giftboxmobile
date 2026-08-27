@@ -240,7 +240,13 @@ public sealed class GiftboxRepository(GiftboxDbContext db) : IGiftboxRepository
         db.Giftboxes
             .Include(g => g.Creator).ThenInclude(c => c!.Avatar)
             .Include(g => g.Media).ThenInclude(m => m.Media)
-            .Include(g => g.Views).ThenInclude(v => v.Viewer)
+            // The viewer's avatar as well, for the same reason the
+            // creator's is loaded: the mapper reads the navigation property
+            // first and falls back to the provider photo URL, so without
+            // this only people who signed in with Google have a face.
+            .Include(g => g.Views)
+            .ThenInclude(v => v.Viewer)
+            .ThenInclude(u => u!.Avatar)
             .FirstOrDefaultAsync(g => g.Id == id, ct);
 
     public async Task<int> DistanceMetersAsync(

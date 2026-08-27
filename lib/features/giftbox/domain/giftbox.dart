@@ -139,6 +139,7 @@ class GiftboxViewer {
     required this.openedAt,
     this.id,
     this.username,
+    this.displayName,
     this.avatar,
     this.isPremium = false,
     this.hidden = false,
@@ -146,6 +147,11 @@ class GiftboxViewer {
 
   final String? id;
   final String? username;
+
+  /// The name they chose. The username is the handle underneath it — a
+  /// person recognises a face and a name, and reads a handle only to be
+  /// sure.
+  final String? displayName;
   final DateTime openedAt;
   final Media? avatar;
   final bool isPremium;
@@ -156,6 +162,7 @@ class GiftboxViewer {
   factory GiftboxViewer.fromJson(Map<String, dynamic> json) => GiftboxViewer(
     id: json['id'] as String?,
     username: json['username'] as String?,
+    displayName: json['displayName'] as String?,
     openedAt: DateTime.parse(json['openedAt'] as String).toLocal(),
     avatar: json['avatar'] == null
         ? null

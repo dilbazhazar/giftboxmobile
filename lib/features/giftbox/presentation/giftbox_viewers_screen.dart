@@ -131,14 +131,23 @@ class _ViewerRow extends StatelessWidget {
                   )
                 else
                   Text(
-                    viewer.username ?? '',
+                    viewer.displayName?.trim().isNotEmpty ?? false
+                        ? viewer.displayName!
+                        : (viewer.username ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 const SizedBox(height: 4),
                 Text(
-                  when,
+                  // The handle rides with the time rather than taking a line
+                  // of its own: a row this size has room for a name and one
+                  // quiet line, and the handle is the quieter half of it.
+                  viewer.hidden || viewer.username == null
+                      ? when
+                      : '@${viewer.username} · $when',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: palette.mutedText),
                 ),
               ],

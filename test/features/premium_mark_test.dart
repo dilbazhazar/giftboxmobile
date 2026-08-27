@@ -169,4 +169,81 @@ void main() {
       expect(settings, contains('l10n.planPremium : l10n.planFree'));
     });
   });
+
+  group('one person, one badge, one name', () {
+    String read(String path) => File(path).readAsStringSync();
+
+    test('nothing draws a second badge beside a name', () {
+      // The avatar already wears the star. A mark beside the name as well is
+      // the app saying the same thing twice on the same row and trusting
+      // neither — and workspace_premium was a third shape besides.
+      final offenders = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          // The exact identifier, not a prefix: workspace_premium_outlined
+          // is a section icon on the manage screen and a row icon in
+          // settings, and neither is a badge pinned to somebody's name.
+          .where(
+            (f) => RegExp(
+              r'Icons\.workspace_premium(?![_A-Za-z])',
+            ).hasMatch(f.readAsStringSync()),
+          )
+          .map((f) => f.path)
+          .toList();
+
+      expect(offenders, isEmpty);
+    });
+
+    test('a person is named, then handled', () {
+      // Somebody recognises a face and a name; the handle is what they read
+      // to be sure. Both screens show the name first and the @handle quietly
+      // underneath.
+      for (final screen in [
+        'lib/features/giftbox/presentation/giftbox_detail_screen.dart',
+        'lib/features/giftbox/presentation/giftbox_viewers_screen.dart',
+      ]) {
+        // Whitespace-insensitive: the formatter breaks this expression
+        // across lines differently depending on how deeply it is nested.
+        // Asserted as separate facts rather than one adjacent string: the
+        // formatter breaks `?.trim().isNotEmpty` across lines at some nesting
+        // depths and not others, and a test that cares where the line ends is
+        // a test that fails on a reformat.
+        final source = read(screen);
+        expect(source, contains('displayName'));
+        expect(source, contains('isNotEmpty'));
+        expect(
+          source,
+          contains(r"'@$"),
+          reason: 'the handle should be rendered, quietly, under the name',
+        );
+      }
+    });
+
+    test('the server sends the name the rows need', () {
+      final contracts = read(
+        'backend/src/Giftbox.Contracts/GiftboxContracts.cs',
+      );
+      final viewer = contracts.substring(
+        contracts.indexOf('record GiftboxViewerResponse'),
+      );
+      expect(viewer.substring(0, 220), contains('DisplayName'));
+    });
+
+    test('every face the detail read shows is actually loaded', () {
+      // The mapper reads the avatar navigation property first and falls back
+      // to the provider photo URL, so a missing ThenInclude does not fail —
+      // it silently leaves everyone who uploaded a photo showing an initial
+      // while Google sign-ins keep theirs.
+      final repo = read(
+        'backend/src/Giftbox.Infrastructure/Persistence/GiftboxRepository.cs',
+      );
+      expect(
+        RegExp(r'ThenInclude\(c => c!\.Avatar\)').allMatches(repo).length,
+        3,
+        reason: 'every creator include needs its avatar',
+      );
+      expect(repo, contains('ThenInclude(u => u!.Avatar)'));
+    });
+  });
 }

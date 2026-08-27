@@ -390,11 +390,13 @@ public sealed class GiftboxService(
                         ? new GiftboxViewerResponse(
                             v.ViewerId.ToString(),
                             v.Viewer?.Username ?? "unknown",
+                            v.Viewer?.DisplayName,
                             MediaMapper.ToResponse(v.Viewer),
                             v.OpenedAt,
                             IsPremium: v.Viewer?.IsPremium ?? false,
                             Hidden: false)
                         : new GiftboxViewerResponse(
+                            null,
                             null,
                             null,
                             null,

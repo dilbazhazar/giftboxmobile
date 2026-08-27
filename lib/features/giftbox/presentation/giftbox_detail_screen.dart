@@ -416,9 +416,8 @@ class _InfoPanel extends ConsumerWidget {
                 child: GestureDetector(
                   // The creator's own profile, not the tab that belongs to you —
                   // pushing a shell branch from here landed on a grey screen.
-                  onTap: () => context.push(
-                    AppRoutes.person(giftbox.creator.id),
-                  ),
+                  onTap: () =>
+                      context.push(AppRoutes.person(giftbox.creator.id)),
                   child: Row(
                     children: [
                       UserAvatar(
@@ -428,36 +427,42 @@ class _InfoPanel extends ConsumerWidget {
                         isPremium: giftbox.isPremiumCreator,
                       ),
                       const SizedBox(width: AppSpacing.md),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                giftbox.isMine
-                                    ? l10n.yourGiftbox
-                                    : '@${giftbox.creator.username}',
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                              if (giftbox.isPremiumCreator) ...[
-                                const SizedBox(width: 5),
-                                Icon(
-                                  Icons.workspace_premium,
-                                  size: 15,
-                                  color: palette.primary,
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.droppedAgo(
-                              Formatters.shortAgo(giftbox.createdAt, locale),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // The name, and no badge beside it. The avatar
+                            // already wears the star; a second mark on the
+                            // same person in the same row is the app saying
+                            // the same thing twice and trusting neither.
+                            Text(
+                              giftbox.isMine
+                                  ? l10n.yourGiftbox
+                                  : (giftbox.creator.displayName
+                                                ?.trim()
+                                                .isNotEmpty ??
+                                            false
+                                        ? giftbox.creator.displayName!
+                                        : giftbox.creator.username),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall,
                             ),
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: palette.mutedText),
-                          ),
-                        ],
+                            const SizedBox(height: 2),
+                            // The handle under the name, quiet: it is what
+                            // somebody checks to be sure, not what they read
+                            // to recognise. The time it was dropped rides on
+                            // the same line rather than taking a third.
+                            Text(
+                              '@${giftbox.creator.username} · '
+                              '${l10n.droppedAgo(Formatters.shortAgo(giftbox.createdAt, locale))}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(color: palette.mutedText),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -602,11 +607,7 @@ class _ViewerSummary extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: AppSpacing.sm),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 13,
-              color: palette.mutedText,
-            ),
+            Icon(Icons.arrow_forward_ios, size: 13, color: palette.mutedText),
           ],
         ),
       ),

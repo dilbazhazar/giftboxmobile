@@ -37,6 +37,7 @@ public record GiftboxCreatorResponse(
 public record GiftboxViewerResponse(
     string? Id,
     string? Username,
+    string? DisplayName,
     MediaResponse? Avatar,
     DateTimeOffset OpenedAt,
     bool IsPremium,
