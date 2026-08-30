@@ -150,6 +150,43 @@ void main() {
       expect(config, contains("'legal@dropgiftbox.com'"));
     });
   });
+  group('consent is consent only if the documents are reachable', () {
+    test('the notice links both documents', () {
+      final widget = _read('lib/core/widgets/legal_notice.dart');
+      expect(widget, contains('LegalLinks.terms(locale)'));
+      expect(widget, contains('LegalLinks.privacy(locale)'));
+      expect(widget, contains('TapGestureRecognizer'));
+    });
+
+    test('it appears on both doors into an account', () {
+      // The welcome screen shows it before a provider sheet that can be
+      // cancelled; the profile screen carries the tap that actually creates
+      // the account. Somebody who signs up has seen it either way.
+      for (final screen in [
+        'lib/features/auth/presentation/welcome_screen.dart',
+        'lib/features/auth/presentation/complete_profile_screen.dart',
+      ]) {
+        expect(_read(screen), contains('LegalNotice()'));
+      }
+    });
+
+    test('the names it links are the names in the sentence', () {
+      // The widget finds the document names inside the translated sentence
+      // rather than concatenating around it, so a name that does not appear
+      // verbatim silently stops being a link.
+      for (final arb in ['lib/l10n/app_tr.arb', 'lib/l10n/app_en.arb']) {
+        final source = _read(arb);
+        String value(String key) => RegExp('"$key": "([^"]*)"')
+            .firstMatch(source)!
+            .group(1)!;
+
+        final notice = value('termsNotice');
+        expect(notice, contains(value('termsOfUse')));
+        expect(notice, contains(value('privacyPolicy')));
+      }
+    });
+  });
+
 }
 
 int _matchingBracket(String source, int open) {

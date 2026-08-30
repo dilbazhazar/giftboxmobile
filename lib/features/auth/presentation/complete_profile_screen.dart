@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/legal_notice.dart';
 import '../../../core/utils/countries.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/responsive.dart';
@@ -258,8 +259,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                         const SizedBox(height: 6),
                         Text(
                           l10n.genderRequired,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: palette.error),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: palette.error),
                         ),
                       ],
 
@@ -275,6 +277,20 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.page,
                     AppSpacing.sm,
+                    AppSpacing.page,
+                    AppSpacing.sm,
+                  ),
+                  // Repeated here, above the button that actually creates the
+                  // account. The welcome screen's copy is shown before a
+                  // provider sheet that can be cancelled; this is the tap that
+                  // makes somebody a user, and it is the one that has to be
+                  // able to say what they agreed to.
+                  child: const LegalNotice(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    0,
                     AppSpacing.page,
                     AppSpacing.lg,
                   ),

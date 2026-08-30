@@ -2881,6 +2881,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Premium'**
   String get planPremium;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım Koşulları'**
+  String get termsOfUse;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik Politikası'**
+  String get privacyPolicy;
 }
 
 class _AppLocalizationsDelegate

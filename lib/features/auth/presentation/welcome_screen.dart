@@ -8,6 +8,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart'
     show AppleLogoPainter;
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/widgets/legal_notice.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/gift_glyph.dart';
@@ -115,13 +116,10 @@ class WelcomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
                   ),
-                  child: Text(
-                    l10n.termsNotice,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: palette.mutedText),
-                  ),
+                  // The two documents are reachable from the sentence that
+                  // claims consent to them. Flat text here was a claim the
+                  // app could not back up.
+                  child: const LegalNotice(),
                 ),
                 const SizedBox(height: AppSpacing.xl),
               ],

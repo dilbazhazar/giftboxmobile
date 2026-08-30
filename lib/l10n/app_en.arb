@@ -775,5 +775,7 @@
   "premiumYourPlan": "Your current plan",
   "myPlan": "My Plan",
   "planFree": "Free",
-  "planPremium": "Premium"
+  "planPremium": "Premium",
+  "termsOfUse": "Terms of Use",
+  "privacyPolicy": "Privacy Policy"
 }

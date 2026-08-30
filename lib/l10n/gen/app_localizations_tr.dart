@@ -1564,4 +1564,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get planPremium => 'Premium';
+
+  @override
+  String get termsOfUse => 'Kullanım Koşulları';
+
+  @override
+  String get privacyPolicy => 'Gizlilik Politikası';
 }

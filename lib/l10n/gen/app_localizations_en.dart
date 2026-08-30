@@ -1563,4 +1563,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planPremium => 'Premium';
+
+  @override
+  String get termsOfUse => 'Terms of Use';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
 }
