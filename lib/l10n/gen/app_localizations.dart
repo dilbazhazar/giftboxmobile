@@ -2911,6 +2911,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yardım, SSS ve iletişim'**
   String get supportBody;
+
+  /// No description provided for @phoneNumberOptional.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon numarası (isteğe bağlı)'**
+  String get phoneNumberOptional;
 }
 
 class _AppLocalizationsDelegate

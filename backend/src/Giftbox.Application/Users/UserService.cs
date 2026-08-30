@@ -252,7 +252,9 @@ public sealed class UserService(
         user.UpdatedAt = now;
         user.Status = UserStatusForDeleted;
         user.Username = $"deleted_{tombstone}";
-        user.PhoneNumber = $"+000{tombstone}";
+        // Cleared rather than tombstoned: the column is nullable now, and
+        // a deleted account should not keep a shape where a number used to be.
+        user.PhoneNumber = null;
         user.Email = $"deleted_{tombstone}@giftbox.invalid";
         user.GoogleSubject = Retire(user.GoogleSubject, tombstone);
         user.AppleSubject = Retire(user.AppleSubject, tombstone);

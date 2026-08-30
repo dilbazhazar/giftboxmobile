@@ -780,5 +780,6 @@
   "privacyPolicy": "Gizlilik Politikası",
   "about": "Hakkında",
   "support": "Destek",
-  "supportBody": "Yardım, SSS ve iletişim"
+  "supportBody": "Yardım, SSS ve iletişim",
+  "phoneNumberOptional": "Telefon numarası (isteğe bağlı)"
 }

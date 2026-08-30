@@ -61,7 +61,7 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.Property(u => u.Email).HasMaxLength(320).IsRequired();
             entity.Property(u => u.Username).HasMaxLength(20).IsRequired();
             entity.Property(u => u.DisplayName).HasMaxLength(60).IsRequired();
-            entity.Property(u => u.PhoneNumber).HasMaxLength(20).IsRequired();
+            entity.Property(u => u.PhoneNumber).HasMaxLength(20);
             entity.Property(u => u.FriendCode).HasMaxLength(24).IsRequired();
             entity.Property(u => u.Bio).HasMaxLength(280);
             entity.Property(u => u.AvatarUrl).HasMaxLength(500);

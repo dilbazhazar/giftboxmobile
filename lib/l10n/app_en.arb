@@ -780,5 +780,6 @@
   "privacyPolicy": "Privacy Policy",
   "about": "About",
   "support": "Support",
-  "supportBody": "Help, FAQ and contact"
+  "supportBody": "Help, FAQ and contact",
+  "phoneNumberOptional": "Phone number (optional)"
 }

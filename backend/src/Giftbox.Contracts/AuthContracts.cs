@@ -21,7 +21,7 @@ public record RegisterRequest(
     string IdToken,
     string DisplayName,
     string Username,
-    string PhoneNumber,
+    string? PhoneNumber,
     string? AvatarBase64,
     string? Provider = null,
     string? Gender = null);

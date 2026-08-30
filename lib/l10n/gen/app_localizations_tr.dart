@@ -1579,4 +1579,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get supportBody => 'Yardım, SSS ve iletişim';
+
+  @override
+  String get phoneNumberOptional => 'Telefon numarası (isteğe bağlı)';
 }

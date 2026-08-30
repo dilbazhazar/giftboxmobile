@@ -64,7 +64,18 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
 
   String get _digits => _phoneController.text.replaceAll(RegExp(r'\D'), '');
 
+  /// Whether a number has been started at all.
+  bool get _hasPhone => _digits.isNotEmpty;
+
+  /// Valid, or absent — which is also fine.
+  ///
+  /// The field stopped being required because Apple's 5.1.1(v) forbids
+  /// demanding personal information that is not directly relevant to the core
+  /// functionality, and nothing in this app sends to a number, signs in with
+  /// one, or verifies one. A half-typed number is still worth catching; an
+  /// empty one is somebody declining, which is their answer.
   bool get _isPhoneValid {
+    if (!_hasPhone) return true;
     final length = _country.nationalLength;
     if (length != null) return _digits.length == length;
     return _digits.length >= 6 && _digits.length <= 15;
@@ -98,8 +109,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
         .completeRegistration(
           fullName: _nameController.text.trim(),
           username: _usernameController.text,
-          // E.164 is the only phone format worth storing.
-          phoneNumber: '+${_country.dialCode}$_digits',
+          // E.164 is the only phone format worth storing, and an empty
+          // string is how "none" travels — the server reads it as absent.
+          phoneNumber: _hasPhone ? '+${_country.dialCode}$_digits' : '',
           gender: _gender!,
         );
   }
@@ -200,7 +212,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                       ),
                       const SizedBox(height: AppSpacing.xl),
 
-                      _FieldLabel(l10n.phoneNumber),
+                      _FieldLabel(l10n.phoneNumberOptional),
                       _PhoneField(
                         country: _country,
                         controller: _phoneController,
@@ -211,7 +223,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                         },
                         onSubmitted: (_) => _submit(),
                       ),
-                      if (_showValidation && !_isPhoneValid) ...[
+                      if (_showValidation && _hasPhone && !_isPhoneValid) ...[
                         const SizedBox(height: 6),
                         Text(
                           _country.nationalLength == null

@@ -174,6 +174,91 @@ void main() {
     });
   });
 
+  group('registration asks only for what the app uses', () {
+    test('a phone number is not required to have an account', () {
+      // Apple 5.1.1(v): an app may not require personal information that is
+      // not directly relevant to its core functionality. Nothing here sends
+      // to a number, signs in with one, or verifies one — it was collected,
+      // stored and shown back, and that is all. Requiring it also undercut
+      // Sign in with Apple, whose whole purpose is withholding exactly this.
+      final screen = _code(
+        'lib/features/auth/presentation/complete_profile_screen.dart',
+      );
+      // The validator is still consulted — a half-typed number should stop
+      // the button, which is a different thing from an empty one. What must
+      // be true is that empty passes.
+      final validator = screen.substring(
+        screen.indexOf('bool get _isPhoneValid'),
+        screen.indexOf('bool get _isNameValid'),
+      );
+      expect(
+        validator,
+        contains('if (!_hasPhone) return true;'),
+        reason: 'an empty field must not block the sign-up button',
+      );
+
+      // And it is sent as absent rather than as a bare dial code, which the
+      // server would otherwise store as somebody's phone number.
+      expect(screen, contains("_hasPhone ? '+\${_country.dialCode}\$_digits' : ''"));
+
+      // And the label says so, rather than leaving people to guess.
+      expect(screen, contains('l10n.phoneNumberOptional'));
+    });
+
+    test('the server accepts an account with no number', () {
+      final contracts = _read('backend/src/Giftbox.Contracts/AuthContracts.cs');
+      final request = contracts.substring(
+        contracts.indexOf('record RegisterRequest'),
+        contracts.indexOf(';', contracts.indexOf('record RegisterRequest')),
+      );
+      expect(request, contains('string? PhoneNumber'));
+
+      final user = _read('backend/src/Giftbox.Domain/Entities/User.cs');
+      expect(user, contains('public string? PhoneNumber'));
+      expect(user, isNot(contains('public required string PhoneNumber')));
+    });
+
+    test('the privacy policy no longer calls it mandatory', () {
+      // The document describes what the app actually collects. A policy that
+      // over-declares is as wrong as one that under-declares, and this one is
+      // the answer sheet for the App Privacy questionnaire.
+      final tr = _read('frontend/src/i18n/tr.js');
+      expect(tr, contains('zorunlu değildir'));
+    });
+  });
+
+  group('moderation says how fast, not just that it happens', () {
+    test('the terms commit to a window and to ejecting violators', () {
+      // Apple 1.2 asks for "timely responses to concerns" and its reviewers
+      // routinely look for a stated commitment and a stated consequence. The
+      // documents described a threshold and never said when a human looks.
+      for (final path in [
+        'frontend/src/i18n/tr.js',
+        'frontend/src/i18n/en.js',
+      ]) {
+        final source = _read(path);
+        expect(
+          source,
+          anyOf(contains('24 saat içinde'), contains('within 24 hours')),
+          reason: '$path states no response window',
+        );
+      }
+
+      expect(
+        _read('frontend/src/i18n/en.js'),
+        contains('have their accounts closed'),
+      );
+    });
+
+    test('the stated threshold is the one the server enforces', () {
+      final report = _read('backend/src/Giftbox.Domain/Entities/Report.cs');
+      expect(report, contains('AutoTakedownThreshold = 3'));
+      // "three independent reports" in the terms — a number in prose that
+      // drifts from the code is a promise the app stops keeping.
+      expect(_read('frontend/src/i18n/en.js'), contains('three independent'));
+    });
+  });
+
   group('permissions ask for what is used and nothing more', () {
     test('no background location anywhere', () {
       // The single highest-risk permission for a location app, and the one

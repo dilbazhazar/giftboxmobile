@@ -68,7 +68,29 @@ public class User
     public required string DisplayName { get; set; }
 
     /// <summary>E.164. Unique: one number backs one account.</summary>
-    public required string PhoneNumber { get; set; }
+    /// <summary>
+    /// Optional, unverified, and kept only because somebody may want to be
+    /// reachable.
+    /// </summary>
+    /// <remarks>
+    /// It used to be required at registration. Apple's 5.1.1(v) forbids
+    /// demanding personal information that is not directly relevant to the
+    /// core functionality, and this was not: nothing sends to it, nothing
+    /// signs in with it, and no code path reads it except the profile screen
+    /// that shows it back. It was justified as one-number-one-account, but
+    /// with no verification step that argument does not survive contact with
+    /// anybody willing to type different digits.
+    /// <para>
+    /// Requiring it also undercut Sign in with Apple, whose entire purpose is
+    /// letting somebody withhold exactly this kind of detail.
+    /// </para>
+    /// <para>
+    /// The unique index stays: Postgres allows any number of NULLs, so it
+    /// still stops two accounts claiming the same real number without
+    /// stopping two accounts from claiming none.
+    /// </para>
+    /// </remarks>
+    public string? PhoneNumber { get; set; }
 
     /// <summary>Public, typeable, and deliberately not the database id.</summary>
     public required string FriendCode { get; set; }

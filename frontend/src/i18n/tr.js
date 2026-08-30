@@ -155,7 +155,7 @@ export const tr = {
       {
         h: '2. Topladığımız veriler',
         ps: [
-          'Hesap bilgileri — Google ya da Apple ile giriş yaptığınızda sağlayıcıdan aldığımız ad ve e-posta adresi; kayıt sırasında belirlediğiniz kullanıcı adı, telefon numarası ve cinsiyet seçimi (bir kez sorulur, sonradan değiştirilemez); seçerseniz profil fotoğrafı ve kısa tanıtım yazısı.',
+          'Hesap bilgileri — Google ya da Apple ile giriş yaptığınızda sağlayıcıdan aldığımız ad ve e-posta adresi; kayıt sırasında belirlediğiniz kullanıcı adı ve cinsiyet seçimi (bir kez sorulur, sonradan değiştirilemez); isterseniz — zorunlu değildir — bir telefon numarası; seçerseniz profil fotoğrafı ve kısa tanıtım yazısı.',
           'İçerik — bıraktığınız GiftBox’lardaki ve gönderilerinizdeki fotoğraflar ile açıklamalar, gönderdiğiniz mesajlar ve mesaj ekleri.',
           'Konum — uygulama açıkken cihazınızın hassas konumu. Bir GiftBox bıraktığınızda bırakıldığı koordinatlar ve cihazınızın çözümlediği şehir adı kutuyla birlikte saklanır. Konumunuz arka planda takip edilmez; uygulama kapalıyken konum toplanmaz.',
           'Kullanım verileri — hangi GiftBox’ları açtığınız, profilinize kimin baktığı (Premium özelliği için), günlük ödül serisi ve GiftCoin bakiye hareketleriniz.',
@@ -276,7 +276,8 @@ export const tr = {
       {
         h: '5. Moderasyon ve yaptırım',
         ps: [
-          'Her içerik ve kullanıcı, uygulama içinden bildirilebilir. Bildirilen içerikler incelenir; belirli sayıda bağımsız bildirim alan içerik otomatik olarak yayından kaldırılabilir.',
+          'Her içerik ve kullanıcı, uygulama içinden bildirilebilir. Bildirilen içerikleri 24 saat içinde inceler ve gereğini yaparız; üç bağımsız bildirim alan içerik, inceleme beklenmeden otomatik olarak yayından kaldırılır.',
+          'Kurallarımızı ihlal eden kullanıcıların hesapları kapatılır. Ayrıca her kullanıcı, dilediği kişiyi uygulama içinden engelleyerek onun içeriklerini ve mesajlarını tamamen görünmez kılabilir.',
           'Kural ihlallerinde içeriği kaldırma, hesabı kısıtlama, askıya alma veya kalıcı olarak kapatma hakkımız saklıdır. Ağır ihlallerde önceden uyarı yapılmayabilir.',
         ],
       },

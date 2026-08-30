@@ -1578,4 +1578,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportBody => 'Help, FAQ and contact';
+
+  @override
+  String get phoneNumberOptional => 'Phone number (optional)';
 }

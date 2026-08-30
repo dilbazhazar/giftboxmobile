@@ -152,7 +152,7 @@ export const en = {
       {
         h: '2. What we collect',
         ps: [
-          'Account details — the name and email address your provider shares when you sign in with Google or Apple; the username, phone number and gender you set at registration (asked once, not editable afterwards); a profile photo and short bio if you choose to add them.',
+          'Account details — the name and email address your provider shares when you sign in with Google or Apple; the username and gender you set at registration (asked once, not editable afterwards); a phone number if you choose to give one, which is optional; a profile photo and short bio if you choose to add them.',
           'Content — the photos and captions in the GiftBoxes and posts you share, and the messages and attachments you send.',
           'Location — your device’s precise location while the app is open. When you drop a GiftBox, the coordinates it was dropped at and the city name your device resolved are stored with the box. Your location is never tracked in the background; nothing is collected while the app is closed.',
           'Usage data — which GiftBoxes you opened, who viewed your profile (for the Premium feature), your daily reward streak and GiftCoin balance movements.',
@@ -273,7 +273,8 @@ export const en = {
       {
         h: '5. Moderation and enforcement',
         ps: [
-          'Every piece of content and every user can be reported in the app. Reports are reviewed; content that receives a number of independent reports may be taken down automatically.',
+          'Every piece of content and every user can be reported in the app. We review reported content and act on it within 24 hours; content that receives three independent reports is taken down automatically, without waiting for review.',
+          'Users who breach these rules have their accounts closed. Separately, any user can block any other from inside the app, which removes that person’s content and messages from view entirely.',
           'For breaches we may remove content, restrict, suspend or permanently close accounts. For severe breaches this may happen without prior warning.',
         ],
       },

@@ -134,18 +134,26 @@ public sealed partial class AuthService(
             throw AppException.BadRequest(ErrorCodes.DisplayNameInvalid);
         }
 
-        var phone = NormalizePhone(request.PhoneNumber);
-        if (!IsValidPhone(phone))
+        // Optional. An empty field is somebody declining to give a number,
+        // which is their right and costs the app nothing — but a field filled
+        // in badly is still a mistake worth naming.
+        string? phone = null;
+        if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
         {
-            throw AppException.BadRequest(ErrorCodes.PhoneInvalid);
-        }
+            phone = NormalizePhone(request.PhoneNumber!);
+            if (!IsValidPhone(phone))
+            {
+                throw AppException.BadRequest(ErrorCodes.PhoneInvalid);
+            }
 
-        // One number, one account — checked here and enforced again by a
-        // unique index, so a race loses at the database rather than creating
-        // a duplicate.
-        if (await users.PhoneExistsAsync(phone, ct))
-        {
-            throw AppException.Conflict(ErrorCodes.PhoneAlreadyRegistered);
+            // One number, one account — checked here and enforced again by a
+            // unique index, so a race loses at the database rather than
+            // creating a duplicate. Accounts with no number are not in the
+            // comparison at all: Postgres lets NULLs repeat.
+            if (await users.PhoneExistsAsync(phone, ct))
+            {
+                throw AppException.Conflict(ErrorCodes.PhoneAlreadyRegistered);
+            }
         }
 
         if (await users.UsernameExistsAsync(username, null, ct))
