@@ -64,7 +64,7 @@
   "deleteAccount": "Hesabımı Sil",
   "deleteAccountWarningTitle": "Hesabın kalıcı olarak silinsin mi?",
   "deleteAccountWarningBody": "Giftbox'ların, gönderilerin, mesajların ve arkadaşlıkların kalıcı olarak silinir. Bu işlem geri alınamaz.",
-  "deleteAccountConfirmHint": "Devam etmek için Google hesabınla kimliğini doğrulaman gerekiyor.",
+  "deleteAccountConfirmHint": "Bu işlem geri alınamaz. Silmek istediğinden emin misin?",
   "deleteAccountContinue": "Devam et ve doğrula",
   "deleteAccountDone": "Hesabın silindi",
   "reauthenticationFailed": "Doğrulama başarısız. Hesabına ait Google hesabıyla giriş yapmalısın.",
@@ -291,7 +291,7 @@
     }
   },
   "shareFailed": "Paylaşım açılamadı",
-  "addFriendCodeQr": "Arkadaş Ekle (Kod / QR)",
+  "addFriendByCode": "Arkadaşlık koduyla ekle",
   "accept": "Kabul et",
   "reject": "Reddet",
   "message": "Mesaj",
@@ -777,5 +777,8 @@
   "planFree": "Free",
   "planPremium": "Premium",
   "termsOfUse": "Kullanım Koşulları",
-  "privacyPolicy": "Gizlilik Politikası"
+  "privacyPolicy": "Gizlilik Politikası",
+  "about": "Hakkında",
+  "support": "Destek",
+  "supportBody": "Yardım, SSS ve iletişim"
 }

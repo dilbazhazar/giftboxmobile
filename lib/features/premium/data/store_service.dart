@@ -320,9 +320,20 @@ final storeServiceProvider = Provider<StoreService>((ref) {
 /// False on the desktop, on an emulator with no store account, and anywhere
 /// the plugin cannot reach a store. The screens fall back to saying the shop
 /// is not open rather than showing a sheet that cannot appear.
+/// iOS only, deliberately, until the Play half exists.
+///
+/// Every purchase this app makes is delivered to `/purchases/apple`, which
+/// verifies an Apple-signed transaction. A Google Play purchase sent there
+/// cannot verify — so on Android the money would leave the account and the
+/// entitlement would not arrive. That is the worst failure a shop can have,
+/// and both a refund queue and a Play "purchase does not deliver" rejection.
+///
+/// Saying the shop is closed on Android is honest and costs nothing: the
+/// store listing is iOS-first. The day `/purchases/google` exists, this line
+/// is where Android comes back.
 final storeAvailableProvider = FutureProvider<bool>((ref) async {
   if (!AppConfig.useLiveGiftboxes) return false;
-  if (!(Platform.isIOS || Platform.isAndroid)) return false;
+  if (!Platform.isIOS) return false;
   return ref.watch(storeServiceProvider).available;
 });
 

@@ -176,7 +176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmHint =>
-      'You need to verify your identity with your Google account to continue.';
+      'This cannot be undone. Are you sure you want to delete it?';
 
   @override
   String get deleteAccountContinue => 'Continue and verify';
@@ -698,7 +698,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareFailed => 'The share sheet could not be opened';
 
   @override
-  String get addFriendCodeQr => 'Add friend (Code / QR)';
+  String get addFriendByCode => 'Add by friend code';
 
   @override
   String get accept => 'Accept';
@@ -1569,4 +1569,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get supportBody => 'Help, FAQ and contact';
 }

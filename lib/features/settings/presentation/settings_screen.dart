@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../premium/data/premium_controller.dart';
+import '../../../core/config/legal_links.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -177,20 +178,38 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
 
-            if (user?.isPremium != true)
-              SettingsSection(
-                title: l10n.premium,
-                children: [
-                  SettingsTile(
-                    icon: Icons.workspace_premium_outlined,
-                    title: l10n.premium,
-                    subtitle: l10n.premiumSubtitle,
-                    // Not built yet. Saying so is the honest answer; a tap
-                    // that silently does nothing reads as a broken app.
-                    onTap: () => AppFeedback.info(context, l10n.comingSoon),
+            // The documents and a way to reach a person. Consent is collected
+            // at sign-up, but "the user can review the terms" means reachable
+            // afterwards too — and a user-generated-content app is expected to
+            // publish contact information somewhere the reviewer can find it
+            // without leaving the app.
+            SettingsSection(
+              title: l10n.about,
+              children: [
+                SettingsTile(
+                  icon: Icons.description_outlined,
+                  title: l10n.termsOfUse,
+                  onTap: () => LegalLinks.open(
+                    LegalLinks.terms(Localizations.localeOf(context)),
                   ),
-                ],
-              ),
+                ),
+                SettingsTile(
+                  icon: Icons.privacy_tip_outlined,
+                  title: l10n.privacyPolicy,
+                  onTap: () => LegalLinks.open(
+                    LegalLinks.privacy(Localizations.localeOf(context)),
+                  ),
+                ),
+                SettingsTile(
+                  icon: Icons.help_outline,
+                  title: l10n.support,
+                  subtitle: l10n.supportBody,
+                  onTap: () => LegalLinks.open(
+                    LegalLinks.support(Localizations.localeOf(context)),
+                  ),
+                ),
+              ],
+            ),
 
             const SizedBox(height: AppSpacing.xxxl),
             Padding(

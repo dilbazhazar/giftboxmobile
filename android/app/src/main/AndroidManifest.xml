@@ -15,6 +15,10 @@
          camera, which is what lets the frame be shown while it is framed. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <!-- Android 14 lets somebody grant access to a few photos rather than
+         the whole library. The picker builds its own grid, so without
+         this a partial grant leaves it with nothing to show. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32"/>

@@ -116,7 +116,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                 ),
                 child: ElevatedButton(
                   onPressed: () => _showAddFriendSheet(context, ref),
-                  child: Text(l10n.addFriendCodeQr),
+                  child: Text(l10n.addFriendByCode),
                 ),
               ),
             ],
@@ -151,7 +151,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  l10n.addFriendCodeQr,
+                  l10n.addFriendByCode,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),

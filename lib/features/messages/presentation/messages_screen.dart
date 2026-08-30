@@ -12,6 +12,8 @@ import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/responsive.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../moderation/data/report_repository.dart';
+import '../../moderation/presentation/report_sheet.dart';
 import '../data/chat_repository.dart';
 import '../domain/chat_models.dart';
 import 'message_status_ticks.dart';
@@ -52,6 +54,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen>
       ref.read(openMessageRequestsProvider.notifier).state = false;
     });
   }
+
   final _searchController = TextEditingController();
   String _query = '';
 
@@ -74,8 +77,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen>
   }
 
   /// Both tabs come from the same load, so both pull the same handle.
-  Future<void> _refresh() =>
-      ref.read(conversationsProvider.notifier).refresh();
+  Future<void> _refresh() => ref.read(conversationsProvider.notifier).refresh();
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +94,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen>
         actions: [
           IconButton(
             icon: Icon(Icons.edit_square, color: palette.text, size: 20),
-            tooltip: l10n.addFriendCodeQr,
+            tooltip: l10n.addFriendByCode,
             onPressed: () => context.push(AppRoutes.friends),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -386,10 +388,15 @@ class _RequestCard extends ConsumerWidget {
       return;
     }
 
-    AppFeedback.success(
+    // This used to say "report sent" and file nothing — a success message for
+    // a request that was never made. The sheet posts to /reports and reports
+    // its own outcome, so there is no second success message here.
+    await showReportSheet(
       context,
-      l10n.reportSent,
-      description: l10n.reportSentBody,
+      ref,
+      target: ReportTarget.user,
+      targetId: request.peer.id,
+      title: l10n.reportUserTitle,
     );
   }
 }
@@ -416,102 +423,102 @@ class _ConversationTile extends ConsumerWidget {
       onDelete: () => _delete(context, ref),
       onUnmatch: () => _unmatch(context, ref),
       child: InkWell(
-      onTap: () => context.push(AppRoutes.chat(conversation.id)),
-      onLongPress: () => _menu(context, ref),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.page,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            UserAvatar(
-              media: conversation.peer.avatar,
-              fallbackLabel: conversation.peer.displayName,
-              size: 48,
-              isOnline: conversation.peer.isOnline,
-              showOnlineDot: conversation.peer.isOnline,
-              isPremium: conversation.peer.isPremium,
-              showPremiumTick: false,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        onTap: () => context.push(AppRoutes.chat(conversation.id)),
+        onLongPress: () => _menu(context, ref),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.page,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              UserAvatar(
+                media: conversation.peer.avatar,
+                fallbackLabel: conversation.peer.displayName,
+                size: 48,
+                isOnline: conversation.peer.isOnline,
+                showOnlineDot: conversation.peer.isOnline,
+                isPremium: conversation.peer.isPremium,
+                showPremiumTick: false,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      conversation.peer.displayName,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        if (conversation.lastMessageIsMine) ...[
+                          MessageStatusTicks(
+                            status: conversation.lastMessageStatus,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        if (previewIcon != null) ...[
+                          Icon(previewIcon, size: 14, color: palette.mutedText),
+                          const SizedBox(width: 4),
+                        ],
+                        Expanded(
+                          child: Text(
+                            conversation.lastMessageKind == MessageKind.voice
+                                ? l10n.voiceMessage
+                                : conversation.lastMessageKind ==
+                                      MessageKind.image
+                                ? l10n.photo
+                                : conversation.lastMessagePreview,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: unread
+                                      ? palette.text
+                                      : palette.mutedText,
+                                  fontWeight: unread
+                                      ? FontWeight.w500
+                                      : FontWeight.w400,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    conversation.peer.displayName,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    Formatters.conversationTime(
+                      conversation.lastMessageAt,
+                      locale,
+                    ),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: unread ? palette.primary : palette.mutedText,
+                    ),
                   ),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      if (conversation.lastMessageIsMine) ...[
-                        MessageStatusTicks(
-                          status: conversation.lastMessageStatus,
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      if (previewIcon != null) ...[
-                        Icon(previewIcon, size: 14, color: palette.mutedText),
-                        const SizedBox(width: 4),
-                      ],
-                      Expanded(
-                        child: Text(
-                          conversation.lastMessageKind == MessageKind.voice
-                              ? l10n.voiceMessage
-                              : conversation.lastMessageKind ==
-                                    MessageKind.image
-                              ? l10n.photo
-                              : conversation.lastMessagePreview,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: unread
-                                    ? palette.text
-                                    : palette.mutedText,
-                                fontWeight: unread
-                                    ? FontWeight.w500
-                                    : FontWeight.w400,
-                              ),
-                        ),
+                  const SizedBox(height: 6),
+                  if (unread)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
                       ),
-                    ],
-                  ),
+                      constraints: const BoxConstraints(minWidth: 20),
+                      child: UnreadBadge(count: conversation.unreadCount),
+                    )
+                  else
+                    const SizedBox(height: 18),
                 ],
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  Formatters.conversationTime(
-                    conversation.lastMessageAt,
-                    locale,
-                  ),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: unread ? palette.primary : palette.mutedText,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                if (unread)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    constraints: const BoxConstraints(minWidth: 20),
-                    child: UnreadBadge(count: conversation.unreadCount),
-                  )
-                else
-                  const SizedBox(height: 18),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -603,7 +610,10 @@ class _ConversationTile extends ConsumerWidget {
     );
   }
 
-  Future<void> _run(BuildContext context, Future<void> Function() action) async {
+  Future<void> _run(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
     final l10n = AppLocalizations.of(context);
     try {
       await action();
@@ -613,7 +623,6 @@ class _ConversationTile extends ConsumerWidget {
     }
   }
 }
-
 
 /// Drag a conversation aside to reveal what can be done to it.
 ///

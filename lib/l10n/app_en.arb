@@ -64,7 +64,7 @@
   "deleteAccount": "Delete my account",
   "deleteAccountWarningTitle": "Permanently delete your account?",
   "deleteAccountWarningBody": "Your Giftboxes, posts, messages and friendships are permanently deleted. This cannot be undone.",
-  "deleteAccountConfirmHint": "You need to verify your identity with your Google account to continue.",
+  "deleteAccountConfirmHint": "This cannot be undone. Are you sure you want to delete it?",
   "deleteAccountContinue": "Continue and verify",
   "deleteAccountDone": "Your account has been deleted",
   "reauthenticationFailed": "Verification failed. Sign in with the Google account that owns this profile.",
@@ -291,7 +291,7 @@
     }
   },
   "shareFailed": "The share sheet could not be opened",
-  "addFriendCodeQr": "Add friend (Code / QR)",
+  "addFriendByCode": "Add by friend code",
   "accept": "Accept",
   "reject": "Reject",
   "message": "Message",
@@ -777,5 +777,8 @@
   "planFree": "Free",
   "planPremium": "Premium",
   "termsOfUse": "Terms of Use",
-  "privacyPolicy": "Privacy Policy"
+  "privacyPolicy": "Privacy Policy",
+  "about": "About",
+  "support": "Support",
+  "supportBody": "Help, FAQ and contact"
 }

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../data/auth_repository.dart';
-import '../data/google_auth_service.dart';
 import '../domain/app_user.dart';
 import '../domain/gender.dart';
 import '../domain/pending_registration.dart';
@@ -50,12 +49,11 @@ class AuthState {
 }
 
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._repository, this._google) : super(const AuthState()) {
+  AuthController(this._repository) : super(const AuthState()) {
     _restore();
   }
 
   final AuthRepository _repository;
-  final GoogleAuthService _google;
 
   Future<void> _restore() async {
     try {
@@ -174,16 +172,20 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   /// Both stores require account deletion to be reachable in-app, and both
-  /// expect it to be deliberate. Ownership is re-proven with the provider
-  /// immediately before the record is destroyed.
+  /// expect it to be deliberate. The deliberation is the confirmation dialog;
+  /// the authority is the session token the request carries, which the server
+  /// verifies before destroying anything.
+  ///
+  /// It used to re-run Google sign-in first and compare the returned email.
+  /// That was removed because it was worse than useless. It proved nothing —
+  /// the check ran on the client, the server never saw its result, and a
+  /// modified client skipped it; on the same device the provider returns the
+  /// signed-in account silently, with no credential prompt. And it made
+  /// deletion **impossible** for anybody who signed in with Apple: there is no
+  /// Google session to return, and an Apple relay address can never equal the
+  /// stored one. Apple's own reviewers sign in with Apple, and deletion being
+  /// reachable is their rule 5.1.1(v).
   Future<void> deleteAccount() async {
-    final email = state.user?.email;
-
-    final reauthenticated = await _google.signIn();
-    if (email != null && reauthenticated.email != email) {
-      throw const AppException(code: AppErrorCodes.reauthenticationFailed);
-    }
-
     await _repository.deleteAccount();
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
@@ -201,10 +203,7 @@ class AuthController extends StateNotifier<AuthState> {
 }
 
 final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
-  (ref) => AuthController(
-    ref.watch(authRepositoryProvider),
-    ref.watch(googleAuthServiceProvider),
-  ),
+  (ref) => AuthController(ref.watch(authRepositoryProvider)),
 );
 
 /// The signed-in user, or `null` when there is no session.

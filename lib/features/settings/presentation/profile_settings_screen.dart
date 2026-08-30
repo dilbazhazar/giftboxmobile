@@ -325,8 +325,7 @@ class _ReadOnlyRow extends StatelessWidget {
   }
 }
 
-/// Deletion is permanent, so it is spelled out and then re-verified with the
-/// provider before anything is destroyed.
+/// Deletion is permanent, so it is spelled out before anything is destroyed.
 Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
 
@@ -346,16 +345,8 @@ Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     await ref.read(authControllerProvider.notifier).deleteAccount();
     if (!context.mounted) return;
     AppFeedback.success(context, l10n.deleteAccountDone);
-  } on AppException catch (e) {
+  } on AppException catch (_) {
     if (!context.mounted) return;
-    // Backing out of the Google sheet simply cancels the deletion; that is a
-    // choice, not a failure, so it gets no error styling.
-    if (e.code == AppErrorCodes.signInCanceled) return;
-    AppFeedback.error(
-      context,
-      e.code == AppErrorCodes.reauthenticationFailed
-          ? l10n.reauthenticationFailed
-          : l10n.errorGeneric,
-    );
+    AppFeedback.error(context, l10n.errorGeneric);
   }
 }

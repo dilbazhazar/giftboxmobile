@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -25,11 +27,16 @@ import '../domain/premium_plan.dart';
 class ManageSubscriptionScreen extends ConsumerWidget {
   const ManageSubscriptionScreen({super.key});
 
-  /// Apple's manage-subscriptions page. The same URL serves production and
-  /// sandbox — the device's signed-in store account decides what it shows.
-  static final Uri _manageUri = Uri.parse(
-    'https://apps.apple.com/account/subscriptions',
-  );
+  /// The store's own manage-subscriptions page, per platform.
+  ///
+  /// Apple's URL serves production and sandbox alike — the device's signed-in
+  /// store account decides what it shows. Play's is a different address
+  /// entirely, and pointing an Android user at Apple's would be sending them
+  /// somewhere they cannot cancel: a working cancellation path is something
+  /// both stores require, not a nicety.
+  static Uri get _manageUri => Platform.isAndroid
+      ? Uri.parse('https://play.google.com/store/account/subscriptions')
+      : Uri.parse('https://apps.apple.com/account/subscriptions');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,10 +80,7 @@ class ManageSubscriptionScreen extends ConsumerWidget {
                 child: FilledButton.icon(
                   onPressed: () {
                     AppHaptics.selection();
-                    launchUrl(
-                      _manageUri,
-                      mode: LaunchMode.externalApplication,
-                    );
+                    launchUrl(_manageUri, mode: LaunchMode.externalApplication);
                   },
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
                   label: Text(l10n.subscriptionManageInStore),
@@ -119,9 +123,7 @@ class ManageSubscriptionScreen extends ConsumerWidget {
                     ref.invalidate(subscriptionStatusProvider);
                     AppFeedback.info(
                       context,
-                      found
-                          ? messenger.restoreDone
-                          : messenger.restoreNothing,
+                      found ? messenger.restoreDone : messenger.restoreNothing,
                     );
                   },
                   child: Text(
@@ -167,9 +169,7 @@ class _Current extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
         color: palette.surface,
         border: Border.all(
-          color: status.isPremium
-              ? AppColors.premium
-              : palette.border,
+          color: status.isPremium ? AppColors.premium : palette.border,
           width: status.isPremium ? 1.5 : 1,
         ),
       ),
@@ -224,10 +224,7 @@ class _Current extends StatelessWidget {
                 : l10n.subscriptionAutoRenewOff,
           ),
           if (status.environment == 'Sandbox')
-            _Line(
-              icon: Icons.science_outlined,
-              text: l10n.subscriptionSandbox,
-            ),
+            _Line(icon: Icons.science_outlined, text: l10n.subscriptionSandbox),
         ],
       ),
     );
@@ -315,10 +312,7 @@ class _Error extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 60),
       child: Column(
         children: [
-          Text(
-            l10n.errorGeneric,
-            style: TextStyle(color: palette.mutedText),
-          ),
+          Text(l10n.errorGeneric, style: TextStyle(color: palette.mutedText)),
           TextButton(onPressed: onRetry, child: Text(l10n.retry)),
         ],
       ),

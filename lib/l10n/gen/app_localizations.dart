@@ -401,7 +401,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountConfirmHint.
   ///
   /// In tr, this message translates to:
-  /// **'Devam etmek için Google hesabınla kimliğini doğrulaman gerekiyor.'**
+  /// **'Bu işlem geri alınamaz. Silmek istediğinden emin misin?'**
   String get deleteAccountConfirmHint;
 
   /// No description provided for @deleteAccountContinue.
@@ -1364,11 +1364,11 @@ abstract class AppLocalizations {
   /// **'Paylaşım açılamadı'**
   String get shareFailed;
 
-  /// No description provided for @addFriendCodeQr.
+  /// No description provided for @addFriendByCode.
   ///
   /// In tr, this message translates to:
-  /// **'Arkadaş Ekle (Kod / QR)'**
-  String get addFriendCodeQr;
+  /// **'Arkadaşlık koduyla ekle'**
+  String get addFriendByCode;
 
   /// No description provided for @accept.
   ///
@@ -2893,6 +2893,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Gizlilik Politikası'**
   String get privacyPolicy;
+
+  /// No description provided for @about.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get about;
+
+  /// No description provided for @support.
+  ///
+  /// In tr, this message translates to:
+  /// **'Destek'**
+  String get support;
+
+  /// No description provided for @supportBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yardım, SSS ve iletişim'**
+  String get supportBody;
 }
 
 class _AppLocalizationsDelegate

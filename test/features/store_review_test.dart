@@ -1,0 +1,232 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+String _read(String path) => File(path).readAsStringSync();
+
+String _code(String path) => const LineSplitter()
+    .convert(_read(path))
+    .where((line) => !line.trimLeft().startsWith('//'))
+    .join(String.fromCharCode(10));
+
+/// The things a reviewer checks, and the ways they broke here.
+///
+/// Every test in this file corresponds to something an audit actually found
+/// in this codebase rather than to a guideline read in the abstract. They are
+/// written as invariants because the failure mode of all of them is silence:
+/// nothing crashes, nothing logs, the screen looks finished, and the app is
+/// rejected weeks later by somebody who tapped one thing.
+void main() {
+  group('account deletion works for everybody who can sign in', () {
+    test('deletion does not depend on one provider', () {
+      // It re-ran Google sign-in and compared the returned email. Anybody who
+      // signed in with Apple could never satisfy that — no Google session to
+      // return, and a relay address that can never equal the stored one — so
+      // deletion, which Apple requires to exist, was impossible for exactly
+      // the users Apple's reviewers are.
+      final controller = _code(
+        'lib/features/auth/presentation/auth_controller.dart',
+      );
+      final delete = controller.substring(
+        controller.indexOf('Future<void> deleteAccount()'),
+        controller.indexOf('Future<void> signOut()'),
+      );
+
+      expect(delete, isNot(contains('_google')));
+      expect(delete, isNot(contains('reauthenticationFailed')));
+      expect(delete, contains('_repository.deleteAccount()'));
+    });
+
+    test('both providers are offered, so both must work', () {
+      // Apple's 4.8 requires Sign in with Apple wherever another social login
+      // is offered; that requirement is what put the two providers in the
+      // same flow, and it is why deletion cannot assume either one.
+      final welcome = _read(
+        'lib/features/auth/presentation/welcome_screen.dart',
+      );
+      expect(welcome, contains('AuthProvider.google'));
+      expect(welcome, contains('AuthProvider.apple'));
+    });
+
+    test('the confirmation no longer names a provider it does not use', () {
+      for (final arb in ['lib/l10n/app_tr.arb', 'lib/l10n/app_en.arb']) {
+        final source = _read(arb);
+        final line = source
+            .split(String.fromCharCode(10))
+            .firstWhere((l) => l.contains('"deleteAccountConfirmHint"'));
+        expect(line.toLowerCase(), isNot(contains('google')));
+      }
+    });
+  });
+
+  group('a report button files a report', () {
+    test('nothing claims a report was sent without sending one', () {
+      // The message-request sheet said "report sent" and called nothing. A
+      // success message for a request that was never made is worse than no
+      // button: the person believes they are protected and stops looking for
+      // another way.
+      final offenders = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .where((f) {
+            final source = f.readAsStringSync();
+            return source.contains('l10n.reportSent') &&
+                !source.contains('report_repository');
+          })
+          .map((f) => f.path)
+          .toList();
+
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'these say a report was filed without filing one',
+      );
+    });
+
+    test('report and block are on the messaging surface itself', () {
+      // They were reachable only by tapping through to a profile. The moment
+      // somebody needs them is the moment they are reading the message.
+      final chat = _read('lib/features/messages/presentation/chat_screen.dart');
+      expect(chat, contains('showReportSheet'));
+      expect(chat, contains('l10n.blockUser'));
+      expect(chat, contains('actions: ['));
+    });
+
+    test('message requests report the person, for real', () {
+      final requests = _read(
+        'lib/features/messages/presentation/messages_screen.dart',
+      );
+      expect(requests, contains('showReportSheet'));
+      expect(requests, contains('ReportTarget.user'));
+    });
+  });
+
+  group('nothing in the app is unfinished in the reviewer\'s hands', () {
+    test('no "coming soon" is reachable', () {
+      // Settings had a Premium row that answered a tap with "coming soon"
+      // while three auto-renewing subscriptions were attached to the
+      // submission. The only remaining use is the shop's own message for a
+      // device with no store at all, which a reviewer's device is not.
+      final offenders = <String>[];
+
+      for (final file in Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))) {
+        final source = _code(file.path);
+        if (source.contains('l10n.comingSoon')) offenders.add(file.path);
+      }
+
+      expect(offenders, isEmpty);
+    });
+
+    test('no control is named for something that does not exist', () {
+      // The add-friend sheet was titled "Code / QR" and shipped a text field.
+      for (final arb in ['lib/l10n/app_tr.arb', 'lib/l10n/app_en.arb']) {
+        final source = _read(arb);
+        // The value, not the whole line: the key's own name would otherwise
+        // match itself for ever.
+        final value = RegExp('"addFriendByCode": "([^"]*)"')
+            .firstMatch(source)!
+            .group(1)!;
+        expect(value.toUpperCase(), isNot(contains('QR')));
+      }
+    });
+  });
+
+  group('money only changes hands where it can be delivered', () {
+    test('the shop is closed on the platform with no verifier', () {
+      // Every purchase is delivered to /purchases/apple. A Play purchase sent
+      // there cannot verify, so on Android the money would leave and the
+      // entitlement would not arrive — a refund queue and a Play rejection.
+      final store = _code('lib/features/premium/data/store_service.dart');
+      expect(store, contains('if (!Platform.isIOS) return false;'));
+      expect(
+        store,
+        isNot(contains('Platform.isIOS || Platform.isAndroid')),
+        reason: 'Android would be charged by a verifier that cannot read it',
+      );
+    });
+
+    test('cancellation points at the store the person actually bought from', () {
+      final manage = _read(
+        'lib/features/premium/presentation/manage_subscription_screen.dart',
+      );
+      expect(manage, contains('play.google.com/store/account/subscriptions'));
+      expect(manage, contains('apps.apple.com/account/subscriptions'));
+      expect(manage, contains('Platform.isAndroid'));
+    });
+  });
+
+  group('the documents stay reachable after sign-up', () {
+    test('settings carries terms, privacy and support', () {
+      // Consent is collected once at sign-up; "the user can review the terms"
+      // means afterwards too, and a user-generated-content app is expected to
+      // publish contact information somewhere in it.
+      final settings = _read(
+        'lib/features/settings/presentation/settings_screen.dart',
+      );
+      expect(settings, contains('LegalLinks.terms('));
+      expect(settings, contains('LegalLinks.privacy('));
+      expect(settings, contains('LegalLinks.support('));
+    });
+  });
+
+  group('permissions ask for what is used and nothing more', () {
+    test('no background location anywhere', () {
+      // The single highest-risk permission for a location app, and the one
+      // that turns a review into a conversation.
+      final plist = _read('ios/Runner/Info.plist');
+      expect(plist, isNot(contains('NSLocationAlwaysUsageDescription')));
+      expect(
+        plist,
+        isNot(contains('NSLocationAlwaysAndWhenInUseUsageDescription')),
+      );
+
+      final manifest = _read('android/app/src/main/AndroidManifest.xml');
+      expect(manifest, isNot(contains('ACCESS_BACKGROUND_LOCATION')));
+    });
+
+    test('android declares nothing that is auto-rejected', () {
+      final manifest = _read('android/app/src/main/AndroidManifest.xml');
+      for (final banned in [
+        'QUERY_ALL_PACKAGES',
+        'MANAGE_EXTERNAL_STORAGE',
+        'READ_SMS',
+        'RECEIVE_SMS',
+        'READ_CALL_LOG',
+        'PROCESS_OUTGOING_CALLS',
+      ]) {
+        expect(manifest, isNot(contains(banned)));
+      }
+    });
+
+    test('partial photo access is declared for Android 14', () {
+      // The picker builds its own grid, so a "selected photos" grant with no
+      // declaration leaves it with nothing to show.
+      final manifest = _read('android/app/src/main/AndroidManifest.xml');
+      expect(manifest, contains('READ_MEDIA_VISUAL_USER_SELECTED'));
+    });
+
+    test('every iOS purpose string says what it is for', () {
+      // Generic strings are a documented rejection reason.
+      final plist = _read('ios/Runner/Info.plist');
+      for (final key in [
+        'NSLocationWhenInUseUsageDescription',
+        'NSCameraUsageDescription',
+        'NSPhotoLibraryUsageDescription',
+      ]) {
+        final at = plist.indexOf(key);
+        expect(at, greaterThan(0), reason: '$key is missing');
+        final value = plist.substring(at, at + 400);
+        expect(
+          value,
+          contains('Giftbox'),
+          reason: '$key does not say what the app does with it',
+        );
+      }
+    });
+  });
+}

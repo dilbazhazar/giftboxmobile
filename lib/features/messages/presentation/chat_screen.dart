@@ -11,6 +11,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../core/widgets/responsive.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../moderation/data/report_repository.dart';
+import '../../moderation/presentation/report_sheet.dart';
 import '../data/chat_repository.dart';
 import '../domain/chat_models.dart';
 import 'message_status_ticks.dart';
@@ -83,9 +85,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       // And re-asks whether writing is still allowed. A friendship can end or
       // a block can land while this thread sits in a list, and a composer
       // that is still there only finds out when the send fails.
-      ref.read(conversationsProvider.notifier).refreshOne(
-        widget.conversationId,
-      );
+      ref
+          .read(conversationsProvider.notifier)
+          .refreshOne(widget.conversationId);
     });
   }
 
@@ -106,7 +108,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// per keystroke: that would be a packet per character for an indicator
   /// nobody watches that closely.
   void _onComposerChanged() {
-    final peerId = ref.read(conversationProvider(widget.conversationId))?.peer.id;
+    final peerId = ref
+        .read(conversationProvider(widget.conversationId))
+        ?.peer
+        .id;
     if (peerId == null) return;
 
     if (!_typing && _composer.text.isNotEmpty) {
@@ -202,6 +207,64 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
+  /// Report or block the person on the other side.
+  ///
+  /// Blocking closes the thread, so the screen leaves with it: staying on a
+  /// conversation that can no longer receive anything is the app pretending
+  /// the block did not happen.
+  Future<void> _moderate(Conversation conversation) async {
+    final l10n = AppLocalizations.of(context);
+    final peer = conversation.peer;
+
+    final choice = await showAppActionSheet(
+      context: context,
+      title: '@${peer.username}',
+      cancelLabel: l10n.cancel,
+      actions: [
+        AppSheetAction(
+          label: l10n.reportUser,
+          icon: Icons.flag_outlined,
+          value: 'report',
+          destructive: true,
+        ),
+        AppSheetAction(
+          label: l10n.blockUser,
+          icon: Icons.block,
+          value: 'block',
+          destructive: true,
+        ),
+      ],
+    );
+    if (choice == null || !mounted) return;
+
+    if (choice == 'report') {
+      await showReportSheet(
+        context,
+        ref,
+        target: ReportTarget.user,
+        targetId: peer.id,
+        title: l10n.reportUserTitle,
+      );
+      return;
+    }
+
+    final confirmed = await showAppConfirm(
+      context: context,
+      icon: Icons.block,
+      title: l10n.blockUserTitle(peer.displayName),
+      message: l10n.blockUserBody,
+      confirmLabel: l10n.blockUser,
+      cancelLabel: l10n.cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    await ref.read(conversationsProvider.notifier).block(conversation.id);
+    if (!mounted) return;
+    AppFeedback.success(context, l10n.userBlockedFeedback);
+    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -275,26 +338,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   if (peerId != null) context.push(AppRoutes.person(peerId));
                 },
                 child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    conversation?.peer.displayName ?? '',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  // Only stated when it is known. Presence arrives over the
-                  // socket, so before it connects "offline" would be a guess
-                  // dressed up as a fact — better to say nothing.
-                  if (peerTyping || (conversation?.peer.isOnline ?? false))
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                     Text(
-                      peerTyping ? l10n.typing : l10n.online,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: peerTyping
-                            ? palette.mutedText
-                            : palette.success,
-                      ),
+                      conversation?.peer.displayName ?? '',
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
-                ],
+                    // Only stated when it is known. Presence arrives over the
+                    // socket, so before it connects "offline" would be a guess
+                    // dressed up as a fact — better to say nothing.
+                    if (peerTyping || (conversation?.peer.isOnline ?? false))
+                      Text(
+                        peerTyping ? l10n.typing : l10n.online,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: peerTyping
+                              ? palette.mutedText
+                              : palette.success,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -304,6 +367,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         // that do not exist — and a control that never does anything teaches
         // the user that controls here might not work. When calling arrives it
         // can bring its own icon.
+        //
+        // Report and block, on the other hand, belong here. They were
+        // reachable only by tapping through to the profile, and the moment
+        // somebody needs them is the moment they are reading the message —
+        // asking them to navigate away first is asking them to put up with
+        // it a little longer. Both stores look for these on the messaging
+        // surface itself.
+        actions: [
+          if (conversation != null)
+            IconButton(
+              icon: const Icon(Icons.more_horiz),
+              tooltip: l10n.report,
+              onPressed: () => _moderate(conversation),
+            ),
+        ],
       ),
       body: PageWidth(
         maxWidth: PageWidth.wideMaxWidth,
@@ -325,7 +403,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   // the very first message of all — which is where a chat
                   // tells you when it started.
                   final previous = i == 0 ? null : messages[i - 1];
-                  final startsDay = previous == null ||
+                  final startsDay =
+                      previous == null ||
                       !Formatters.sameDay(
                         previous.createdAt,
                         message.createdAt,
@@ -391,90 +470,93 @@ class _MessageBubble extends StatelessWidget {
     return _SwipeToReply(
       onReply: onReply,
       child: Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: GestureDetector(
-        // Long press opens reactions; replying is the swipe. Both gestures
-        // used to be the same one, so replying was the only thing a long
-        // press could ever mean.
-        onLongPress: () => _showReactions(context),
-        // The reaction hangs off the bubble instead of sitting inside it.
-        // Inside, it was a row of its own and stretched a two-letter message
-        // to the full width of the screen.
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width * 0.76,
-          ),
-          margin: EdgeInsets.only(
-            bottom: message.hasReactions ? 18 : AppSpacing.sm,
-          ),
-          padding: const EdgeInsets.fromLTRB(14, 9, 10, 8),
-          decoration: BoxDecoration(
-            color: bubbleColor,
-            borderRadius: BorderRadius.circular(AppRadius.lg).copyWith(
-              bottomRight: mine ? const Radius.circular(4) : null,
-              bottomLeft: mine ? null : const Radius.circular(4),
-            ),
-            border: mine ? null : Border.all(color: palette.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+        child: GestureDetector(
+          // Long press opens reactions; replying is the swipe. Both gestures
+          // used to be the same one, so replying was the only thing a long
+          // press could ever mean.
+          onLongPress: () => _showReactions(context),
+          // The reaction hangs off the bubble instead of sitting inside it.
+          // Inside, it was a row of its own and stretched a two-letter message
+          // to the full width of the screen.
+          child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              if (message.replyTo != null)
-                _QuotedMessage(message: message.replyTo!, mine: mine),
-              Wrap(
-                alignment: WrapAlignment.end,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: AppSpacing.sm,
-                children: [
-                  Text(
-                    message.text ?? '',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: textColor),
+              Container(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.76,
+                ),
+                margin: EdgeInsets.only(
+                  bottom: message.hasReactions ? 18 : AppSpacing.sm,
+                ),
+                padding: const EdgeInsets.fromLTRB(14, 9, 10, 8),
+                decoration: BoxDecoration(
+                  color: bubbleColor,
+                  borderRadius: BorderRadius.circular(AppRadius.lg).copyWith(
+                    bottomRight: mine ? const Radius.circular(4) : null,
+                    bottomLeft: mine ? null : const Radius.circular(4),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        Formatters.clock(message.createdAt),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: mine
-                              ? palette.onPrimary.withValues(alpha: 0.7)
-                              : palette.mutedText,
-                          fontSize: 10,
+                  border: mine ? null : Border.all(color: palette.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (message.replyTo != null)
+                      _QuotedMessage(message: message.replyTo!, mine: mine),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      spacing: AppSpacing.sm,
+                      children: [
+                        Text(
+                          message.text ?? '',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(color: textColor),
                         ),
-                      ),
-                      if (mine) ...[
-                        const SizedBox(width: 3),
-                        MessageStatusTicks(
-                          status: message.status,
-                          size: 13,
-                          onBubble: true,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              Formatters.clock(message.createdAt),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: mine
+                                        ? palette.onPrimary.withValues(
+                                            alpha: 0.7,
+                                          )
+                                        : palette.mutedText,
+                                    fontSize: 10,
+                                  ),
+                            ),
+                            if (mine) ...[
+                              const SizedBox(width: 3),
+                              MessageStatusTicks(
+                                status: message.status,
+                                size: 13,
+                                onBubble: true,
+                              ),
+                            ],
+                          ],
                         ),
                       ],
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              if (message.hasReactions)
+                // Overlapping the bubble's bottom edge, on the side away from
+                // the clock and the ticks. Positioned, so it takes no part in
+                // deciding how wide the bubble is.
+                Positioned(
+                  left: mine ? 10 : null,
+                  right: mine ? null : 10,
+                  bottom: 2,
+                  child: _ReactionChips(message: message, onReact: onReact),
+                ),
             ],
           ),
         ),
-            if (message.hasReactions)
-              // Overlapping the bubble's bottom edge, on the side away from
-              // the clock and the ticks. Positioned, so it takes no part in
-              // deciding how wide the bubble is.
-              Positioned(
-                left: mine ? 10 : null,
-                right: mine ? null : 10,
-                bottom: 2,
-                child: _ReactionChips(message: message, onReact: onReact),
-              ),
-          ],
-        ),
-      ),
       ),
     );
   }
@@ -519,7 +601,14 @@ class _ReactionPicker extends StatelessWidget {
 
   /// The six that cover almost every reaction anyone leaves. More than this
   /// and the row stops being a glance and becomes a decision.
-  static const _quick = ['\u2764\ufe0f', '\ud83d\ude02', '\ud83d\ude2e', '\ud83d\ude22', '\ud83d\ude4f', '\ud83d\udc4d'];
+  static const _quick = [
+    '\u2764\ufe0f',
+    '\ud83d\ude02',
+    '\ud83d\ude2e',
+    '\ud83d\ude22',
+    '\ud83d\ude4f',
+    '\ud83d\udc4d',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -549,10 +638,7 @@ class _ReactionPicker extends StatelessWidget {
                           ? palette.primary.withValues(alpha: 0.14)
                           : Colors.transparent,
                     ),
-                    child: Text(
-                      emoji,
-                      style: const TextStyle(fontSize: 26),
-                    ),
+                    child: Text(emoji, style: const TextStyle(fontSize: 26)),
                   ),
                 ),
             ],
@@ -614,12 +700,7 @@ class _ReactionChips extends StatelessWidget {
             // other person left does nothing, because it is not yours to undo.
             onTap: message.myReaction == entry.key ? () => onReact(null) : null,
             child: Container(
-              padding: EdgeInsets.fromLTRB(
-                5,
-                2,
-                entry.value > 1 ? 4 : 5,
-                2,
-              ),
+              padding: EdgeInsets.fromLTRB(5, 2, entry.value > 1 ? 4 : 5, 2),
               decoration: BoxDecoration(
                 color: palette.surface,
                 borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -946,7 +1027,6 @@ class _ComposerState extends State<_Composer> {
   }
 }
 
-
 /// The date a run of messages belongs to.
 ///
 /// Centred and quiet: it is a heading for the messages under it, not one of
@@ -989,7 +1069,6 @@ class _DaySeparator extends StatelessWidget {
     );
   }
 }
-
 
 /// Why the composer is not there.
 ///

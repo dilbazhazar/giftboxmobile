@@ -174,7 +174,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmHint =>
-      'Devam etmek için Google hesabınla kimliğini doğrulaman gerekiyor.';
+      'Bu işlem geri alınamaz. Silmek istediğinden emin misin?';
 
   @override
   String get deleteAccountContinue => 'Devam et ve doğrula';
@@ -697,7 +697,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shareFailed => 'Paylaşım açılamadı';
 
   @override
-  String get addFriendCodeQr => 'Arkadaş Ekle (Kod / QR)';
+  String get addFriendByCode => 'Arkadaşlık koduyla ekle';
 
   @override
   String get accept => 'Kabul et';
@@ -1570,4 +1570,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'Gizlilik Politikası';
+
+  @override
+  String get about => 'Hakkında';
+
+  @override
+  String get support => 'Destek';
+
+  @override
+  String get supportBody => 'Yardım, SSS ve iletişim';
 }
