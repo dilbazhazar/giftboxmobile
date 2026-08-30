@@ -259,6 +259,51 @@ void main() {
     });
   });
 
+  group('nothing on screen is a permanent empty state', () {
+    test('the profile has two tabs, both with something in them', () {
+      // The third was a bookmark tab behind an icon with nothing to bookmark
+      // — a permanent empty state, which teaches people that tabs here might
+      // be decoration and gives a reviewer an unfinished screen to point at.
+      final profile = _code(
+        'lib/features/profile/presentation/profile_screen.dart',
+      );
+      expect(profile, contains('length: 2,'));
+      expect(profile, isNot(contains('Icons.bookmark_border')));
+
+      // And the string it showed is gone rather than left to rot.
+      for (final arb in ['lib/l10n/app_tr.arb', 'lib/l10n/app_en.arb']) {
+        expect(_read(arb), isNot(contains('"emptyNearby"')));
+      }
+    });
+  });
+
+  group('the reviewer is told what they need to know', () {
+    test('the notes exist and answer the questions review asks', () {
+      final notes = _read('docs/REVIEW_NOTES.md');
+
+      // The one risk unique to this app: a map that only shows what is near
+      // you, reviewed from a place that might have nothing near it.
+      expect(notes, contains('Cupertino'));
+      expect(notes, contains('DENY location'));
+
+      // And one line per guideline a reviewer will be checking.
+      for (final subject in [
+        'Sign in with Apple',
+        'Delete Account',
+        'Restore purchases',
+        'auto-renewing',
+        '24 hours',
+        'background location',
+      ]) {
+        expect(
+          notes,
+          contains(subject),
+          reason: 'the notes never mention $subject',
+        );
+      }
+    });
+  });
+
   group('permissions ask for what is used and nothing more', () {
     test('no background location anywhere', () {
       // The single highest-risk permission for a location app, and the one

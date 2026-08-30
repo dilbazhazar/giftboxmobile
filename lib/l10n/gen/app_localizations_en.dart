@@ -577,9 +577,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outOfRange => 'Out of access range';
 
   @override
-  String get emptyNearby => 'No Giftboxes nearby yet';
-
-  @override
   String get emptyNearbyBody =>
       'Walk around a bit, or drop the first one yourself.';
 

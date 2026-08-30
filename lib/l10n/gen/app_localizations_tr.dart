@@ -578,9 +578,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get outOfRange => 'Erişim alanı dışında';
 
   @override
-  String get emptyNearby => 'Yakınında henüz Giftbox yok';
-
-  @override
   String get emptyNearbyBody => 'Biraz dolaş ya da ilk Giftbox\'ı sen bırak.';
 
   @override

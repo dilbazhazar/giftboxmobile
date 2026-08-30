@@ -226,7 +226,6 @@
   },
   "locked": "Kilitli",
   "outOfRange": "Erişim alanı dışında",
-  "emptyNearby": "Yakınında henüz Giftbox yok",
   "emptyNearbyBody": "Biraz dolaş ya da ilk Giftbox'ı sen bırak.",
   "giftboxDetail": "Giftbox Detayı",
   "viewCount": "{count} görüntüleme",

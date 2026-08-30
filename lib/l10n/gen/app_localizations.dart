@@ -1142,12 +1142,6 @@ abstract class AppLocalizations {
   /// **'Erişim alanı dışında'**
   String get outOfRange;
 
-  /// No description provided for @emptyNearby.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yakınında henüz Giftbox yok'**
-  String get emptyNearby;
-
   /// No description provided for @emptyNearbyBody.
   ///
   /// In tr, this message translates to:

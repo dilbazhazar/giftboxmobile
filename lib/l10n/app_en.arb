@@ -226,7 +226,6 @@
   },
   "locked": "Locked",
   "outOfRange": "Out of access range",
-  "emptyNearby": "No Giftboxes nearby yet",
   "emptyNearbyBody": "Walk around a bit, or drop the first one yourself.",
   "giftboxDetail": "Giftbox",
   "viewCount": "{count} views",

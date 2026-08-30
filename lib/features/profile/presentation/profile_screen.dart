@@ -39,7 +39,7 @@ class ProfileScreen extends ConsumerWidget {
     }
 
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           // The handle, not the word "profile". You know whose profile this
@@ -114,10 +114,13 @@ class ProfileScreen extends ConsumerWidget {
                 tabBar: TabBar(
                   // Moving through a set, so the lightest pattern.
                   onTap: (_) => AppHaptics.selection(),
+                  // Two, not three. The third was a bookmark tab that never
+                  // had anything to bookmark — a permanent empty state behind
+                  // an icon, which teaches people that tabs here might be
+                  // decoration. It comes back when saving exists.
                   tabs: const [
                     Tab(icon: Icon(Icons.grid_view, size: 20)),
                     Tab(icon: Icon(Icons.card_giftcard, size: 20)),
-                    Tab(icon: Icon(Icons.bookmark_border, size: 20)),
                   ],
                 ),
               ),
@@ -144,19 +147,6 @@ class ProfileScreen extends ConsumerWidget {
                 onRefresh: () => _refresh(ref),
                 child: const _MyGiftboxGrid(),
               ),
-              AppRefresh(
-                onRefresh: () => _refresh(ref),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    const SizedBox(height: 100),
-                    EmptyState(
-                      icon: Icons.bookmark_border,
-                      title: l10n.emptyNearby,
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
@@ -170,8 +160,8 @@ class ProfileScreen extends ConsumerWidget {
   Future<void> _refresh(WidgetRef ref) async {
     await ref.read(authControllerProvider.notifier).refreshUser();
     ref.invalidate(myGiftboxesProvider);
-    // Pulled from any of the three tabs, so the footprint's count is refreshed
-    // from any of them too — it sits in the bar above all three.
+    // Pulled from either tab, so the footprint's count is refreshed from
+    // both — it sits in the bar above them.
     ref.invalidate(profileVisitorsProvider);
 
     final me = ref.read(currentUserProvider);
