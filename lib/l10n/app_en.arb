@@ -781,5 +781,8 @@
   "about": "About",
   "support": "Support",
   "supportBody": "Help, FAQ and contact",
-  "phoneNumberOptional": "Phone number (optional)"
+  "phoneNumberOptional": "Phone number (optional)",
+  "deleteGiftboxTitle": "Delete this GiftBox?",
+  "deleteGiftboxBody": "It is removed from the map and your profile for good. This cannot be undone.",
+  "giftboxDeleted": "GiftBox deleted"
 }

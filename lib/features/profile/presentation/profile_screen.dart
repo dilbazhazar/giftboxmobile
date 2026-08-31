@@ -19,6 +19,7 @@ import 'avatar_actions.dart';
 import 'avatar_viewer.dart';
 import '../../media/domain/media.dart';
 import '../../giftbox/data/giftbox_repository.dart';
+import '../../giftbox/presentation/giftbox_peek.dart';
 import '../../giftbox/domain/giftbox.dart';
 import '../../posts/data/post_repository.dart';
 import '../../posts/presentation/post_grid.dart';
@@ -258,6 +259,10 @@ class _MyGiftboxGrid extends ConsumerWidget {
         final cover = giftbox.media.isEmpty ? null : giftbox.media.first;
         return GestureDetector(
           onTap: () => context.push(AppRoutes.giftbox(giftbox.id)),
+          // A hold looks closer and offers the one thing a tap cannot: taking
+          // it back. Deliberate enough for a destructive action, and it keeps
+          // every tile clean for the taps that only want to open it.
+          onLongPress: () => showGiftboxPeek(context, ref, giftbox),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.md),
             child: Stack(

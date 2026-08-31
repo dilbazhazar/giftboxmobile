@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:giftbox/core/mock/mock_data.dart';
 import 'package:giftbox/core/utils/geo.dart';
@@ -233,6 +234,52 @@ void main() {
 
       expect(map.map((g) => g.id), isNot(contains(dropped.id)));
       expect(mine.map((g) => g.id), contains(dropped.id));
+    });
+  });
+
+  group('a Giftbox can be taken back', () {
+    String read(String path) => File(path).readAsStringSync();
+
+    test('the endpoint that always existed is finally called', () {
+      // DELETE /giftboxes/{id} shipped with ownership checks from the first
+      // migration and nothing ever called it, so a photograph dropped at
+      // somebody's exact location could not be withdrawn — by them or by
+      // anybody. Both stores expect people to control their own content, and
+      // our own privacy policy already promised it was possible.
+      final server = read(
+        'backend/src/Giftbox.Api/Controllers/GiftboxesController.cs',
+      );
+      expect(server, contains('HttpDelete("giftboxes/{id:guid}")'));
+
+      final repo = read('lib/features/giftbox/data/giftbox_repository.dart');
+      expect(repo, contains('Future<void> remove(String id)'));
+      expect(repo, contains("_dio.delete<void>('/giftboxes/"));
+    });
+
+    test('it is reached by holding a tile, and asks first', () {
+      final grid = read('lib/features/profile/presentation/profile_screen.dart');
+      expect(grid, contains('onLongPress: () => showGiftboxPeek('));
+
+      final peek = read('lib/features/giftbox/presentation/giftbox_peek.dart');
+      // Destructive and irreversible, so it is confirmed rather than done on
+      // the first press.
+      expect(peek, contains('showAppConfirm('));
+      expect(peek, contains('destructive: true'));
+    });
+
+    test('both lists it could appear in are refreshed', () {
+      // The grid it was deleted from, and the map — where a pin for something
+      // that no longer exists is worse than a slow refresh.
+      final peek = read('lib/features/giftbox/presentation/giftbox_peek.dart');
+      expect(peek, contains('invalidate(myGiftboxesProvider)'));
+      expect(peek, contains('invalidate(nearbyGiftboxesProvider)'));
+    });
+
+    test('the policy that promised this is telling the truth now', () {
+      expect(
+        read('frontend/src/i18n/en.js'),
+        contains('until you delete it or the account'),
+      );
     });
   });
 }

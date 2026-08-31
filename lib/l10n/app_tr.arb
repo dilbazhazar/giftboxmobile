@@ -781,5 +781,8 @@
   "about": "Hakkında",
   "support": "Destek",
   "supportBody": "Yardım, SSS ve iletişim",
-  "phoneNumberOptional": "Telefon numarası (isteğe bağlı)"
+  "phoneNumberOptional": "Telefon numarası (isteğe bağlı)",
+  "deleteGiftboxTitle": "Bu GiftBox silinsin mi?",
+  "deleteGiftboxBody": "Haritadan ve profilinden kalıcı olarak kalkar. Bu işlem geri alınamaz.",
+  "giftboxDeleted": "GiftBox silindi"
 }

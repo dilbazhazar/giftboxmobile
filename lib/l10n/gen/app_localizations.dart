@@ -2917,6 +2917,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Telefon numarası (isteğe bağlı)'**
   String get phoneNumberOptional;
+
+  /// No description provided for @deleteGiftboxTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu GiftBox silinsin mi?'**
+  String get deleteGiftboxTitle;
+
+  /// No description provided for @deleteGiftboxBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritadan ve profilinden kalıcı olarak kalkar. Bu işlem geri alınamaz.'**
+  String get deleteGiftboxBody;
+
+  /// No description provided for @giftboxDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftBox silindi'**
+  String get giftboxDeleted;
 }
 
 class _AppLocalizationsDelegate

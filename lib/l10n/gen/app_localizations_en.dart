@@ -1582,4 +1582,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneNumberOptional => 'Phone number (optional)';
+
+  @override
+  String get deleteGiftboxTitle => 'Delete this GiftBox?';
+
+  @override
+  String get deleteGiftboxBody =>
+      'It is removed from the map and your profile for good. This cannot be undone.';
+
+  @override
+  String get giftboxDeleted => 'GiftBox deleted';
 }

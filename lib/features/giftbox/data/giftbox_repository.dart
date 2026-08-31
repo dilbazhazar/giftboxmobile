@@ -90,10 +90,25 @@ abstract interface class GiftboxRepository {
   });
 
   Future<Giftbox> create(CreateGiftboxRequest request);
+
+  /// Takes one of your own Giftboxes back.
+  ///
+  /// The endpoint has existed since the beginning and nothing ever called it,
+  /// which meant a photograph dropped at somebody's exact location could not
+  /// be withdrawn — by them, or by anybody. The server checks ownership; this
+  /// is only the way to ask.
+  Future<void> remove(String id);
+
   Future<List<GiftboxIcon>> icons();
 }
 
 class MockGiftboxRepository implements GiftboxRepository {
+  @override
+  Future<void> remove(String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    _seeded?.removeWhere((g) => g.id == id);
+  }
+
   MockGiftboxRepository();
 
   final List<Giftbox> _created = [];
@@ -316,6 +331,15 @@ class ApiGiftboxRepository implements GiftboxRepository {
         },
       );
       return Giftbox.fromJson(response.data!);
+    } catch (e) {
+      throw DioClient.mapError(e);
+    }
+  }
+
+  @override
+  Future<void> remove(String id) async {
+    try {
+      await _dio.delete<void>('/giftboxes/$id');
     } catch (e) {
       throw DioClient.mapError(e);
     }

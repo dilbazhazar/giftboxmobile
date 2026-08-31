@@ -1583,4 +1583,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get phoneNumberOptional => 'Telefon numarası (isteğe bağlı)';
+
+  @override
+  String get deleteGiftboxTitle => 'Bu GiftBox silinsin mi?';
+
+  @override
+  String get deleteGiftboxBody =>
+      'Haritadan ve profilinden kalıcı olarak kalkar. Bu işlem geri alınamaz.';
+
+  @override
+  String get giftboxDeleted => 'GiftBox silindi';
 }
