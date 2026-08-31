@@ -659,9 +659,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get replyingTo => 'Replying to';
 
   @override
-  String get voiceMessage => 'Voice message';
-
-  @override
   String get photo => 'Photo';
 
   @override

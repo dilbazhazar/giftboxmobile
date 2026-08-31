@@ -1002,19 +1002,32 @@ class _ComposerState extends State<_Composer> {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Material(
-                color: palette.primary,
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: _hasText ? widget.onSend : null,
-                  child: SizedBox(
-                    width: 46,
-                    height: 46,
-                    child: Icon(
-                      _hasText ? Icons.send_rounded : Icons.mic_none,
-                      color: palette.onPrimary,
-                      size: 21,
+              // Always send, and visibly off when there is nothing to send.
+              //
+              // It used to turn into a microphone on an empty field, which was
+              // three faults wearing one button: it advertised voice messages
+              // that do not exist, it did nothing when pressed, and it stayed
+              // in full colour while doing nothing — so the only way to learn
+              // it was dead was to press it. A control that looks alive and
+              // is not teaches people that controls here might not work, and
+              // it is the first thing a reviewer taps.
+              AnimatedOpacity(
+                opacity: _hasText ? 1 : 0.38,
+                duration: const Duration(milliseconds: 160),
+                child: Material(
+                  color: palette.primary,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: _hasText ? widget.onSend : null,
+                    child: SizedBox(
+                      width: 46,
+                      height: 46,
+                      child: Icon(
+                        Icons.send_rounded,
+                        color: palette.onPrimary,
+                        size: 21,
+                      ),
                     ),
                   ),
                 ),

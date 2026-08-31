@@ -258,7 +258,6 @@ abstract final class MockData {
       ),
       lastMessagePreview: 'Sesli mesaj',
       lastMessageAt: _at(9, 55),
-      lastMessageKind: MessageKind.voice,
       lastMessageIsMine: true,
       lastMessageStatus: MessageStatus.read,
     ),

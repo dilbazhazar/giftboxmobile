@@ -351,6 +351,66 @@ void main() {
     });
   });
 
+  group('no control pretends to be something it is not', () {
+    test('the composer never offers to record a voice message', () {
+      // On an empty field the send button turned into a microphone: it
+      // advertised voice messages that do not exist, did nothing when
+      // pressed, and stayed in full colour while doing nothing — so the only
+      // way to learn it was dead was to press it. It is the first thing a
+      // reviewer taps in a chat.
+      final chat = _code(
+        'lib/features/messages/presentation/chat_screen.dart',
+      );
+      expect(chat, isNot(contains('Icons.mic')));
+      expect(chat, contains('Icons.send_rounded'));
+
+      // And it looks as disabled as it is.
+      expect(chat, contains('opacity: _hasText ? 1 : 0.38'));
+    });
+
+    test('the client invents no message kind the server cannot send', () {
+      // MessageKind carried a fourth value, `voice`, that the wire parser
+      // could never return — the server's enum is Text, Image, System — with
+      // a mic icon and a "Voice message" line waiting behind it. Scaffolding
+      // for a feature nobody had started reads to everybody else as a feature
+      // that exists and is broken.
+      final server = _read(
+        'backend/src/Giftbox.Domain/Entities/Conversation.cs',
+      );
+      expect(server, contains('enum MessageKind { Text, Image, System }'));
+
+      final client = _read('lib/features/messages/domain/chat_models.dart');
+      expect(client, contains('enum MessageKind { text, image, system }'));
+
+      // And nothing anywhere still renders the value that is gone.
+      final offenders = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .where((f) => !f.path.contains('l10n'))
+          .where((f) => f.readAsStringSync().contains('MessageKind.voice'))
+          .map((f) => f.path)
+          .toList();
+      expect(offenders, isEmpty);
+    });
+
+    test('no button anywhere is wired to nothing', () {
+      // A control with a null handler looks alive and is not. The audit found
+      // none; this keeps it that way.
+      final offenders = <String>[];
+      final dead = RegExp(r'on(?:Tap|Pressed):\s*null');
+
+      for (final file in Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))) {
+        if (dead.hasMatch(_code(file.path))) offenders.add(file.path);
+      }
+
+      expect(offenders, isEmpty);
+    });
+  });
+
   group('permissions ask for what is used and nothing more', () {
     test('no background location anywhere', () {
       // The single highest-risk permission for a location app, and the one

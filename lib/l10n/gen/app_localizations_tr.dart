@@ -659,9 +659,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get replyingTo => 'Yanıtlanıyor';
 
   @override
-  String get voiceMessage => 'Sesli mesaj';
-
-  @override
   String get photo => 'Fotoğraf';
 
   @override

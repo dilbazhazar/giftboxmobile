@@ -3,7 +3,15 @@ import 'message_policy.dart';
 
 enum MessageStatus { sending, sent, delivered, read, failed }
 
-enum MessageKind { text, image, system, voice }
+/// The three the server can actually produce.
+///
+/// `voice` used to be a fourth. Nothing on either side could create one: the
+/// server's enum is Text, Image, System, and the composer's microphone was a
+/// dead button. It survived as a value the wire parser could never return,
+/// with a mic icon and a "Voice message" line waiting behind it — scaffolding
+/// for a feature nobody had started, which reads to everybody else as a
+/// feature that exists and is broken.
+enum MessageKind { text, image, system }
 
 class ChatMessage {
   const ChatMessage({

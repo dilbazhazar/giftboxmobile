@@ -1292,12 +1292,6 @@ abstract class AppLocalizations {
   /// **'Yanıtlanıyor'**
   String get replyingTo;
 
-  /// No description provided for @voiceMessage.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sesli mesaj'**
-  String get voiceMessage;
-
   /// No description provided for @photo.
   ///
   /// In tr, this message translates to:

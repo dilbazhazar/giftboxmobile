@@ -415,7 +415,6 @@ class _ConversationTile extends ConsumerWidget {
 
     final previewIcon = switch (conversation.lastMessageKind) {
       MessageKind.image => Icons.photo_outlined,
-      MessageKind.voice => Icons.mic_none,
       _ => null,
     };
 
@@ -465,10 +464,7 @@ class _ConversationTile extends ConsumerWidget {
                         ],
                         Expanded(
                           child: Text(
-                            conversation.lastMessageKind == MessageKind.voice
-                                ? l10n.voiceMessage
-                                : conversation.lastMessageKind ==
-                                      MessageKind.image
+                            conversation.lastMessageKind == MessageKind.image
                                 ? l10n.photo
                                 : conversation.lastMessagePreview,
                             maxLines: 1,
