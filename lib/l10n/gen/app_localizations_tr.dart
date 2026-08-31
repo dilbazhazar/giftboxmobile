@@ -1534,6 +1534,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu abonelik başka bir Giftbox hesabına bağlı.';
 
   @override
+  String get purchaseOwnedElsewhereBody =>
+      'Aynı Apple hesabıyla alınan bir abonelik yalnızca tek bir Giftbox hesabında geçerli olur. O hesapla giriş yap ya da başka bir Apple hesabı kullan.';
+
+  @override
   String get restoreDone => 'Satın alımlar geri yüklendi';
 
   @override

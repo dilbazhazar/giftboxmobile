@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../domain/premium_plan.dart';
 import 'store_service.dart';
@@ -132,11 +133,21 @@ class PremiumController extends StateNotifier<PremiumState> {
     }
 
     try {
-      final found = await _ref.read(storeServiceProvider).restore();
+      final store = _ref.read(storeServiceProvider);
+      final found = await store.restore();
       if (!mounted) return false;
       state = state.copyWith(busy: false);
+
+      // A restore that found nothing because the server refused it is not a
+      // restore that found nothing. Rethrowing lets the screen say which.
+      final refusal = store.takeRefusal();
+      if (found == 0 && refusal != null) throw refusal;
+
       return found > 0 ||
           (_ref.read(currentUserProvider)?.isPremium ?? false);
+    } on AppException {
+      if (mounted) state = state.copyWith(busy: false);
+      rethrow;
     } catch (_) {
       if (!mounted) return false;
       state = state.copyWith(busy: false);

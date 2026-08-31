@@ -304,6 +304,53 @@ void main() {
     });
   });
 
+  group('a refusal that will not change is not retried in silence', () {
+    test('an owned-elsewhere refusal reaches whoever is waiting', () {
+      // Apple returns `restored`, not `purchased`, when somebody buys a
+      // subscription their store account already owns. Restore failures were
+      // swallowed on the reasoning that Apple still has the transaction and
+      // the next attempt will retry it — true for a dropped connection, false
+      // for this: the subscription belongs to another Giftbox account, and it
+      // will belong to it tomorrow too.
+      final store = _code('lib/features/premium/data/store_service.dart');
+      expect(store, contains('AppException? _refusal;'));
+      expect(
+        store,
+        contains('purchase.status == PurchaseStatus.purchased || permanent'),
+        reason: 'a permanent refusal must complete the waiter, whatever the '
+            'status Apple attached to it',
+      );
+    });
+
+    test('restore stops calling a refusal "nothing to restore"', () {
+      final controller = _code(
+        'lib/features/premium/data/premium_controller.dart',
+      );
+      expect(controller, contains('if (found == 0 && refusal != null) throw refusal;'));
+
+      final screen = _code(
+        'lib/features/premium/presentation/premium_screen.dart',
+      );
+      // Both paths — buying and restoring — say the same thing, and both say
+      // what to do about it rather than only what went wrong.
+      expect(
+        RegExp('l10n.purchaseOwnedElsewhereBody').allMatches(screen).length,
+        2,
+      );
+    });
+
+    test('the message says what to do next', () {
+      for (final arb in ['lib/l10n/app_tr.arb', 'lib/l10n/app_en.arb']) {
+        final source = _read(arb);
+        expect(source, contains('"purchaseOwnedElsewhereBody"'));
+      }
+      expect(
+        _read('lib/l10n/app_en.arb'),
+        contains('use a different Apple account'),
+      );
+    });
+  });
+
   group('permissions ask for what is used and nothing more', () {
     test('no background location anywhere', () {
       // The single highest-risk permission for a location app, and the one

@@ -1533,6 +1533,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This subscription belongs to another Giftbox account.';
 
   @override
+  String get purchaseOwnedElsewhereBody =>
+      'A subscription bought with one Apple account can only be active on one Giftbox account. Sign in with that account, or use a different Apple account.';
+
+  @override
   String get restoreDone => 'Purchases restored';
 
   @override

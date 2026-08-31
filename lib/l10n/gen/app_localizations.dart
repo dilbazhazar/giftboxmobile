@@ -2822,6 +2822,12 @@ abstract class AppLocalizations {
   /// **'Bu abonelik başka bir Giftbox hesabına bağlı.'**
   String get purchaseOwnedElsewhere;
 
+  /// No description provided for @purchaseOwnedElsewhereBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı Apple hesabıyla alınan bir abonelik yalnızca tek bir Giftbox hesabında geçerli olur. O hesapla giriş yap ya da başka bir Apple hesabı kullan.'**
+  String get purchaseOwnedElsewhereBody;
+
   /// No description provided for @restoreDone.
   ///
   /// In tr, this message translates to:

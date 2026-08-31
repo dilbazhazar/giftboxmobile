@@ -88,7 +88,7 @@ class WelcomeScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.md),
                   _ProviderButton(
                     label: l10n.continueWithApple,
-                    icon: const _AppleMark(),
+                    icon: const AppleMark(),
                     loading: busy && auth.pendingProvider == AuthProvider.apple,
                     enabled: !busy,
                     onPressed: () => ref
@@ -196,6 +196,9 @@ class _GoogleMark extends StatelessWidget {
 
 /// Apple's mark, painted from the path they publish.
 ///
+/// Public so a test can lay it out and measure what was actually drawn —
+/// which is the only way the squashing this fixed could have been caught.
+///
 /// The painter comes from Apple's own plugin rather than being traced here:
 /// their guidelines forbid redrawing the mark, and a hand-made approximation
 /// is a redrawing however close it lands.
@@ -204,14 +207,34 @@ class _GoogleMark extends StatelessWidget {
 /// in the same font, reading the same sentence in the same language. Apple's
 /// ready-made button was correct in isolation and wrong in a row of two —
 /// it arrived in English, at its own size, in its own typeface.
-class _AppleMark extends StatelessWidget {
-  const _AppleMark();
+class AppleMark extends StatelessWidget {
+  const AppleMark({super.key});
+
+  /// The glyph's true proportions, taken from Apple's own button, which sizes
+  /// the mark `width: fontSize * (25 / 31), height: fontSize`.
+  ///
+  /// It has to be stated here because `CustomPaint`'s own `size` is only a
+  /// preference: under the tight constraints of the button's icon slot it is
+  /// ignored, and the painter is handed the square instead. That is what was
+  /// happening — a 22×22 box, so the apple was drawn a quarter wider than it
+  /// is, which reads as bloated and squat rather than as a wrong number.
+  static const _ratio = 25 / 31;
+
+  /// Slightly under the 22 the slot allows, so the solid glyph does not
+  /// out-weigh Google's four-colour G beside it: a filled shape and an
+  /// outlined one at the same height do not look the same height.
+  static const _height = 20.0;
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(18, 22),
-      painter: AppleLogoPainter(color: context.palette.text),
+    return Center(
+      child: SizedBox(
+        height: _height,
+        width: _height * _ratio,
+        child: CustomPaint(
+          painter: AppleLogoPainter(color: context.palette.text),
+        ),
+      ),
     );
   }
 }

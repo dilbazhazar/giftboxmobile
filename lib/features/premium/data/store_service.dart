@@ -110,6 +110,18 @@ class StoreService {
   int _restored = 0;
   Completer<int>? _pendingRestore;
 
+  /// A refusal that no amount of retrying will fix, kept so the screen can
+  /// say what actually happened.
+  ///
+  /// Apple returns `restored`, not `purchased`, when somebody buys a
+  /// subscription their store account already owns — so a permanent refusal
+  /// arrives down the restore path, where failures were being swallowed on
+  /// the reasoning that Apple still has the transaction and the next restore
+  /// will retry it. True for a dropped connection. Not true for this: the
+  /// subscription belongs to another Giftbox account, and it will belong to
+  /// it just as much tomorrow.
+  AppException? _refusal;
+
   Future<bool> get available => InAppPurchase.instance.isAvailable();
 
   void dispose() {
@@ -171,8 +183,16 @@ class StoreService {
   ///
   /// Returns how many the server accepted. Zero is a real answer: a new
   /// account with nothing to restore, or purchases that already counted.
+  /// Why the last restore found nothing, when the reason was not "nothing".
+  AppException? takeRefusal() {
+    final refusal = _refusal;
+    _refusal = null;
+    return refusal;
+  }
+
   Future<int> restore() async {
     _restored = 0;
+    _refusal = null;
     _pendingRestore = Completer<int>();
 
     await InAppPurchase.instance.restorePurchases(
@@ -298,13 +318,26 @@ class StoreService {
       }
     } catch (e) {
       debugPrint('purchase delivery failed: $e');
-      if (purchase.status == PurchaseStatus.purchased) {
+
+      final permanent =
+          e is AppException && e.code == AppErrorCodes.purchaseOwnedElsewhere;
+
+      // Remembered either way, because this is the one refusal that has an
+      // explanation worth reading and no retry that helps.
+      if (permanent) _refusal = e;
+
+      // Anybody waiting is told — including through the restore path, which
+      // is where a re-purchase of something the store account already owns
+      // actually arrives.
+      if (purchase.status == PurchaseStatus.purchased || permanent) {
         _pending?.completeError(e is AppException
             ? e
             : const AppException(code: 'PURCHASE_DELIVERY', statusCode: 502));
+        _pending = null;
       }
-      // A failed restore delivery is retried by the next restore; the
-      // transaction is not lost, Apple still has it.
+
+      // Anything else on a restore is left alone: the transaction is not
+      // lost, Apple still has it, and the next restore retries it.
     }
   }
 }

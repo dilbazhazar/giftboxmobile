@@ -759,6 +759,7 @@
   "purchaseFailed": "Satın alma tamamlanamadı",
   "purchaseFailedBody": "Ödeme alınmadı. Tekrar deneyebilirsin.",
   "purchaseOwnedElsewhere": "Bu abonelik başka bir Giftbox hesabına bağlı.",
+  "purchaseOwnedElsewhereBody": "Aynı Apple hesabıyla alınan bir abonelik yalnızca tek bir Giftbox hesabında geçerli olur. O hesapla giriş yap ya da başka bir Apple hesabı kullan.",
   "restoreDone": "Satın alımlar geri yüklendi",
   "restoreNothing": "Geri yüklenecek satın alım bulunamadı",
   "coinsCredited": "{amount} GiftCoin yüklendi",

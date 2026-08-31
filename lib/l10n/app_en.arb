@@ -759,6 +759,7 @@
   "purchaseFailed": "The purchase did not complete",
   "purchaseFailedBody": "Nothing was charged. You can try again.",
   "purchaseOwnedElsewhere": "This subscription belongs to another Giftbox account.",
+  "purchaseOwnedElsewhereBody": "A subscription bought with one Apple account can only be active on one Giftbox account. Sign in with that account, or use a different Apple account.",
   "restoreDone": "Purchases restored",
   "restoreNothing": "Nothing to restore was found",
   "coinsCredited": "{amount} GiftCoins added",

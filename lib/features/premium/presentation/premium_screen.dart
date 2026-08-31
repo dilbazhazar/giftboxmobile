@@ -75,7 +75,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
             ? l10n.purchaseOwnedElsewhere
             : l10n.purchaseFailed,
         description: e.code == AppErrorCodes.purchaseOwnedElsewhere
-            ? null
+            ? l10n.purchaseOwnedElsewhereBody
             : l10n.purchaseFailedBody,
       );
     } catch (_) {
@@ -91,9 +91,25 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen>
   Future<void> _restore() async {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(premiumControllerProvider.notifier);
-    final found = await controller.restore();
-    if (!mounted || found) return;
-    AppFeedback.info(context, l10n.premiumRestoreNone);
+    try {
+      final found = await controller.restore();
+      if (!mounted || found) return;
+      AppFeedback.info(context, l10n.premiumRestoreNone);
+    } on AppException catch (e) {
+      if (!mounted) return;
+      // "Nothing to restore" would be the wrong sentence here: something was
+      // found, and the server declined to hand it over because it belongs to
+      // a different account. Saying so is the only way somebody can act on it.
+      AppFeedback.error(
+        context,
+        e.code == AppErrorCodes.purchaseOwnedElsewhere
+            ? l10n.purchaseOwnedElsewhere
+            : l10n.purchaseFailed,
+        description: e.code == AppErrorCodes.purchaseOwnedElsewhere
+            ? l10n.purchaseOwnedElsewhereBody
+            : l10n.purchaseFailedBody,
+      );
+    }
   }
 
   @override
