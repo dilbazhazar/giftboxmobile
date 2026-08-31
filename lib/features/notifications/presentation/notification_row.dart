@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_image.dart';
 import '../../../core/widgets/user_avatar.dart';
+import '../../../core/widgets/app_feedback.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../friends/data/friendship_repository.dart';
 import '../../media/domain/media.dart';
 import '../domain/app_notification.dart';
 
@@ -15,7 +18,7 @@ import '../domain/app_notification.dart';
 /// client knows what language the reader reads — and because "Ayşe, Mehmet and
 /// 22 others" is a way of *reading* twenty-four events, not a twenty-fourth
 /// kind of event.
-class NotificationRow extends StatelessWidget {
+class NotificationRow extends ConsumerWidget {
   const NotificationRow({
     super.key,
     required this.notification,
@@ -27,8 +30,18 @@ class NotificationRow extends StatelessWidget {
   final VoidCallback onTap;
   final void Function(NotificationActor actor) onActorTap;
 
+  /// Whether this row can be answered where it sits.
+  ///
+  /// One person, one request, still pending. A stacked notification — "Ayşe,
+  /// Mehmet and 22 others" — has no single answer to give, so it keeps the
+  /// old behaviour of opening the requests list.
+  bool get _isAnswerable =>
+      notification.kind == NotificationKind.friendRequest &&
+      notification.actors.length == 1 &&
+      notification.actor != null;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
@@ -75,7 +88,14 @@ class NotificationRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
-              if (notification.targetPreview != null) ...[
+              // Answered here rather than two screens away. A friend request
+              // is the one notification that arrives already carrying its own
+              // question, and making somebody open a list to say yes is
+              // asking them to navigate to a decision they have already made.
+              if (_isAnswerable) ...[
+                const SizedBox(width: AppSpacing.sm),
+                _AcceptButton(actor: notification.actor!),
+              ] else if (notification.targetPreview != null) ...[
                 const SizedBox(width: AppSpacing.md),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -215,6 +235,87 @@ class _KindBadge extends StatelessWidget {
         border: Border.all(color: palette.background, width: 2),
       ),
       child: Icon(icon, size: 11, color: Colors.white),
+    );
+  }
+}
+
+/// Accept, in place.
+///
+/// It answers and then stays: the row becomes "you are friends" rather than
+/// vanishing, because a line that disappears the instant it is tapped leaves
+/// nobody sure what they just did. The list refreshes on its own schedule.
+class _AcceptButton extends ConsumerStatefulWidget {
+  const _AcceptButton({required this.actor});
+
+  final NotificationActor actor;
+
+  @override
+  ConsumerState<_AcceptButton> createState() => _AcceptButtonState();
+}
+
+class _AcceptButtonState extends ConsumerState<_AcceptButton> {
+  bool _busy = false;
+  bool _done = false;
+
+  Future<void> _accept() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    AppHaptics.selection();
+
+    try {
+      await ref
+          .read(friendshipRepositoryProvider)
+          .accept(widget.actor.id);
+
+      // Everything that counts pending requests, so the badge on the map and
+      // the friends list agree with what just happened here.
+      ref.invalidate(friendRequestsProvider);
+      ref.invalidate(friendsProvider);
+
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _done = true;
+      });
+      AppFeedback.success(context, l10n.friendRequestAccepted);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      AppFeedback.error(context, l10n.errorGeneric);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+
+    if (_done) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Icon(Icons.how_to_reg_rounded, size: 22, color: palette.success),
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: l10n.accept,
+      child: IconButton(
+        onPressed: _busy ? null : _accept,
+        tooltip: l10n.accept,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+        padding: EdgeInsets.zero,
+        icon: _busy
+            ? SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: palette.primary,
+                ),
+              )
+            : Icon(Icons.person_add_alt_1, size: 22, color: palette.primary),
+      ),
     );
   }
 }
