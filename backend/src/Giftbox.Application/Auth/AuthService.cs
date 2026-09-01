@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Giftbox.Application.Abstractions;
@@ -172,6 +173,8 @@ public sealed partial class AuthService(
             request.Gender,
             ErrorCodes.GenderInvalid);
 
+        var birthDate = ParseBirthDate(request.BirthDate);
+
         var user = new User
         {
             // Exactly one of these is set, and which one is simply the door
@@ -188,7 +191,8 @@ public sealed partial class AuthService(
             PhoneNumber = phone,
             FriendCode = await GenerateFriendCodeAsync(username, ct),
             AvatarUrl = identity.PictureUrl,
-            Gender = gender
+            Gender = gender,
+            BirthDate = birthDate
         };
 
         await users.AddAsync(user, ct);
@@ -319,6 +323,69 @@ public sealed partial class AuthService(
 
     public static bool IsValidUsername(string username) =>
         username.Length is >= 3 and <= 20 && UsernamePattern().IsMatch(username);
+
+    /// <summary>
+    /// The birthday given at registration, checked against the age limit.
+    /// </summary>
+    /// <remarks>
+    /// Optional for the same reason <c>Gender</c> is: a build shipped before
+    /// the question existed can still finish signing somebody up, and those
+    /// accounts are asked once on next launch rather than being locked out by
+    /// an app update. What is not optional is the answer once it is given —
+    /// an unreadable date or one under the limit is refused here, because the
+    /// app drawing the same line only saves the person a screen. A client is
+    /// a messenger, not a gate.
+    /// </remarks>
+    private static DateOnly? ParseBirthDate(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+
+        if (!DateOnly.TryParseExact(
+                value.Trim(),
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var birth))
+        {
+            throw AppException.BadRequest(ErrorCodes.BirthDateInvalid);
+        }
+
+        // Istanbul, the same clock every other derived day in this codebase is
+        // stamped with. A birthday is a date, and which date it is today
+        // depends on where you are standing.
+        var today = Quotas.Today(DateTimeOffset.UtcNow);
+
+        // A date after today is not a birthday, and 1899 is not one either.
+        if (birth > today || birth.Year < 1900)
+        {
+            throw AppException.BadRequest(ErrorCodes.BirthDateInvalid);
+        }
+
+        if (AgeOn(birth, today) < MinimumAge)
+        {
+            throw AppException.BadRequest(ErrorCodes.BirthDateTooYoung);
+        }
+
+        return birth;
+    }
+
+    /// <summary>How old somebody has to be to have an account here.</summary>
+    /// <remarks>
+    /// Eighteen rather than the thirteen a social app could argue for.
+    /// Discover deals strangers by the half of the map they are not in, and
+    /// the messaging that follows is private; that is an adult product, and
+    /// the rating has to match what the app does rather than what is cheapest
+    /// to declare.
+    /// </remarks>
+    public const int MinimumAge = 18;
+
+    /// <summary>Whole years, counting the birthday that has not arrived.</summary>
+    public static int AgeOn(DateOnly birth, DateOnly today)
+    {
+        var age = today.Year - birth.Year;
+        if (birth > today.AddYears(-age)) age--;
+        return age;
+    }
 
     public static string NormalizePhone(string value)
     {

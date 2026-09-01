@@ -19,6 +19,7 @@ class AppUser {
     this.giftboxCount = 0,
     this.sharesPresence = true,
     this.gender,
+    this.birthDate,
   });
 
   final String id;
@@ -66,6 +67,15 @@ class AppUser {
   /// answer afterwards.
   final Gender? gender;
 
+  /// Given once, at registration, and never asked again.
+  ///
+  /// Shown in the profile because a person should be able to see what the app
+  /// holds about them, and not editable there because an age gate somebody can
+  /// edit their way past is not a gate. Changing it is a support request.
+  ///
+  /// Null for accounts older than the question, the same way [gender] is.
+  final DateTime? birthDate;
+
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
     id: json['id'] as String,
     username: json['username'] as String,
@@ -83,6 +93,7 @@ class AppUser {
     giftboxCount: json['giftboxCount'] as int? ?? 0,
     sharesPresence: json['sharesPresence'] as bool? ?? true,
     gender: Gender.fromWire(json['gender'] as String?),
+    birthDate: DateTime.tryParse(json['birthDate'] as String? ?? ''),
   );
 
   AppUser copyWith({
@@ -107,5 +118,6 @@ class AppUser {
     giftboxCount: giftboxCount,
     sharesPresence: sharesPresence,
     gender: gender ?? this.gender,
+    birthDate: birthDate,
   );
 }

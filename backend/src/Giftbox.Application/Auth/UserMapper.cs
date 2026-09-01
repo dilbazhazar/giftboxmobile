@@ -38,7 +38,8 @@ public static class UserMapper
         friendCount,
         giftboxCount,
         user.SharesPresence,
-        user.Gender?.ToString().ToUpperInvariant());
+        user.Gender?.ToString().ToUpperInvariant(),
+        user.BirthDate?.ToString("yyyy-MM-dd"));
 
     /// <summary>
     /// The stored image if the user picked one, otherwise the provider photo

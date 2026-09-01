@@ -24,7 +24,8 @@ public record RegisterRequest(
     string? PhoneNumber,
     string? AvatarBase64,
     string? Provider = null,
-    string? Gender = null);
+    string? Gender = null,
+    string? BirthDate = null);
 
 public record RefreshRequest(string RefreshToken);
 
@@ -48,7 +49,8 @@ public record UserResponse(
     int FriendCount,
     int GiftboxCount,
     bool SharesPresence,
-    string? Gender = null);
+    string? Gender = null,
+    string? BirthDate = null);
 
 /// <summary>The one and only time an account answers this.</summary>
 public record SetGenderRequest(string Gender);

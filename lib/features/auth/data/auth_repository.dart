@@ -61,6 +61,10 @@ abstract interface class AuthRepository {
     required String username,
     required String phoneNumber,
     required Gender gender,
+
+    /// ISO `yyyy-MM-dd`. The server refuses anybody under eighteen; the app
+    /// checks first only so nobody fills in a form to be told at the end.
+    required String birthDate,
   });
 
   /// Answers, once, which half of the map this account is listed under.
@@ -141,6 +145,7 @@ class MockAuthRepository implements AuthRepository {
     required String username,
     required String phoneNumber,
     required Gender gender,
+    required String birthDate,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 500));
 
@@ -345,6 +350,7 @@ class ApiAuthRepository implements AuthRepository {
     required String username,
     required String phoneNumber,
     required Gender gender,
+    required String birthDate,
   }) async {
     final avatar =
         pending.avatarBase64 ?? await _avatars.encodeFromUrl(pending.photoUrl);
@@ -361,6 +367,7 @@ class ApiAuthRepository implements AuthRepository {
           'phoneNumber': phoneNumber,
           'avatarBase64': avatar,
           'gender': gender.wireValue,
+          'birthDate': birthDate,
         },
       );
       // Awaited so a failure inside the store still lands in this catch and

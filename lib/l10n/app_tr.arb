@@ -783,5 +783,14 @@
   "phoneNumberOptional": "Telefon numarası (isteğe bağlı)",
   "deleteGiftboxTitle": "Bu GiftBox silinsin mi?",
   "deleteGiftboxBody": "Haritadan ve profilinden kalıcı olarak kalkar. Bu işlem geri alınamaz.",
-  "giftboxDeleted": "GiftBox silindi"
+  "giftboxDeleted": "GiftBox silindi",
+  "birthDate": "Doğum tarihi",
+  "birthDateHint": "GG.AA.YYYY",
+  "birthDatePick": "Takvimden seç",
+  "birthDateInvalid": "Geçerli bir tarih gir",
+  "birthDateTooYoung": "GiftBox 18 yaş ve üzeri içindir",
+  "birthDateLocked": "Doğum tarihi bir kez girilir ve sonradan değiştirilemez",
+  "kvkkConsent": "Kişisel Verilerin Korunması Kanunu Aydınlatma Metni'ni okudum ve kabul ediyorum.",
+  "kvkkNotice": "Aydınlatma Metni",
+  "kvkkRequired": "Devam etmek için aydınlatma metnini kabul etmelisin"
 }

@@ -19,6 +19,7 @@ export function App() {
     const suffix = {
       privacy: t.privacy.title,
       terms: t.terms.title,
+      kvkk: t.kvkk.title,
       support: t.support.title,
     }[page];
     document.title = suffix ? `${suffix} — GiftBox` : t.meta.title;

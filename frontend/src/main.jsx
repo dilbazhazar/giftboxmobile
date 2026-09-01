@@ -18,6 +18,7 @@ const router = createBrowserRouter([
   { path: '/', element: <RedirectToLang to="" /> },
   { path: '/privacy', element: <RedirectToLang to="privacy" /> },
   { path: '/terms', element: <RedirectToLang to="terms" /> },
+  { path: '/kvkk', element: <RedirectToLang to="kvkk" /> },
   { path: '/support', element: <RedirectToLang to="support" /> },
   {
     path: '/:lang',
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: 'privacy', element: <Legal kind="privacy" /> },
       { path: 'terms', element: <Legal kind="terms" /> },
+      { path: 'kvkk', element: <Legal kind="kvkk" /> },
       { path: 'support', element: <Support /> },
       { path: '*', element: <NotFound /> },
     ],

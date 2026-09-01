@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/config/legal_links.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/legal_notice.dart';
 import '../../../core/utils/countries.dart';
@@ -16,6 +18,7 @@ import '../data/username_service.dart';
 import 'auth_controller.dart';
 import 'country_picker.dart';
 import '../domain/gender.dart';
+import 'birth_date_field.dart';
 import 'gender_choice.dart';
 import 'username_field.dart';
 
@@ -40,6 +43,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   Country _country = Countries.turkey;
   UsernameStatus _usernameStatus = UsernameStatus.idle;
   Gender? _gender;
+  final _birthController = TextEditingController();
+  bool _kvkk = false;
   bool _showValidation = false;
   bool _prefilled = false;
 
@@ -48,6 +53,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     _nameController.dispose();
     _usernameController.dispose();
     _phoneController.dispose();
+    _birthController.dispose();
     super.dispose();
   }
 
@@ -83,10 +89,35 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
 
   bool get _isNameValid => _nameController.text.trim().length >= 2;
 
+  DateTime? get _birthDate => BirthDateField.parse(_birthController.text);
+
+  /// Old enough, by the same arithmetic the server uses.
+  ///
+  /// Drawn here as well as there so nobody fills in a whole form and is
+  /// refused at the end — but the server is the one that decides, because a
+  /// client is a messenger.
+  bool get _isOldEnough {
+    final birth = _birthDate;
+    if (birth == null) return false;
+    return BirthDateField.ageOn(birth, DateTime.now()) >= _minimumAge;
+  }
+
+  static const _minimumAge = 18;
+
+  String? get _birthError {
+    if (!_showValidation) return null;
+    final l10n = AppLocalizations.of(context);
+    if (_birthDate == null) return l10n.birthDateInvalid;
+    if (!_isOldEnough) return l10n.birthDateTooYoung;
+    return null;
+  }
+
   bool get _canSubmit =>
       _isNameValid &&
       _isPhoneValid &&
       _gender != null &&
+      _isOldEnough &&
+      _kvkk &&
       _usernameStatus == UsernameStatus.available;
 
   Future<void> _pickCountry() async {
@@ -97,6 +128,32 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
         _showValidation = false;
       });
     }
+  }
+
+  /// The calendar, opened on a plausible year rather than on today.
+  ///
+  /// A date picker that starts in 2026 asks somebody born in 1988 to swipe
+  /// through four hundred months. It opens on the youngest date that is
+  /// allowed, which is also the boundary most people near it are aiming at.
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final newest = DateTime(now.year - _minimumAge, now.month, now.day);
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(now.year - 25, 1, 1),
+      firstDate: DateTime(1900),
+      lastDate: newest,
+      helpText: AppLocalizations.of(context).birthDate,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _birthController.text =
+          '${picked.day.toString().padLeft(2, '0')}.'
+          '${picked.month.toString().padLeft(2, '0')}.'
+          '${picked.year}';
+    });
   }
 
   Future<void> _submit() async {
@@ -113,6 +170,12 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
           // string is how "none" travels — the server reads it as absent.
           phoneNumber: _hasPhone ? '+${_country.dialCode}$_digits' : '',
           gender: _gender!,
+          // ISO on the wire. The dots are a Turkish reading of a date, not a
+          // format a server should have to parse.
+          birthDate:
+              '${_birthDate!.year.toString().padLeft(4, '0')}-'
+              '${_birthDate!.month.toString().padLeft(2, '0')}-'
+              '${_birthDate!.day.toString().padLeft(2, '0')}',
         );
   }
 
@@ -239,6 +302,36 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
 
                       const SizedBox(height: AppSpacing.xl),
 
+                      _FieldLabel(l10n.birthDate),
+                      BirthDateField(
+                        controller: _birthController,
+                        enabled: !busy,
+                        error: _birthError,
+                        onChanged: () {
+                          if (_showValidation) setState(() {});
+                        },
+                        onPick: _pickBirthDate,
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 13,
+                            color: palette.mutedText,
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              l10n.birthDateLocked,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: palette.mutedText),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+
                       _FieldLabel(l10n.gender),
                       GenderChoice(
                         value: _gender,
@@ -276,6 +369,16 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                           ).textTheme.bodySmall?.copyWith(color: palette.error),
                         ),
                       ],
+
+                      const SizedBox(height: AppSpacing.xl),
+                      _KvkkConsent(
+                        value: _kvkk,
+                        enabled: !busy,
+                        error: _showValidation && !_kvkk
+                            ? l10n.kvkkRequired
+                            : null,
+                        onChanged: (value) => setState(() => _kvkk = value),
+                      ),
 
                       if (auth.error != null) ...[
                         const SizedBox(height: AppSpacing.lg),
@@ -516,6 +619,135 @@ class _PhoneField extends StatelessWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// The KVKK notice, accepted deliberately.
+///
+/// A separate consent from the terms, because it is a separate thing under a
+/// separate law: Turkish data protection requires that people be *informed*
+/// about processing, and being informed is not the same as agreeing to a
+/// contract. Bundling the two into one sentence would make neither of them
+/// count.
+///
+/// Unticked by default, and the button above it will not fire until it is
+/// ticked — a pre-ticked box is not consent in any reading of the law that
+/// matters.
+class _KvkkConsent extends StatefulWidget {
+  const _KvkkConsent({
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+    this.error,
+  });
+
+  final bool value;
+  final bool enabled;
+  final ValueChanged<bool> onChanged;
+  final String? error;
+
+  @override
+  State<_KvkkConsent> createState() => _KvkkConsentState();
+}
+
+class _KvkkConsentState extends State<_KvkkConsent> {
+  final _notice = TapGestureRecognizer();
+
+  @override
+  void dispose() {
+    _notice.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    final locale = Localizations.localeOf(context);
+
+    _notice.onTap = () => LegalLinks.open(LegalLinks.kvkk(locale));
+
+    final base = Theme.of(
+      context,
+    ).textTheme.bodySmall!.copyWith(color: palette.mutedText);
+
+    final link = base.copyWith(
+      color: palette.primary,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+      decorationColor: palette.primary,
+    );
+
+    // The document's name is found inside the sentence rather than
+    // concatenated around it, so Turkish and English word order both work.
+    final sentence = l10n.kvkkConsent;
+    final name = l10n.kvkkNotice;
+    final at = sentence.indexOf(name);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 26,
+              height: 26,
+              child: Checkbox(
+                value: widget.value,
+                onChanged: widget.enabled
+                    ? (v) => widget.onChanged(v ?? false)
+                    : null,
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              // Tapping the words toggles the box; tapping the document's
+              // name opens it. Anything else asks people to hit a 26-point
+              // square.
+              child: GestureDetector(
+                onTap: widget.enabled
+                    ? () => widget.onChanged(!widget.value)
+                    : null,
+                behavior: HitTestBehavior.opaque,
+                child: Text.rich(
+                  TextSpan(
+                    children: at < 0
+                        ? [TextSpan(text: sentence, style: base)]
+                        : [
+                            TextSpan(
+                              text: sentence.substring(0, at),
+                              style: base,
+                            ),
+                            TextSpan(
+                              text: name,
+                              style: link,
+                              recognizer: _notice,
+                            ),
+                            TextSpan(
+                              text: sentence.substring(at + name.length),
+                              style: base,
+                            ),
+                          ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (widget.error != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            widget.error!,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: palette.error),
+          ),
+        ],
       ],
     );
   }

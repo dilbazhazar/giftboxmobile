@@ -2929,6 +2929,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'GiftBox silindi'**
   String get giftboxDeleted;
+
+  /// No description provided for @birthDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğum tarihi'**
+  String get birthDate;
+
+  /// No description provided for @birthDateHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'GG.AA.YYYY'**
+  String get birthDateHint;
+
+  /// No description provided for @birthDatePick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takvimden seç'**
+  String get birthDatePick;
+
+  /// No description provided for @birthDateInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir tarih gir'**
+  String get birthDateInvalid;
+
+  /// No description provided for @birthDateTooYoung.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftBox 18 yaş ve üzeri içindir'**
+  String get birthDateTooYoung;
+
+  /// No description provided for @birthDateLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğum tarihi bir kez girilir ve sonradan değiştirilemez'**
+  String get birthDateLocked;
+
+  /// No description provided for @kvkkConsent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişisel Verilerin Korunması Kanunu Aydınlatma Metni\'ni okudum ve kabul ediyorum.'**
+  String get kvkkConsent;
+
+  /// No description provided for @kvkkNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aydınlatma Metni'**
+  String get kvkkNotice;
+
+  /// No description provided for @kvkkRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam etmek için aydınlatma metnini kabul etmelisin'**
+  String get kvkkRequired;
 }
 
 class _AppLocalizationsDelegate

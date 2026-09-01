@@ -23,6 +23,14 @@ abstract final class LegalLinks {
   static Uri support(Locale locale) =>
       Uri.parse('$_site/${_lang(locale)}/support');
 
+  /// The Turkish data-protection notice (KVKK aydınlatma metni).
+  ///
+  /// Its own document rather than a section of the privacy policy, because
+  /// Turkish law treats being *informed* about processing as a separate act
+  /// from agreeing to terms — and the consent box at registration has to
+  /// point at something a reader can hold up on its own.
+  static Uri kvkk(Locale locale) => Uri.parse('$_site/${_lang(locale)}/kvkk');
+
   /// In the browser rather than a WebView: the store guidelines are happier
   /// with it, and the reader gets their browser's font size and translate.
   static Future<void> open(Uri uri) =>

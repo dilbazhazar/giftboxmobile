@@ -1590,4 +1590,34 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get giftboxDeleted => 'GiftBox silindi';
+
+  @override
+  String get birthDate => 'Doğum tarihi';
+
+  @override
+  String get birthDateHint => 'GG.AA.YYYY';
+
+  @override
+  String get birthDatePick => 'Takvimden seç';
+
+  @override
+  String get birthDateInvalid => 'Geçerli bir tarih gir';
+
+  @override
+  String get birthDateTooYoung => 'GiftBox 18 yaş ve üzeri içindir';
+
+  @override
+  String get birthDateLocked =>
+      'Doğum tarihi bir kez girilir ve sonradan değiştirilemez';
+
+  @override
+  String get kvkkConsent =>
+      'Kişisel Verilerin Korunması Kanunu Aydınlatma Metni\'ni okudum ve kabul ediyorum.';
+
+  @override
+  String get kvkkNotice => 'Aydınlatma Metni';
+
+  @override
+  String get kvkkRequired =>
+      'Devam etmek için aydınlatma metnini kabul etmelisin';
 }

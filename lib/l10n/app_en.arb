@@ -783,5 +783,14 @@
   "phoneNumberOptional": "Phone number (optional)",
   "deleteGiftboxTitle": "Delete this GiftBox?",
   "deleteGiftboxBody": "It is removed from the map and your profile for good. This cannot be undone.",
-  "giftboxDeleted": "GiftBox deleted"
+  "giftboxDeleted": "GiftBox deleted",
+  "birthDate": "Date of birth",
+  "birthDateHint": "DD.MM.YYYY",
+  "birthDatePick": "Pick from calendar",
+  "birthDateInvalid": "Enter a valid date",
+  "birthDateTooYoung": "GiftBox is for people aged 18 and over",
+  "birthDateLocked": "Entered once, and not editable afterwards",
+  "kvkkConsent": "I have read and accept the Personal Data Protection Notice.",
+  "kvkkNotice": "Personal Data Protection Notice",
+  "kvkkRequired": "You must accept the notice to continue"
 }

@@ -56,6 +56,9 @@ public static class ErrorCodes
     public const string GenderAlreadySet = "GENDER_ALREADY_SET";
     public const string GenderRequired = "GENDER_REQUIRED";
 
+    public const string BirthDateInvalid = "BIRTHDATE_INVALID";
+    public const string BirthDateTooYoung = "BIRTHDATE_TOO_YOUNG";
+
     public const string GiftCoinsInsufficient = "GIFTCOINS_INSUFFICIENT";
 
     // One code for every way a receipt can fail to verify, on purpose: a

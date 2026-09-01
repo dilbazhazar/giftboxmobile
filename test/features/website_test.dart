@@ -22,6 +22,7 @@ void main() {
           LegalLinks.terms(locale),
           LegalLinks.privacy(locale),
           LegalLinks.support(locale),
+          LegalLinks.kvkk(locale),
         ]) {
           expect(uri.host, 'dropgiftbox.com');
           expect(uri.scheme, 'https');
@@ -83,14 +84,21 @@ void main() {
       final tr = _read('frontend/src/i18n/tr.js');
       final en = _read('frontend/src/i18n/en.js');
 
-      for (final doc in ['privacy', 'terms']) {
+      for (final doc in ['privacy', 'terms', 'kvkk']) {
         expect(
           sections(tr, doc),
           sections(en, doc),
           reason: '$doc has untranslated sections',
         );
-        expect(sections(tr, doc), greaterThanOrEqualTo(12));
       }
+      expect(sections(tr, 'privacy'), greaterThanOrEqualTo(12));
+      expect(sections(tr, 'terms'), greaterThanOrEqualTo(12));
+
+      // The KVKK notice is shorter than the policy because the law tells it
+      // what to contain: who the controller is, what is processed, why, on
+      // what legal basis, who it goes to, how it was collected, how long it
+      // is kept, and the rights under article 11. Nine sections is that list.
+      expect(sections(tr, 'kvkk'), greaterThanOrEqualTo(9));
     });
 
     test('the terms forbid everything the app can report', () {
@@ -132,6 +140,39 @@ void main() {
       expect(tr, contains('kullanıcısı olmanız gerekmez'));
     });
 
+    test('the KVKK notice contains what the law says it must', () {
+      // Article 10 lists what an aydınlatma metni has to tell a person, and a
+      // notice missing one of them is not a notice. These phrases are the
+      // Turkish names of those items — a rewrite that drops one fails here
+      // rather than in front of the Kurul.
+      final tr = _read('frontend/src/i18n/tr.js');
+      final kvkk = tr.substring(
+        tr.indexOf('kvkk: {'),
+        tr.indexOf('privacy: {'),
+      );
+
+      for (final phrase in [
+        'Veri sorumlusu',
+        'İşleme amaçları',
+        'Hukuki sebep',
+        'aktarıldığı',
+        'Toplama yöntemi',
+        'Saklama süresi',
+        'm.11',
+        'Kişisel Verileri Koruma Kurulu',
+      ]) {
+        expect(
+          kvkk,
+          contains(phrase),
+          reason: 'the notice never mentions "$phrase"',
+        );
+      }
+
+      // The age gate is a processing purpose, so it belongs in the notice
+      // that explains why a birthday is collected at all.
+      expect(kvkk, contains('18 yaş'));
+    });
+
     test('the addresses are the config\'s, not hand-typed copies', () {
       // The dictionaries carry {legalEmail}/{supportEmail} placeholders and
       // the renderer substitutes from config.js — so a mailbox change is one
@@ -167,6 +208,30 @@ void main() {
         'lib/features/auth/presentation/complete_profile_screen.dart',
       ]) {
         expect(_read(screen), contains('LegalNotice()'));
+      }
+    });
+
+    test('the KVKK box points at the published notice', () {
+      // The checkbox at registration is the one consent that is refused
+      // rather than assumed, so the document behind it has to be a document:
+      // linked from the screen, routed by the site, and named in a sentence
+      // the widget can find the name inside.
+      final screen = _read(
+        'lib/features/auth/presentation/complete_profile_screen.dart',
+      );
+      expect(screen, contains('LegalLinks.kvkk(locale)'));
+      expect(screen, contains('TapGestureRecognizer'));
+
+      // Unticked by default and blocking. A pre-ticked box is not consent
+      // under KVKK, and a box that does not block is not a condition.
+      expect(screen, contains('bool _kvkk = false;'));
+      expect(screen, contains('_kvkk &&'));
+
+      for (final arb in ['lib/l10n/app_tr.arb', 'lib/l10n/app_en.arb']) {
+        final source = _read(arb);
+        String value(String key) =>
+            RegExp('"$key": "([^"]*)"').firstMatch(source)!.group(1)!;
+        expect(value('kvkkConsent'), contains(value('kvkkNotice')));
       }
     });
 

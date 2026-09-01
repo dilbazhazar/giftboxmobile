@@ -20,6 +20,7 @@ export function Footer() {
           <h4>{t.footer.legal}</h4>
           <Link to={`/${lang}/privacy`}>{t.nav.privacy}</Link>
           <Link to={`/${lang}/terms`}>{t.nav.terms}</Link>
+          <Link to={`/${lang}/kvkk`}>{t.nav.kvkk}</Link>
           <Link to={`/${lang}/support`}>{t.nav.support}</Link>
         </div>
 

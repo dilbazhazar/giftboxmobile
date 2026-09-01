@@ -238,6 +238,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                   label: l10n.phoneNumber,
                   value: user.phoneNumber ?? '—',
                 ),
+                if (user.birthDate != null)
+                  _ReadOnlyRow(
+                    icon: Icons.cake_outlined,
+                    label: l10n.birthDate,
+                    value: _formatBirthDate(user.birthDate!),
+                  ),
               ],
             ),
 
@@ -260,6 +266,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
     );
   }
 }
+
+/// The same reading the registration field produced: day, month, year.
+String _formatBirthDate(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}.'
+    '${date.month.toString().padLeft(2, '0')}.'
+    '${date.year}';
 
 class _Label extends StatelessWidget {
   const _Label(this.text);

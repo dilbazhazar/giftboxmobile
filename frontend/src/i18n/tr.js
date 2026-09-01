@@ -21,6 +21,7 @@ export const tr = {
     how: 'Nasıl Çalışır',
     privacy: 'Gizlilik',
     terms: 'Kullanım Koşulları',
+    kvkk: 'KVKK',
     support: 'Destek',
   },
 
@@ -138,6 +139,82 @@ export const tr = {
     copyrightTitle: 'Telif hakkı bildirimi',
     copyrightBody:
       'GiftBox’ta size ait bir eserin izinsiz paylaşıldığını düşünüyorsanız — uygulama kullanıcısı olmanız gerekmez — aşağıdaki adrese şunları içeren bir bildirim gönderin: (1) eserin tanımı ve size ait olduğuna dair beyan, (2) ihlal eden içeriğin uygulama içindeki konumu ya da ekran görüntüsü, (3) iletişim bilgileriniz, (4) bildirimin doğruluğuna dair iyi niyet beyanı. İncelemeyi tamamlayınca sonucu size bildiririz; haklı bildirimlerde içerik kaldırılır ve tekrarlayan ihlalcilerin hesapları kapatılır.',
+  },
+
+  kvkk: {
+    title: 'KVKK Aydınlatma Metni',
+    intro:
+      '6698 sayılı Kişisel Verilerin Korunması Kanunu\'nun 10. maddesi uyarınca, GiftBox uygulamasını kullanırken kişisel verilerinizin nasıl işlendiğini bu metinle bildiririz. Bu metin sizi bilgilendirir; hizmeti kullanmak için kabul ettiğiniz sözleşme ayrıca Kullanım Koşulları\'dır.',
+    sections: [
+      {
+        h: '1. Veri sorumlusunun kimliği',
+        ps: [
+          'Veri sorumlusu {company} ({location}) olup GiftBox mobil uygulamasını işletmektedir. Bu metinde geçen tüm başvurular için: {legalEmail}',
+        ],
+      },
+      {
+        h: '2. İşlenen kişisel veriler',
+        ps: [
+          'Kimlik verisi — görünen adınız, kullanıcı adınız, doğum tarihiniz ve cinsiyet seçiminiz.',
+          'İletişim verisi — e-posta adresiniz ve, vermeyi seçerseniz, telefon numaranız. Telefon numarası zorunlu değildir.',
+          'Konum verisi — uygulama açıkken cihazınızın konumu; bir GiftBox bıraktığınızda bırakıldığı koordinatlar ve şehir adı.',
+          'Görsel veri — paylaştığınız fotoğraflar ve profil fotoğrafınız.',
+          'İşlem güvenliği verisi — IP adresi, cihaz dili, anlık bildirim jetonu ve oturum kayıtları.',
+          'Müşteri işlem verisi — uygulama içi satın alma kayıtları, GiftCoin bakiye hareketleri ve açtığınız GiftBox bilgileri.',
+        ],
+      },
+      {
+        h: '3. İşleme amaçları',
+        ps: [
+          'Hizmetin sunulması ve sözleşmenin ifası: haritada yakındaki GiftBox\'ları göstermek, Keşfet\'te uzak şehirlerin kutularını sunmak, mesajları iletmek ve bakiyenizi tutmak.',
+          'Yaş sınırının uygulanması: uygulama 18 yaş ve üzeri içindir ve doğum tarihi yalnızca bu sınırı denetlemek için alınır.',
+          'Güvenlik ve moderasyon: bildirilen içerikleri incelemek, kural ihlallerinde hesabı kısıtlamak ve kötüye kullanımı önlemek.',
+          'Hukuki yükümlülüklerin yerine getirilmesi ve talep hâlinde yetkili makamlara bilgi verilmesi.',
+        ],
+      },
+      {
+        h: '4. Hukuki sebepler',
+        ps: [
+          'Sözleşmenin kurulması ve ifası — KVKK m.5/2-c. Hesabınızın çalışması için gereken verilerin tamamı bu sebebe dayanır.',
+          'Hukuki yükümlülük — KVKK m.5/2-ç. Mali mevzuatın gerektirdiği satın alma kayıtları ve yasal saklama süreleri.',
+          'Meşru menfaat — KVKK m.5/2-f. Güvenlik, moderasyon ve kötüye kullanımın önlenmesi.',
+          'Açık rıza — KVKK m.5/1. Yalnızca zorunlu olmayan işlemler için alınır; kişiselleştirilmiş reklam gösterimi uygulama içinde ayrıca sorulur ve dilediğiniz an geri alınabilir.',
+        ],
+      },
+      {
+        h: '5. Verilerin aktarıldığı taraflar',
+        ps: [
+          'Barındırma sağlayıcımız, Cloudflare (trafik ve görsel dağıtımı), Google Firebase (yalnızca anlık bildirim), Apple (uygulama içi satın alma) ve rıza vermeniz hâlinde reklam gösterimi için Google AdMob.',
+          'Bu aktarımlar hizmetin sunulabilmesi için zorunludur ve KVKK m.8 ile m.9 çerçevesinde yapılır. Bunların dışında hiçbir üçüncü tarafla veri paylaşılmaz; verileriniz satılmaz.',
+        ],
+      },
+      {
+        h: '6. Toplama yöntemi',
+        ps: [
+          'Veriler, uygulamayı kullandığınız sırada elektronik ortamda, doğrudan sizden ve cihazınızdan otomatik ve kısmen otomatik yollarla toplanır.',
+        ],
+      },
+      {
+        h: '7. Saklama süresi',
+        ps: [
+          'Kişisel verileriniz hesabınız açık kaldığı sürece saklanır. Hesabınızı sildiğinizde profiliniz, içerikleriniz ve oturumlarınız kalıcı olarak kaldırılır; kimlik ve iletişim verileriniz anonim hâle getirilir.',
+          'Sunucu erişim kayıtları en fazla 90 gün, satın alma kayıtları mali mevzuatın öngördüğü süre boyunca tutulur.',
+        ],
+      },
+      {
+        h: '8. KVKK m.11 kapsamındaki haklarınız',
+        ps: [
+          'Kişisel verilerinizin işlenip işlenmediğini öğrenme; işlenmişse buna ilişkin bilgi talep etme; işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme; yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme; eksik veya yanlış işlenmişse düzeltilmesini isteme; silinmesini veya yok edilmesini isteme; bu işlemlerin aktarıldığı üçüncü kişilere bildirilmesini isteme; münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonuç çıkmasına itiraz etme; kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.',
+          'Başvurularınızı {legalEmail} adresine iletebilirsiniz. Talebiniz en geç 30 gün içinde sonuçlandırılır. Sonuçtan memnun kalmazsanız Kişisel Verileri Koruma Kurulu\'na şikâyette bulunabilirsiniz.',
+        ],
+      },
+      {
+        h: '9. Değişiklikler',
+        ps: [
+          'Bu metinde yapılacak önemli değişiklikler yürürlüğe girmeden önce uygulama içinden veya bu sayfadan duyurulur. Sayfanın üstündeki tarih son değişikliğin tarihidir.',
+        ],
+      },
+    ],
   },
 
   privacy: {

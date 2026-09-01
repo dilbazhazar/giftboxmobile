@@ -133,6 +133,28 @@ public class User
     /// </summary>
     public Gender? Gender { get; set; }
 
+    /// <summary>
+    /// The date given at registration. Not editable, and not asked twice.
+    /// </summary>
+    /// <remarks>
+    /// It exists to keep the app to the audience it is rated for. Discover
+    /// deals strangers to each other across a country and the map puts people
+    /// within walking distance of a photograph; both stores read that as an
+    /// adult product, and an age rating nobody is asked about is a rating that
+    /// cannot be enforced.
+    /// <para>
+    /// A date rather than an age, because an age is only true for a year. The
+    /// check runs at registration and the number it produces stays correct
+    /// for ever afterwards without anybody rewriting a row.
+    /// </para>
+    /// <para>
+    /// Nullable because accounts existed before the question did. Their
+    /// birthdays are unknown and will stay unknown — backfilling a guess is
+    /// worse than admitting the gap.
+    /// </para>
+    /// </remarks>
+    public DateOnly? BirthDate { get; set; }
+
     /// <summary>GiftCoins held.</summary>
     /// <remarks>
     /// The running balance, and every change to it is also a row in

@@ -1589,4 +1589,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giftboxDeleted => 'GiftBox deleted';
+
+  @override
+  String get birthDate => 'Date of birth';
+
+  @override
+  String get birthDateHint => 'DD.MM.YYYY';
+
+  @override
+  String get birthDatePick => 'Pick from calendar';
+
+  @override
+  String get birthDateInvalid => 'Enter a valid date';
+
+  @override
+  String get birthDateTooYoung => 'GiftBox is for people aged 18 and over';
+
+  @override
+  String get birthDateLocked => 'Entered once, and not editable afterwards';
+
+  @override
+  String get kvkkConsent =>
+      'I have read and accept the Personal Data Protection Notice.';
+
+  @override
+  String get kvkkNotice => 'Personal Data Protection Notice';
+
+  @override
+  String get kvkkRequired => 'You must accept the notice to continue';
 }

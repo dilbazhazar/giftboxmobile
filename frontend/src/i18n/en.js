@@ -18,6 +18,7 @@ export const en = {
     how: 'How It Works',
     privacy: 'Privacy',
     terms: 'Terms of Use',
+    kvkk: 'KVKK',
     support: 'Support',
   },
 
@@ -135,6 +136,82 @@ export const en = {
     copyrightTitle: 'Copyright notices',
     copyrightBody:
       'If you believe a work of yours is being shared on GiftBox without permission — you do not need to be a user — send a notice to the address below containing: (1) a description of the work and a statement that it is yours, (2) where the infringing content appears in the app, or a screenshot, (3) your contact details, (4) a good-faith statement that the notice is accurate. We will review it, tell you the outcome, take down content on valid notices, and close the accounts of repeat infringers.',
+  },
+
+  kvkk: {
+    title: 'Personal Data Protection Notice',
+    intro:
+      'This notice is given under article 10 of the Turkish Personal Data Protection Law (KVKK) and explains how your personal data is processed when you use GiftBox. It informs you; the agreement you accept in order to use the service is the Terms of Use, separately.',
+    sections: [
+      {
+        h: '1. Who the controller is',
+        ps: [
+          'The data controller is {company} ({location}), which operates the GiftBox mobile app. For anything in this notice: {legalEmail}',
+        ],
+      },
+      {
+        h: '2. What is processed',
+        ps: [
+          'Identity — your display name, username, date of birth and gender.',
+          'Contact — your email address and, if you choose to give one, a phone number. The phone number is optional.',
+          'Location — your device location while the app is open, and the coordinates and city a GiftBox was dropped at.',
+          'Images — the photos you share and your profile picture.',
+          'Security — IP address, device language, push notification token and session records.',
+          'Transactions — in-app purchase records, GiftCoin balance movements, and which GiftBoxes you opened.',
+        ],
+      },
+      {
+        h: '3. Why',
+        ps: [
+          'To provide the service and perform the contract: showing nearby GiftBoxes, dealing distant ones in Discover, delivering messages and keeping your balance.',
+          'To enforce the age limit: GiftBox is for people aged 18 and over, and the date of birth is collected only to check that.',
+          'Safety and moderation: reviewing reported content, restricting accounts that break the rules and preventing abuse.',
+          'To meet legal obligations and to answer lawful requests from authorities.',
+        ],
+      },
+      {
+        h: '4. Legal bases',
+        ps: [
+          'Performance of the contract — KVKK art. 5/2-c. Everything required for your account to work rests on this.',
+          'Legal obligation — KVKK art. 5/2-ç. Purchase records and statutory retention periods.',
+          'Legitimate interest — KVKK art. 5/2-f. Security, moderation and abuse prevention.',
+          'Explicit consent — KVKK art. 5/1. Only for what is not necessary; personalised advertising is asked for separately in the app and can be withdrawn at any time.',
+        ],
+      },
+      {
+        h: '5. Who it is shared with',
+        ps: [
+          'Our hosting provider, Cloudflare (traffic and image delivery), Google Firebase (push notifications only), Apple (in-app purchases), and Google AdMob where you have consented to advertising.',
+          'These transfers are necessary to provide the service and are made under KVKK articles 8 and 9. Nothing is shared beyond them, and your data is never sold.',
+        ],
+      },
+      {
+        h: '6. How it is collected',
+        ps: [
+          'Electronically, while you use the app, directly from you and from your device, by automated and partly automated means.',
+        ],
+      },
+      {
+        h: '7. How long it is kept',
+        ps: [
+          'For as long as your account exists. When you delete your account your profile, content and sessions are permanently removed and your identity and contact data are anonymised.',
+          'Server access logs are kept for at most 90 days; purchase records for as long as financial regulations require.',
+        ],
+      },
+      {
+        h: '8. Your rights under KVKK article 11',
+        ps: [
+          'To learn whether your data is processed and to ask for information about it; to learn the purpose and whether it is used accordingly; to know the third parties it has been transferred to at home or abroad; to have it corrected if incomplete or wrong; to have it erased or destroyed; to have those actions notified to the third parties it was transferred to; to object to a result produced solely by automated analysis; and to claim compensation for damage caused by unlawful processing.',
+          'Write to {legalEmail}. Requests are answered within 30 days. If you are not satisfied you may complain to the Turkish Data Protection Authority.',
+        ],
+      },
+      {
+        h: '9. Changes',
+        ps: [
+          'Material changes are announced in the app or on this page before they take effect. The date at the top is the date of the last change.',
+        ],
+      },
+    ],
   },
 
   privacy: {
