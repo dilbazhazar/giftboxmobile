@@ -53,11 +53,22 @@ Include of non-modular header inside framework module
 'google_mobile_ads.FLTAd_Internal'
 ```
 
-So `post_install` sets
-`CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES` — on the **Pods
-project only**. Runner is a target in a different project and keeps the check;
-our own headers have no non-modular includes to allow. The flag changes what
-the compiler is willing to read, not what the app does.
+`CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES` is set in two
+places, and both are needed:
+
+- `ios/Podfile`, in `post_install`, for every target in the Pods project.
+- `ios/Runner.xcodeproj/project.pbxproj`, on Runner's **Debug, Release and
+  Profile** configurations.
+
+The second is the one that actually fixed it. A module is built in the context
+of whoever imports it, and what imports `google_mobile_ads` is
+`GeneratedPluginRegistrant.m` in Runner — a target in a different project,
+which a Podfile cannot reach. Setting it on the pods alone changed nothing,
+and the build failed again with exactly the same two errors.
+
+The flag says nothing about our own headers, which have no non-modular
+includes to allow. It changes what the compiler is willing to read, not what
+the app does, and it is invisible to App Store review.
 
 The app id is written down three times — [ad_ids.dart](../lib/features/ads/data/ad_ids.dart),
 `AndroidManifest.xml` and `Info.plist` — because the SDK reads it from the

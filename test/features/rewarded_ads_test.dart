@@ -231,16 +231,23 @@ void main() {
         reason: 'without it the iOS archive does not build',
       );
 
-      // On the Pods project only. Runner is a target in another project and
-      // keeps the check, because our own headers have nothing to relax.
       final relax = podfile.indexOf('CLANG_ALLOW_NON_MODULAR');
       final pods = podfile.indexOf('installer.pods_project.targets');
       expect(pods, greaterThan(-1));
       expect(relax, greaterThan(pods));
+
+      // And on Runner as well, which is the part that actually fixed it. A
+      // module is built in the context of whoever imports it, and what
+      // imports google_mobile_ads is GeneratedPluginRegistrant.m in Runner —
+      // a target in a different project, which the Podfile cannot reach.
+      // Setting it on the pods alone changed nothing, twice.
+      final project = _read('ios/Runner.xcodeproj/project.pbxproj');
       expect(
-        podfile,
-        isNot(contains('user_project')),
-        reason: 'the app target should not be relaxed for a plugin’s header',
+        'CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;'
+            .allMatches(project)
+            .length,
+        3,
+        reason: 'Debug, Release and Profile all archive, so all three need it',
       );
     });
 

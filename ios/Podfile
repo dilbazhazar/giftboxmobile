@@ -51,11 +51,16 @@ post_install do |installer|
       #   Include of non-modular header inside framework module
       #   'google_mobile_ads.FLTAd_Internal'
       #
-      # Relaxed here, on the Pods project only. Runner is a target in a
-      # different project and keeps the check: this says nothing about our own
-      # headers, which have no non-modular includes to allow. It is the fix
-      # Google's own plugin issues point at, and it changes what the compiler
-      # is willing to read, not what the app does.
+      # Setting it here is necessary but not sufficient: the module is built
+      # in the context of whoever imports it, and what imports google_mobile_ads
+      # is GeneratedPluginRegistrant.m in Runner — a target in a different
+      # project, which is why the same flag is also set on Runner's three
+      # configurations in project.pbxproj. Setting it only here changed
+      # nothing, which is how that was learned.
+      #
+      # It says nothing about our own headers, which have no non-modular
+      # includes to allow. It changes what the compiler is willing to read,
+      # not what the app does.
       config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
     end
   end
