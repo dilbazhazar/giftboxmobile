@@ -466,4 +466,57 @@ void main() {
       }
     });
   });
+
+  group('what Apple scans for before a human sees it', () {
+    test('the app declares tracking in a privacy manifest', () {
+      // Required of any app that links its data with another company's for
+      // targeted advertising, which the rewarded advert does. Without it the
+      // upload is accepted and an ITMS notice arrives afterwards, which is
+      // the worst moment to find out.
+      final manifest = File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
+
+      expect(manifest, contains('NSPrivacyTracking'));
+      expect(manifest, contains('NSPrivacyCollectedDataTypeDeviceID'));
+      expect(manifest, contains('NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising'));
+
+      // Required-reason APIs. Every plugin declares its own; this is the app
+      // target's own use.
+      expect(manifest, contains('NSPrivacyAccessedAPICategoryUserDefaults'));
+      expect(manifest, contains('CA92.1'));
+    });
+
+    test('the manifest is actually copied into the bundle', () {
+      // A file sitting in ios/Runner is a file Xcode ignores. It has to be
+      // referenced, grouped and listed in the resources phase — three
+      // entries, and the failure mode of missing the third is a manifest
+      // that exists in the repository and not in the app.
+      final project = File(
+        'ios/Runner.xcodeproj/project.pbxproj',
+      ).readAsStringSync();
+
+      expect(project, contains('PrivacyInfo.xcprivacy */ = {isa = PBXFileReference'));
+      expect(project, contains('PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile'));
+      expect(project, contains('PrivacyInfo.xcprivacy in Resources */,'));
+    });
+
+    test('nothing asks for a permission it does not use', () {
+      // Apple rejects a usage description for a permission the app never
+      // requests, and crashes on a permission requested without one.
+      final plist = File('ios/Runner/Info.plist').readAsStringSync();
+      final camera = File(
+        'lib/features/media/presentation/camera_screen.dart',
+      ).readAsStringSync();
+
+      // The camera is opened without audio, so there is no microphone
+      // permission to describe — and describing one we never ask for is its
+      // own rejection.
+      expect(camera, contains('enableAudio: false'));
+      expect(plist, isNot(contains('NSMicrophoneUsageDescription')));
+
+      // Foreground location only: no "Always" string, no background mode.
+      expect(plist, contains('NSLocationWhenInUseUsageDescription'));
+      expect(plist, isNot(contains('NSLocationAlwaysUsageDescription')));
+      expect(plist, isNot(contains('<string>location</string>')));
+    });
+  });
 }

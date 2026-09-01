@@ -18,10 +18,27 @@ at their exact location; anyone who comes within 1 km can open them. Boxes
 expire after 24 hours.
 
 SIGNING IN
-Sign in with Apple is fully supported — please use it if you prefer. No demo
-account is needed: any Apple ID creates a working account in seconds. The only
-required fields are a display name, a username and a one-time gender choice.
-A phone number field exists but is optional and can be left empty.
+Sign in with Apple is fully supported — please use it, and no demo account is
+needed: any Apple ID creates a working account in about thirty seconds. Apple's
+private relay address works; we never email the address for any other reason.
+
+Registration asks for a display name, a username, a date of birth, a one-time
+gender choice, and a tick confirming the Turkish data-protection notice. The
+phone number field is optional and can be left empty.
+
+AGE (Guideline 1.1.4 / 5.1.1)
+GiftBox is 18+ and enforces it. The date of birth is checked on the server, not
+only in the app, and anyone under eighteen is refused an account. The date is
+shown in the profile afterwards and cannot be edited there. Our age rating is
+set accordingly.
+
+ADVERTISING
+There are no banners and no interstitials. The only advert in the app is a
+rewarded video the person starts themselves, from the daily reward screen, five
+times a day at most. Google's consent form runs where it is required, and App
+Tracking Transparency is requested before the identifier is ever read. Refusing
+either still plays the advert and still pays the reward — the advert is simply
+chosen without knowing anything about the viewer.
 
 SEEING CONTENT (important)
 The map only shows Giftboxes near you, so what you see depends on location:
@@ -121,8 +138,25 @@ olmalı.
 
 ## Hâlâ açık olan
 
-**Yaş kapısı yok.** `STORE_LAYER.md` 17+ beyan ediyor ama uygulama hiçbir
-yerde doğum tarihi sormuyor. Karşı cinsi dağıtan Keşfet filtresi ve
-yabancılarla birebir mesajlaşma, Apple'ın gözünde flört-yakını okunabilir; o
-durumda 17+ beyanı, uygulanamayan bir beyandır. Karar verilmeden gönderim
-yapılabilir, ama sorulursa cevabın hazır olması gerekir.
+**Posta kutuları yok.** `support@dropgiftbox.com` ve `legal@dropgiftbox.com`
+yayınlanmış hukuki metinlerde ve bu notta yazılı, ama açılmış değil:
+dropgiftbox.com'un MX kaydı `mx.turkticaret.net`'i gösteriyor ve orada bu iki
+kutu tanımlı değil. Apple destek adresine yazabilir, KVKK metni başvuruları o
+adrese yönlendiriyor. **Gönderimden önce açılması gereken tek şey budur.**
+
+**Ekran görüntüleri ve mağaza metinleri** App Store Connect'te girilmedi.
+
+**App Privacy anketi** reklam kalemlerini içermeli — `PrivacyInfo.xcprivacy`
+ile birebir aynı olacak şekilde; tablo `docs/ADS.md` içinde.
+
+**SKAdNetworkItems** Info.plist'te yok. Reddedilme sebebi değil; reklam
+ilişkilendirmesini ve dolayısıyla geliri etkiler. Google'ın güncel listesi
+alınıp eklenebilir.
+
+---
+
+## Yaş kapısı — kapandı
+
+Doğum tarihi kayıt sırasında soruluyor, 18 yaş sınırı sunucuda uygulanıyor ve
+tarih profilde değiştirilemez halde duruyor. `STORE_LAYER.md`'deki beyan artık
+uygulanabilir bir beyan.
