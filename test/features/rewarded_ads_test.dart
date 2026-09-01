@@ -175,6 +175,52 @@ void main() {
     });
   });
 
+  group('one way of installing an iOS plugin, on every machine', () {
+    test('Swift Package Manager is pinned off in the pubspec', () {
+      // Plugins are installed by SPM or by CocoaPods, chosen per plugin: one
+      // that ships a Package.swift is handled by SPM and left out of the
+      // Podfile entirely. That is fine until a plugin which is not SPM-ready
+      // depends on one that is *by pod name* — then it asks CocoaPods for a
+      // pod nobody declared, and the iOS build dies at `pod install` with
+      //
+      //   Unable to find a specification for `webview_flutter_wkwebview`
+      //   depended upon by `google_mobile_ads`
+      //
+      // which is exactly what happened. A Windows machine turns SPM off by
+      // itself because it cannot build for iOS, so this could only ever fail
+      // on a macOS runner — the pin is what makes the two agree.
+      final pubspec = _read('pubspec.yaml');
+      expect(
+        pubspec,
+        contains('enable-swift-package-manager: false'),
+        reason: 'CI and the developer machine must install plugins the same '
+            'way, or the difference is only found by a failed build',
+      );
+
+      // Under `flutter: config:`, which is the key FlutterFeaturesConfig
+      // reads. The older top-level spelling is refused by the manifest.
+      final flutterSection = pubspec.substring(pubspec.indexOf('\nflutter:'));
+      expect(flutterSection, contains('  config:'));
+      expect(
+        pubspec,
+        isNot(contains('disable-swift-package-manager')),
+        reason: 'that spelling has moved and is now a manifest error',
+      );
+    });
+
+    test('the ad plugin is new enough to ship both integrations', () {
+      // 5.x had no Package.swift at all, which is the half of the mismatch
+      // that could not be fixed by configuration. 9.x ships both a podspec
+      // and a Package.swift, so it works whichever way the pin is set — and
+      // it carries Google Mobile Ads SDK 13, where 11 is being retired.
+      final pubspec = _read('pubspec.yaml');
+      final version = RegExp(r'google_mobile_ads:\s*\^(\d+)\.')
+          .firstMatch(pubspec)!
+          .group(1)!;
+      expect(int.parse(version), greaterThanOrEqualTo(9));
+    });
+  });
+
   group('the phone is not the witness', () {
     test('the view id rides into Google’s callback', () {
       // custom_data is what lets a signed confirmation name the view it is

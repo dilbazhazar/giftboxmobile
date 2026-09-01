@@ -81,7 +81,7 @@ dependencies:
   #
   # The package brings Google's User Messaging Platform with it, which is what
   # collects the GDPR/consent answer the ad request needs. See docs/ADS.md.
-  google_mobile_ads: ^5.2.0
+  google_mobile_ads: ^9.1.0
   # iOS asks its own question before an ad can be personalised — App Tracking
   # Transparency — and the store rejects an app that requests the identifier
   # without it.
@@ -120,6 +120,25 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.3
 
 flutter:
+  # Every iOS plugin is installed by CocoaPods, on every machine.
+  #
+  # Not a preference. Swift Package Manager and CocoaPods are chosen per
+  # plugin: a plugin that ships a Package.swift is handled by SPM and left out
+  # of the Podfile entirely. That is fine until one plugin is SPM-ready and
+  # another, which depends on it *by pod name*, is not — and then the second
+  # one asks CocoaPods for a pod that was never declared. That is what broke
+  # the iOS build:
+  #
+  #   Unable to find a specification for `webview_flutter_wkwebview`
+  #   depended upon by `google_mobile_ads`
+  #
+  # It could not happen here, because a Windows machine cannot build for iOS
+  # and turns SPM off by itself; it happened on the first macOS runner that
+  # saw the ad plugin. Pinning it makes the two machines agree, which is the
+  # only reason the failure was invisible until CI.
+  config:
+    enable-swift-package-manager: false
+
   uses-material-design: true
   generate: true
   assets:

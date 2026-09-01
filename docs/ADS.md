@@ -13,6 +13,33 @@ Turkey.
 | Rewarded unit | `ca-app-pub-7461002640544663/8238295624` |
 | Debug unit | `ca-app-pub-3940256099942544/5224354917` (Google's, always fills) |
 
+## Why the pubspec pins CocoaPods
+
+`pubspec.yaml` carries `flutter: config: enable-swift-package-manager: false`,
+and it has to stay.
+
+Flutter picks an integration per plugin: one that ships a `Package.swift` is
+handled by Swift Package Manager and left out of the Podfile entirely. That is
+fine until a plugin which is **not** SPM-ready depends on one that **is**, by
+pod name — then it asks CocoaPods for a pod nobody declared:
+
+```
+[!] Unable to find a specification for `webview_flutter_wkwebview`
+    depended upon by `google_mobile_ads`
+```
+
+`google_mobile_ads` 5.x had no `Package.swift`; `webview_flutter_wkwebview`
+has had one for a while, and the ad plugin's podspec names it as a pod
+dependency. A Windows machine turns SPM off by itself, because it cannot
+build for iOS at all — so this could only ever appear on the first macOS
+runner that saw the plugin, which is exactly where it appeared.
+
+Upgrading to `google_mobile_ads` 9.x removes the mismatch on its own (9.x
+ships both a podspec and a `Package.swift`), but the pin stays anyway: the CI
+pipeline runs `pod install` as its own step and then builds, and one
+integration path on every machine is the only version of that pipeline whose
+failures mean the same thing everywhere.
+
 The app id is written down three times — [ad_ids.dart](../lib/features/ads/data/ad_ids.dart),
 `AndroidManifest.xml` and `Info.plist` — because the SDK reads it from the
 platform files before any Dart runs. `test/features/rewarded_ads_test.dart`
