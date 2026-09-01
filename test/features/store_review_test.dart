@@ -499,6 +499,26 @@ void main() {
       expect(project, contains('PrivacyInfo.xcprivacy in Resources */,'));
     });
 
+    test('the app is iPhone only, so no iPad screenshots are owed', () {
+      // Apple requires iPad screenshots for any app that runs on iPad, and
+      // would review it there. This one is a map, a camera and a location:
+      // nothing about it was designed or tested for a tablet, and declaring a
+      // device family we have never opened the app on is a promise made to a
+      // reviewer who will check it.
+      //
+      // iPads can still install it and run it in compatibility mode.
+      final project = File(
+        'ios/Runner.xcodeproj/project.pbxproj',
+      ).readAsStringSync();
+
+      expect(
+        'TARGETED_DEVICE_FAMILY = "1";'.allMatches(project).length,
+        3,
+        reason: 'Debug, Release and Profile must agree',
+      );
+      expect(project, isNot(contains('TARGETED_DEVICE_FAMILY = "1,2"')));
+    });
+
     test('nothing asks for a permission it does not use', () {
       // Apple rejects a usage description for a permission the app never
       // requests, and crashes on a permission requested without one.

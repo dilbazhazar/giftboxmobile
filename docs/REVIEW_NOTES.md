@@ -138,7 +138,18 @@ olmalı.
 
 ## Hâlâ açık olan
 
-**Ekran görüntüleri ve mağaza metinleri** App Store Connect'te girilmedi.
+**Ekran görüntüleri.** Elimizdeki altı görsel **652×1412** — Apple'ın kabul
+ettiği hiçbir boyut bu değil, yükleme reddedilir. Gereken: **1320×2868**
+(6.9"). Mevcutlar ~1290×2796'lık tasarımın yarısı; büyütmek değil, tasarımdan
+yeniden dışa aktarmak gerekiyor.
+
+Ayrıca `image4` sohbet ekranında **mikrofon butonu** gösteriyor — o buton
+uygulamadan kaldırıldı. Ekran görüntüsü eski bir derlemeden ve 2.3.1'e göre
+tek başına ret sebebi. Yeniden alınmalı.
+
+iPad ekran görüntüsü **gerekmiyor**: uygulama iPhone-only'ye çekildi.
+
+**Mağaza metinleri** App Store Connect'te girilmedi.
 
 **App Privacy anketi** reklam kalemlerini içermeli — `PrivacyInfo.xcprivacy`
 ile birebir aynı olacak şekilde; tablo `docs/ADS.md` içinde.
