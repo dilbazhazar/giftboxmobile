@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../data/ad_consent.dart';
+import '../data/ad_ids.dart';
 import '../data/rewarded_ad_service.dart';
 
 /// What the ad stack actually did, on a device with no debugger attached.
@@ -43,6 +44,9 @@ class AdDiagnostics {
 
     final lines = <String, String>{
       ...AdConsent.instance.report,
+      'unit id': AdIds.rewarded,
+      if (AdIds.invalidTrafficWarning != null)
+        'warning': AdIds.invalidTrafficWarning!,
       'ad id': identifier,
       'last load': ads.lastError ?? 'no error recorded',
       'preloaded': '${ads.isReady}',

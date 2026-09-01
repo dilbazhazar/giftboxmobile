@@ -40,6 +40,33 @@ definitions:
         flutter analyze
         flutter test
 
+    - &admob_flags
+      name: Report the AdMob build flags
+      # ADMOB_ALLOW_TEST_ADS makes a RELEASE build ask Google's test units.
+      # It is the only way to see a rewarded advert on a real device before
+      # the app is published: a TestFlight build is a release build, a release
+      # build asks the live unit, and a live unit on an account whose app is
+      # not listed yet has almost nothing to serve. Ads then never appear and
+      # nothing in the app is wrong.
+      #
+      # Unset for anything going to the store. Printed loudly here because a
+      # store build carrying it would earn no money and nobody would notice.
+      script: |
+        if [ "$ADMOB_ALLOW_TEST_ADS" = "true" ]; then
+          echo "=========================================================="
+          echo " ADMOB_ALLOW_TEST_ADS=true — this build shows TEST adverts."
+          echo " Fine for a device check. NOT for a store submission."
+          echo "=========================================================="
+        else
+          echo "AdMob: live ad unit (ADMOB_ALLOW_TEST_ADS unset)."
+        fi
+        if [ -n "$ADMOB_TEST_DEVICE_IDS" ]; then
+          echo "AdMob: test devices registered."
+        else
+          echo "AdMob: no test device registered — hand-testing a live-unit"
+          echo "       build produces real impressions on our own inventory."
+        fi
+
     - &ios_maps_key
       name: Write the iOS Maps key
       # Anahtar depoda tutulmaz; Info.plist `$(GOOGLE_MAPS_API_KEY)` build
@@ -128,6 +155,7 @@ workflows:
       - *gen_l10n
       - *verify
       - *ios_maps_key
+      - *admob_flags
       - name: Pod install
         script: cd ios && pod install --repo-update
       - name: Create signing files (certificate + profile)
@@ -192,6 +220,8 @@ workflows:
         script: >
           flutter build ipa --release
           --build-number=$BUILD_NUMBER
+          --dart-define=ADMOB_ALLOW_TEST_ADS=$ADMOB_ALLOW_TEST_ADS
+          --dart-define=ADMOB_TEST_DEVICE_IDS=$ADMOB_TEST_DEVICE_IDS
           --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
@@ -237,10 +267,14 @@ workflows:
       - *pub_get
       - *gen_l10n
       - *ios_maps_key
+      - *admob_flags
       - name: Pod install
         script: cd ios && pod install --repo-update
       - name: Flutter build (unsigned)
-        script: flutter build ios --release --no-codesign
+        script: >
+          flutter build ios --release --no-codesign
+          --dart-define=ADMOB_ALLOW_TEST_ADS=$ADMOB_ALLOW_TEST_ADS
+          --dart-define=ADMOB_TEST_DEVICE_IDS=$ADMOB_TEST_DEVICE_IDS
       - name: Create unsigned IPA
         script: |
           cd build/ios/iphoneos
@@ -270,10 +304,14 @@ workflows:
       - *pub_get
       - *gen_l10n
       - *verify
+      - *admob_flags
       - name: Build release APK
         # Maps anahtarı GOOGLE_MAPS_API_KEY ortam değişkeninden okunur;
         # build.gradle.kts onu manifest placeholder'ına yazar.
-        script: flutter build apk --release
+        script: >
+          flutter build apk --release
+          --dart-define=ADMOB_ALLOW_TEST_ADS=$ADMOB_ALLOW_TEST_ADS
+          --dart-define=ADMOB_TEST_DEVICE_IDS=$ADMOB_TEST_DEVICE_IDS
     artifacts:
       - build/app/outputs/flutter-apk/app-release.apk
 

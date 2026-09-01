@@ -80,17 +80,61 @@ test unit. Requesting live ads from a development device is what gets an AdMob
 account suspended for invalid traffic, and a suspension is not appealed
 quickly.
 
-### Seeing a real ad on your own phone
+The two test units are **not the same on both platforms**. Asking iOS for the
+Android one is a request that goes out and never fills, which looks exactly
+like an account with no demand.
 
-Run a release build once and read the device log. The SDK prints:
+### Seeing an ad on a real device before the app is published
+
+This is the trap, and it costs a week if you do not know about it:
+
+> A TestFlight build is a **release** build. A release build asks the **live**
+> unit. A live unit belonging to an account whose app is not published yet —
+> and is therefore not linked to a store listing — has almost nothing to
+> serve. The advert never appears and **nothing in the app is wrong**.
+
+So a release build can be told, explicitly, to ask Google's test units:
+
+```
+flutter build ipa --release --dart-define=ADMOB_ALLOW_TEST_ADS=true
+```
+
+In Codemagic, set `ADMOB_ALLOW_TEST_ADS=true` in the `giftbox_keys` variable
+group and run the build; the log says loudly which units it used. **Unset it
+for a store submission** — a store build carrying it earns nothing and nobody
+would notice.
+
+The diagnostics sheet (hold the ad button) names the unit that was actually
+requested, so a build can always be asked what it is doing rather than
+guessed at.
+
+### Registering a device for live ads
+
+Run a build once and read the device log. The SDK prints:
 
 ```
 Use RequestConfiguration.Builder().setTestDeviceIds(Arrays.asList("33BE2250B43518CCDA7DE426D04EE231"))
 ```
 
-Put that string into `AdIds.testDevices`. The phone then sees live ads without
-its taps counting as real traffic. The value identifies a handset, not a
-person, and it changes when the app is reinstalled.
+Pass it at build time:
+
+```
+--dart-define=ADMOB_TEST_DEVICE_IDS=33BE2250B43518CCDA7DE426D04EE231
+```
+
+The phone then sees test adverts through the **real** unit, so the integration
+is proven without the revenue being polluted. It identifies a handset, not a
+person, and changes when the app is reinstalled.
+
+Registering it matters in the other direction too: hand-testing a live-unit
+build with no test device produces real impressions on our own inventory,
+which is the most common reason AdMob closes an account. The diagnostics sheet
+warns when that is the situation.
+
+Registering a device **in the AdMob console** instead works by matching the
+advertising identifier, so it only works while tracking is allowed — and stops
+the moment it is refused, which is why granting the prompt made adverts appear
+and refusing it made them vanish.
 
 ## The rule the whole thing rests on
 

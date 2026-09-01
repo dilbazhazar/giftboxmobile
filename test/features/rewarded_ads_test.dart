@@ -40,15 +40,45 @@ void main() {
       // account suspended for invalid traffic. The switch is on kReleaseMode,
       // which is false under the test runner.
       expect(AdIds.isLive, isFalse);
-      expect(
-        AdIds.rewarded,
-        'ca-app-pub-3940256099942544/5224354917',
-        reason: 'a debug build must use Google’s test unit',
-      );
+      expect(AdIds.rewarded, startsWith('ca-app-pub-3940256099942544/'));
 
       final source = _read('lib/features/ads/data/ad_ids.dart');
-      expect(source, contains("_rewarded = 'ca-app-pub-7461002640544663/"));
+      expect(source, contains("_rewardedLive = 'ca-app-pub-7461002640544663/"));
       expect(source, contains('kReleaseMode'));
+    });
+
+    test('the test units are the right ones for each platform', () {
+      // They are not the same on both. Asking iOS for the Android rewarded
+      // test unit is a request that goes out and never fills — which looks
+      // exactly like an account with no demand, and sends you looking in the
+      // wrong place for a week.
+      final source = _read('lib/features/ads/data/ad_ids.dart');
+      expect(
+        source,
+        contains("_rewardedTestAndroid = 'ca-app-pub-3940256099942544/5224354917'"),
+      );
+      expect(
+        source,
+        contains("_rewardedTestIos = 'ca-app-pub-3940256099942544/1712485313'"),
+      );
+      expect(source, contains('Platform.isIOS ? _rewardedTestIos'));
+    });
+
+    test('a release build can be told to show test ads, on purpose', () {
+      // Without this there is no way to see a rewarded ad on a real device
+      // before the app is published: TestFlight is a release build, a release
+      // build asks the live unit, and a live unit on an unlisted app has
+      // almost nothing to serve. The advert never appears and nothing is
+      // wrong. Off by default, opt-in per build, and shouted about in CI.
+      final source = _read('lib/features/ads/data/ad_ids.dart');
+      expect(source, contains("'ADMOB_ALLOW_TEST_ADS'"));
+      expect(source, contains('bool.fromEnvironment('));
+      expect(source, contains('kReleaseMode && !_allowTestAdsInRelease'));
+
+      final ci = _read('codemagic.yaml');
+      expect(ci, contains('--dart-define=ADMOB_ALLOW_TEST_ADS='));
+      expect(ci, contains('--dart-define=ADMOB_TEST_DEVICE_IDS='));
+      expect(ci, contains('NOT for a store submission'));
     });
   });
 
