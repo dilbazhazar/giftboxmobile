@@ -34,6 +34,14 @@ class RewardedAdService {
   RewardedAd? _loaded;
   bool _loading = false;
 
+  /// What the last load said when it did not produce an ad.
+  ///
+  /// Kept because "no ad available" is four different situations wearing the
+  /// same sentence — no fill, no network, a misconfigured unit, a publisher
+  /// account that is not serving yet — and only the error code tells them
+  /// apart. It is printed on a device where no debugger is attached.
+  String? lastError;
+
   /// Whether an ad is sitting ready.
   bool get isReady => _loaded != null;
 
@@ -118,11 +126,13 @@ class RewardedAdService {
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
+          lastError = null;
           if (!loaded.isCompleted) loaded.complete(ad);
         },
         onAdFailedToLoad: (error) {
           // No fill is ordinary — an advertiser's budget ran out, or the
           // network is slow. The button says "not now" rather than "error".
+          lastError = '${error.code} ${error.domain}: ${error.message}';
           debugPrint('rewarded ad failed to load: $error');
           if (!loaded.isCompleted) loaded.complete(null);
         },

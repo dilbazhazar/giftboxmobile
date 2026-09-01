@@ -14,6 +14,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../ads/data/rewarded_ad_service.dart';
+import '../../ads/presentation/ad_diagnostics.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/visitors_repository.dart';
 import '../domain/daily_reward.dart';
@@ -244,6 +245,7 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
                     adResetsAt: async.valueOrNull?.resetsAt,
                     watchingAd: _watchingAd,
                     onWatchAd: _watchAd,
+                    onDiagnose: () => AdDiagnostics.show(context, _ads),
                     onClose: () => context.pop(),
                   ),
                   Expanded(
@@ -303,6 +305,7 @@ class _Header extends StatelessWidget {
     required this.adResetsAt,
     required this.watchingAd,
     required this.onWatchAd,
+    required this.onDiagnose,
     required this.onClose,
   });
 
@@ -316,6 +319,7 @@ class _Header extends StatelessWidget {
 
   final bool watchingAd;
   final VoidCallback onWatchAd;
+  final VoidCallback onDiagnose;
   final VoidCallback onClose;
 
   @override
@@ -375,6 +379,7 @@ class _Header extends StatelessWidget {
                           resetsAt: adResetsAt!,
                           busy: watchingAd,
                           onTap: onWatchAd,
+                          onDiagnose: onDiagnose,
                         ),
                 ),
               ),

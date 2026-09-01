@@ -230,6 +230,38 @@ Everything degrades to a non-personalised ad: a form that will not load, a
 region with no form, a refused prompt. The one thing consent never does is
 block the reward.
 
+The three steps are independent, and that is the point. They were once in a
+single `try`, and a consent update that failed — which is what a publisher
+account with no published message does — skipped the tracking prompt and
+skipped starting the SDK. The result was an app that never asked for
+permission and never had an ad to show: two symptoms, one brace.
+
+### Personalised ads, by region
+
+- **EEA and UK** — a published **GDPR message** in AdMob is what permits them.
+  Without one, `requestConsentInfoUpdate` has nothing to serve and those users
+  get non-personalised ads at best.
+- **iOS, everywhere** — personalisation needs the advertising identifier,
+  which needs **App Tracking Transparency**. If the device's global *Settings →
+  Privacy & Security → Tracking → Allow Apps to Request to Track* is off, no
+  prompt ever appears, the status is already denied, and the identifier reads
+  as all zeroes.
+- **Android** — no separate prompt; the UMP answer governs.
+
+An identifier of all zeroes also means a device registered in the AdMob
+console as a test device **matches nobody**, because the console matches on
+that identifier. That is why a phone that "was added as a test device" still
+gets live requests and no fill.
+
+### Diagnostics on the device
+
+Hold the ad button. A sheet reports which unit was asked, what both consent
+questions answered, whether the SDK started and with which adapters, the
+advertising identifier, and the last load error verbatim. It exists because
+"there is no ad right now" is four situations wearing one sentence — no fill,
+no network, consent refused, SDK never started — and on a TestFlight build
+from a Windows machine there is no other way to tell them apart.
+
 ## What has to be done in the consoles
 
 Neither of these can be done from the repository.

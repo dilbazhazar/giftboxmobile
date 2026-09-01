@@ -85,6 +85,56 @@ void main() {
       expect(source, contains('_ready = true;'));
     });
 
+    test('one question failing does not take the others down', () {
+      // They were in a single try. A consent update that failed — which is
+      // what an account with no published message does — skipped the tracking
+      // prompt and skipped starting the SDK, so the app never asked for
+      // permission and never had an ad to show. Two symptoms, one brace.
+      final source = _read('lib/features/ads/data/ad_consent.dart');
+
+      // Each step is run through the same wrapper, which records what it said
+      // and returns rather than propagating.
+      expect('await _step('.allMatches(source).length, 3);
+      expect(source, contains("'consent',"));
+      expect(source, contains("_step('tracking'"));
+      expect(source, contains("_step('sdk'"));
+      expect(source, contains('record(await run());'));
+
+      // And the SDK is started whatever the two questions did.
+      final tracking = source.indexOf("_step('tracking'");
+      final sdk = source.indexOf("_step('sdk'");
+      expect(sdk, greaterThan(tracking));
+
+      // Test devices are configured before initialize, where Google's
+      // documentation puts it: applied afterwards it misses the first
+      // request, which is the only one anybody is watching.
+      final configure = source.indexOf('updateRequestConfiguration');
+      final initialize = source.indexOf('MobileAds.instance.initialize()');
+      expect(configure, greaterThan(-1));
+      expect(initialize, greaterThan(configure));
+    });
+
+    test('a device can say what happened without a debugger', () {
+      // Held, not tapped. "There is no ad right now" is four situations
+      // wearing one sentence, and on a TestFlight build from Windows there is
+      // no other way to tell them apart.
+      final button = _read(
+        'lib/features/premium/presentation/watch_ad_button.dart',
+      );
+      expect(button, contains('onLongPress'));
+
+      final diagnostics = _read(
+        'lib/features/ads/presentation/ad_diagnostics.dart',
+      );
+      expect(diagnostics, contains('getAdvertisingIdentifier'));
+      expect(diagnostics, contains('matches no test device'));
+
+      // The load error is kept rather than only printed, because printing is
+      // exactly what cannot be read here.
+      final service = _read('lib/features/ads/data/rewarded_ad_service.dart');
+      expect(service, contains('lastError = '));
+    });
+
     test('the ad is declared in the app, not only in the console', () {
       final pubspec = _read('pubspec.yaml');
       expect(pubspec, contains('google_mobile_ads:'));

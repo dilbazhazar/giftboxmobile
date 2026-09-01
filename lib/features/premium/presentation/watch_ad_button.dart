@@ -26,6 +26,7 @@ class WatchAdButton extends StatefulWidget {
     required this.resetsAt,
     required this.busy,
     required this.onTap,
+    required this.onDiagnose,
   });
 
   /// What one ad pays. From the server, never assumed here.
@@ -39,6 +40,10 @@ class WatchAdButton extends StatefulWidget {
 
   final bool busy;
   final VoidCallback onTap;
+
+  /// Held rather than tapped. Not a feature anybody finds by accident, and
+  /// the only way to see what the ad stack did on a device with no debugger.
+  final VoidCallback onDiagnose;
 
   @override
   State<WatchAdButton> createState() => _WatchAdButtonState();
@@ -145,6 +150,7 @@ class _WatchAdButtonState extends State<WatchAdButton>
           _Circle(
             busy: widget.busy,
             exhausted: exhausted,
+            onLongPress: widget.onDiagnose,
             // Tapping while the day is spent brings the caption back rather
             // than doing nothing: the answer to "why can I not press this" is
             // the thing the button is already holding.
@@ -176,11 +182,13 @@ class _Circle extends StatelessWidget {
     required this.busy,
     required this.exhausted,
     required this.onTap,
+    required this.onLongPress,
   });
 
   final bool busy;
   final bool exhausted;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -191,6 +199,7 @@ class _Circle extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: SizedBox(
         width: 30,
         height: 30,
