@@ -62,10 +62,24 @@ five minutes in that panel before switching.
 
 ## Reading the mail
 
-- Webmail: the roundcube already on the server.
-- IMAP `mail.cicekgo.net:993` (SSL) / SMTP `:465`, username = the full address.
-- Simplest for one person: forward both to a personal address from roundcube's
-  filters, and answer from there.
+**Webmail: <https://webmail.cicekgo.net>** — the Roundcube already running on
+this server. The address is the cicekgo one because that is the host it was
+set up under; it serves every mailbox on the server, whatever the domain.
+Log in with the full address, `support@dropgiftbox.com`, and its password.
+
+Or any mail client:
+
+| | |
+|---|---|
+| IMAP | `mail.cicekgo.net` port `993`, SSL/TLS |
+| SMTP | `mail.cicekgo.net` port `465`, SSL/TLS |
+| Username | the full address, not the part before the @ |
+
+Simplest for one person: set a filter in Roundcube forwarding both addresses
+to a personal one, and answer from there. Replies then come from the personal
+address, so for anything a person will read — an App Review question, a KVKK
+request — answer from the webmail itself, where the From: is the address the
+documents promised.
 
 ## Two traps this hit on the way up
 
