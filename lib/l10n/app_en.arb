@@ -804,5 +804,7 @@
   "watchAdLimit": "You have watched all of today's ads",
   "@watchAdLimit": {},
   "streakDay": "Day {day}",
-  "@streakDay": {"placeholders": {"day": {"type": "int"}}}
+  "@streakDay": {"placeholders": {"day": {"type": "int"}}},
+  "watchAdPending": "Your reward will land in a moment",
+  "@watchAdPending": {}
 }

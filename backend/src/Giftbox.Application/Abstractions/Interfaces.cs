@@ -827,10 +827,44 @@ public interface IQuotaRepository
         CancellationToken ct);
 }
 
+/// <summary>
+/// Proves a rewarded-ad callback is Google's, or refuses it.
+/// </summary>
+/// <remarks>
+/// An interface because the proof lives in Infrastructure with the key
+/// fetching and the elliptic-curve arithmetic, and because the day a test
+/// needs to sign one of these itself, the key source has to be movable.
+/// </remarks>
+public interface IAdSsvVerifier
+{
+    /// <summary>
+    /// Checks a signature over the raw query, exactly as it arrived.
+    /// </summary>
+    /// <param name="signedContent">
+    /// The query string from its first character up to but not including
+    /// <c>&amp;signature=</c>. Re-encoded or reassembled, it will not match.
+    /// </param>
+    Task<bool> VerifyAsync(
+        string signedContent,
+        string signature,
+        string keyId,
+        CancellationToken ct);
+}
+
 /// <summary>Rewarded ads, from handed out to paid for.</summary>
 public interface IRewardedAdRepository
 {
     Task AddAsync(RewardedAdView view, CancellationToken ct);
+
+    /// <summary>Reads one, without claiming it.</summary>
+    Task<RewardedAdView?> FindAsync(Guid viewId, CancellationToken ct);
+
+    /// <summary>Records that Google confirmed this view.</summary>
+    Task MarkVerifiedAsync(
+        Guid viewId,
+        string? transactionId,
+        DateTimeOffset now,
+        CancellationToken ct);
 
     /// <summary>
     /// Claims a pending view, once.

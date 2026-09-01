@@ -41,6 +41,30 @@ public class RewardedAdView
 
     /// <summary>What it paid, stamped so a price change cannot rewrite history.</summary>
     public int Amount { get; set; }
+
+    /// <summary>
+    /// When Google confirmed the view, server to server.
+    /// </summary>
+    /// <remarks>
+    /// The phone is not a witness. A rewarded ad's reward is reported by the
+    /// SDK on the device, which means the app's own API can be asked to pay
+    /// for an advert nobody watched. Google will instead call us directly,
+    /// signed, and this is the stamp that call leaves.
+    /// <para>
+    /// Null does not mean fraud. The callback can be late, and it is absent
+    /// entirely until the URL has been pasted into the AdMob console — which
+    /// is why refusing an unverified claim is a setting rather than the only
+    /// behaviour.
+    /// </para>
+    /// </remarks>
+    public DateTimeOffset? VerifiedAt { get; set; }
+
+    /// <summary>Google's own id for the view, from the callback.</summary>
+    /// <remarks>
+    /// Kept so a payment can be matched against AdMob's reporting when
+    /// somebody asks where a coin came from. Not used to decide anything.
+    /// </remarks>
+    public string? TransactionId { get; set; }
 }
 
 /// <summary>How many ads a day, and what one is worth.</summary>

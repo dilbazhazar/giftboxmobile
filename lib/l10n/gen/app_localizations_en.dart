@@ -1643,4 +1643,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String streakDay(int day) {
     return 'Day $day';
   }
+
+  @override
+  String get watchAdPending => 'Your reward will land in a moment';
 }

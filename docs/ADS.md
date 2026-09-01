@@ -64,19 +64,82 @@ The day's count is spent with a single statement whose limit lives in the
 cannot each read four and each pay. Verified against the live server with
 eight concurrent claims: exactly five paid.
 
-### What this is not
+## Server-side verification
 
-It is not proof. Google can be asked to confirm a view server-side (**SSV**),
-and until that is wired up somebody with the app's own API can claim a view
-they did not watch. What bounds that is the cap: 75 GiftCoins a day, which is
-less than the fourth day of the daily run pays for simply opening the app.
-There is more to gain by showing up than by cheating.
+The phone is not a witness. The SDK reports the reward on the device, which
+means the app's own API can be asked to pay for an advert nobody watched.
+Google will instead call us directly, signed:
 
-Wiring SSV up later means adding a public callback endpoint, verifying the
-ECDSA signature against `https://gstatic.com/admob/reward/verifier-keys.json`,
-and putting our URL into the ad unit's settings in the AdMob console. The
-`custom_data` field would carry the view id, which already exists for exactly
-this shape.
+```
+GET https://backend-cti.dropgiftbox.com/api/v1/rewards/ad/ssv
+      ?ad_network=…&ad_unit=…&custom_data=<view id>&reward_amount=15
+      &reward_item=GiftCoin&timestamp=…&transaction_id=…&user_id=<user id>
+      &signature=…&key_id=…
+```
+
+`custom_data` carries the view id, set on the ad before it is shown, so the
+callback names the view it is about. The signature covers everything up to
+`&signature=`, so neither the view nor the amount can be changed on the way.
+
+The endpoint is anonymous — Google holds no session — and the proof is the
+signature. It is verified with ECDSA over SHA-256 against the keys published
+at `Ads:KeysUrl`, and the signed bytes are the raw query **exactly as it
+arrived**: reading the parameters and putting them back together re-encodes a
+character somewhere and nothing verifies again. Google's encoding is DER, not
+the raw `r||s` pair, which is why the verification names
+`DSASignatureFormat.Rfc3279DerSequence` — the obvious overload fails silently.
+
+An unknown key id triggers one refetch, no more often than every five
+minutes, so a flood of forged callbacks cannot become a flood of requests to
+Google's key server.
+
+### The flag
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ADS_REQUIRE_VERIFICATION` | `false` | Whether the phone's word counts on its own. |
+| `ADS_KEYS_URL` | Google's | Where the verifier keys come from. |
+
+While it is **false**, the app's claim pays as before and a callback that
+arrives is still recorded. While it is **true**, the claim returns
+`AD_NOT_VERIFIED` until Google's call has landed; the app asks again every
+800ms for about seven seconds, and if it never arrives it says the reward is
+on its way — because it is. Google pays the server, not the phone, so a late
+callback still credits and the next refresh of the screen shows it.
+
+It starts off on purpose. Turning it on before the callback URL is live in
+the AdMob console would mean no reward is ever paid, and the only symptom
+would be a button that appears to do nothing.
+
+**Turn it on** by setting `ADS_REQUIRE_VERIFICATION=true` in
+`/opt/giftbox/.env` and restarting the API — but only after a real callback
+has been seen arriving:
+
+```sh
+docker exec giftbox-postgres-1 psql -U giftbox -d giftbox -tAc \
+  'select count(*) from rewarded_ad_views where "VerifiedAt" is not null'
+```
+
+### Paying once, however many callbacks arrive
+
+Google retries a callback whose response it did not like, so every step is
+idempotent and any one of three guards is enough on its own: the `EarnedAt`
+stamp on the view, the day's counter that refuses past five, and the ledger's
+unique index on `(UserId, Reason, SubjectId)`. `VerifiedAt` is written only
+when it is still null, so a retry does not move a timestamp.
+
+Anything already dealt with — a duplicate, a view we have no row for, a day
+that filled up — is answered with 200, because none of those get better on a
+second attempt. A bad signature is the one thing answered with a refusal.
+
+### How this was verified
+
+[`backend/ops/smoke_ssv.py`](../backend/ops/smoke_ssv.py) runs the whole path against the live server: it
+generates a P-256 key, publishes it where the server is pointed, signs a real
+callback, and follows the money. Tampered content is refused, a signature from
+a different key is refused, the correct one pays exactly 15, a retry pays
+nothing more, and a signed callback naming a view that does not exist creates
+nothing. The `.env` is restored afterwards.
 
 ## Consent
 
@@ -111,6 +174,10 @@ Neither of these can be done from the repository.
 - **App settings → App Store / Play listing** — link the AdMob app to the
   real store listing once the app is published, otherwise the account stays
   in "app not found" and fill rates stay near zero.
+- **Ad unit → Server-side verification → Callback URL** — set it to
+  `https://backend-cti.dropgiftbox.com/api/v1/rewards/ad/ssv`. This is the
+  one that decides whether a reward can be trusted; everything else on this
+  list affects revenue, and this one affects correctness.
 
 ### App Store Connect
 

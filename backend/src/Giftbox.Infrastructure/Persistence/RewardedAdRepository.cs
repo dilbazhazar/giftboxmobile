@@ -20,6 +20,29 @@ public sealed class RewardedAdRepository(GiftboxDbContext db) : IRewardedAdRepos
         await db.RewardedAdViews.AddAsync(view, ct);
     }
 
+    public Task<RewardedAdView?> FindAsync(Guid viewId, CancellationToken ct) =>
+        db.RewardedAdViews
+            .AsNoTracking()
+            .FirstOrDefaultAsync(v => v.Id == viewId, ct);
+
+    /// <inheritdoc />
+    public Task MarkVerifiedAsync(
+        Guid viewId,
+        string? transactionId,
+        DateTimeOffset now,
+        CancellationToken ct) =>
+        // Only the first callback writes. Google retries a callback it thinks
+        // failed, and a retry must not move a timestamp that is used to
+        // decide how long a reward took to arrive.
+        db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            UPDATE rewarded_ad_views
+            SET "VerifiedAt" = {now.ToUniversalTime()},
+                "TransactionId" = {transactionId}
+            WHERE "Id" = {viewId} AND "VerifiedAt" IS NULL
+            """,
+            ct);
+
     /// <inheritdoc />
     public async Task<RewardedAdView?> TryEarnAsync(
         Guid viewId,

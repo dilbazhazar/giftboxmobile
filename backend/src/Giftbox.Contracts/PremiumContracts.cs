@@ -98,7 +98,8 @@ public record RewardedAdClaimResponse(
     int Amount,
     int Balance,
     int Remaining,
-    DateTimeOffset ResetsAt);
+    DateTimeOffset ResetsAt,
+    bool Verified = false);
 
 public record DailyRewardClaimResponse(
     int Streak,

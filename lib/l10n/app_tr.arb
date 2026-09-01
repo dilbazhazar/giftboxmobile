@@ -804,5 +804,7 @@
   "watchAdLimit": "Bugünlük izleme hakkın doldu",
   "@watchAdLimit": {},
   "streakDay": "{day}. gün",
-  "@streakDay": {"placeholders": {"day": {"type": "int"}}}
+  "@streakDay": {"placeholders": {"day": {"type": "int"}}},
+  "watchAdPending": "Ödülün birazdan hesabına geçecek",
+  "@watchAdPending": {}
 }

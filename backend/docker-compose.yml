@@ -54,6 +54,14 @@ services:
       GoogleAuth__AllowedAudiences__1: ${GOOGLE_IOS_CLIENT_ID}
       GoogleAuth__AllowedAudiences__2: ${GOOGLE_ANDROID_CLIENT_ID}
       MediaStorage__RootPath: /data/media
+      # Rewarded ads. RequireVerification decides whether the phone's word
+      # that an advert was watched counts on its own; it stays false until
+      # Google's callback URL is live in the AdMob console and a real callback
+      # has been seen. KeysUrl is where Google publishes the keys it signs
+      # those callbacks with — a variable rather than a constant so the
+      # signature path can be tested against a key we generated. docs/ADS.md.
+      Ads__RequireVerification: ${ADS_REQUIRE_VERIFICATION:-false}
+      Ads__KeysUrl: ${ADS_KEYS_URL:-https://gstatic.com/admob/reward/verifier-keys.json}
       # Push. The project id is public; the key beside it is not, which is
       # why it arrives as a mounted file rather than as a variable.
       Firebase__ProjectId: ${FIREBASE_PROJECT_ID:-}

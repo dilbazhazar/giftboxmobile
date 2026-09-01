@@ -14,6 +14,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../ads/data/rewarded_ad_service.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../data/visitors_repository.dart';
 import '../domain/daily_reward.dart';
 import 'watch_ad_button.dart';
@@ -128,8 +129,12 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
 
     try {
       final ticket = await repository.startAd();
+      final me = ref.read(authControllerProvider).user;
 
-      final outcome = await _ads.show();
+      final outcome = await _ads.show(
+        viewId: ticket.viewId,
+        userId: me?.id ?? '',
+      );
       if (!mounted) return;
 
       if (outcome != RewardedAdOutcome.earned) {
@@ -143,17 +148,24 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
         return;
       }
 
-      final reward = await repository.claimAd(ticket.viewId);
+      final reward = await _settle(repository, ticket.viewId);
       ref.invalidate(dailyRewardsProvider);
       if (!mounted) return;
 
+      setState(() => _watchingAd = false);
+
+      // The callback has not landed yet. The coins are still coming — Google
+      // pays the server, not the phone — so the honest thing to say is
+      // "shortly", and the next refresh of this screen will show them.
+      if (reward == null) {
+        AppFeedback.info(context, l10n.watchAdPending);
+        return;
+      }
+
       AppHaptics.success();
-      setState(() {
-        _watchingAd = false;
-        // The same burst the daily claim gives. It is the same event as far
-        // as the person is concerned: coins arrived.
-        _celebrating = reward.amount;
-      });
+      // The same burst the daily claim gives. It is the same event as far
+      // as the person is concerned: coins arrived.
+      setState(() => _celebrating = reward.amount);
     } on AppException catch (e) {
       if (!mounted) return;
       setState(() => _watchingAd = false);
@@ -167,6 +179,32 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
       setState(() => _watchingAd = false);
       AppFeedback.error(context, l10n.errorGeneric);
     }
+  }
+
+  /// Waits for Google's confirmation to reach our server.
+  ///
+  /// The reward is paid by the callback, not by this call — so what happens
+  /// here is asking until the answer stops being "not yet". The callback
+  /// usually arrives before the advert has finished dismissing; the loop is
+  /// for the times it does not.
+  ///
+  /// Null when it never arrived in time, which is not a failure: nothing was
+  /// lost, and the coins land whenever Google gets through.
+  Future<RewardedAdReward?> _settle(
+    VisitorsRepository repository,
+    String viewId,
+  ) async {
+    for (var attempt = 0; attempt < 9; attempt++) {
+      try {
+        return await repository.claimAd(viewId);
+      } on AppException catch (e) {
+        if (e.code != 'AD_NOT_VERIFIED') rethrow;
+      }
+
+      if (!mounted) return null;
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    }
+    return null;
   }
 
   @override

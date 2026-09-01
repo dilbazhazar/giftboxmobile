@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using Giftbox.Api.Extensions;
+using Giftbox.Infrastructure.Ads;
 using Giftbox.Api.Middleware;
 using Giftbox.Application.Abstractions;
 using Giftbox.Application.Auth;
@@ -96,6 +97,16 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<PremiumService>();
 builder.Services.AddScoped<DailyRewardService>();
 builder.Services.AddScoped<RewardedAdService>();
+
+// Google's server-to-server confirmation that an advert was watched. The flag
+// is what decides whether the phone's word counts on its own; see docs/ADS.md
+// for why it starts off and what has to be true before it is turned on.
+builder.Services.Configure<AdSsvOptions>(
+    builder.Configuration.GetSection(AdSsvOptions.SectionName));
+builder.Services.AddHttpClient(nameof(AdSsvVerifier));
+builder.Services.AddSingleton<IAdSsvVerifier, AdSsvVerifier>();
+builder.Services.AddSingleton(new RewardedAdSettings(
+    builder.Configuration.GetValue<bool>("Ads:RequireVerification")));
 builder.Services.AddScoped<DiscoverService>();
 builder.Services.AddScoped<PurchaseService>();
 // Stateless and certificate-pinned; one instance serves every request.

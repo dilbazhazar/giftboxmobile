@@ -57,13 +57,28 @@ class RewardedAdService {
   /// The reward flag comes from `onUserEarnedReward`, and the future settles
   /// on dismissal rather than on the reward — so the answer is given when the
   /// person is looking at the app again, which is when the coins should land.
-  Future<RewardedAdOutcome> show() async {
+  ///
+  /// [viewId] is carried into Google's server-to-server callback as
+  /// `custom_data`, which is what lets the confirmation that arrives at our
+  /// backend name the view it is about. Without it the callback would be a
+  /// signed message saying an advert was watched by somebody, somewhere.
+  Future<RewardedAdOutcome> show({
+    required String viewId,
+    required String userId,
+  }) async {
     await AdConsent.instance.ensure();
     if (!AdConsent.instance.canRequestAds) return RewardedAdOutcome.unavailable;
 
     final ad = _loaded ?? await _load();
     _loaded = null;
     if (ad == null) return RewardedAdOutcome.unavailable;
+
+    // Set before showing, because it travels with the impression. Google
+    // signs both values into the callback, so neither can be changed on the
+    // way — which is the whole reason the reward can be trusted at all.
+    ad.setServerSideOptions(
+      ServerSideVerificationOptions(userId: userId, customData: viewId),
+    );
 
     final done = Completer<RewardedAdOutcome>();
     var earned = false;

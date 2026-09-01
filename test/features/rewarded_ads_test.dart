@@ -114,7 +114,7 @@ void main() {
       // right that is spent on an ad somebody closed is a punishment for a
       // phone call arriving at the wrong moment.
       final guard = screen.indexOf('outcome != RewardedAdOutcome.earned');
-      final claim = screen.indexOf('claimAd(ticket.viewId)');
+      final claim = screen.indexOf('_settle(repository, ticket.viewId)');
       expect(guard, greaterThan(-1));
       expect(claim, greaterThan(guard));
       expect(screen.substring(guard, claim), contains('return;'));
@@ -172,6 +172,109 @@ void main() {
 
       expect(rewards.adsRemaining, 0);
       expect(rewards.adAmount, 0);
+    });
+  });
+
+  group('the phone is not the witness', () {
+    test('the view id rides into Google’s callback', () {
+      // custom_data is what lets a signed confirmation name the view it is
+      // about. Without it the callback would be a signed message saying an
+      // advert was watched by somebody, somewhere.
+      final service = _read('lib/features/ads/data/rewarded_ad_service.dart');
+      expect(service, contains('ServerSideVerificationOptions'));
+      expect(service, contains('customData: viewId'));
+
+      // Set before the ad is shown, because it travels with the impression.
+      final set = service.indexOf('setServerSideOptions');
+      final show = service.indexOf('ad.show(');
+      expect(set, greaterThan(-1));
+      expect(show, greaterThan(set));
+    });
+
+    test('the callback is signed, not authenticated', () {
+      final controller = _read(
+        'backend/src/Giftbox.Api/Controllers/PremiumController.cs',
+      );
+
+      // Google holds no session, so the endpoint is anonymous and the proof
+      // is the signature over the query.
+      expect(controller, contains('[AllowAnonymous]'));
+      expect(controller, contains('rewards/ad/ssv'));
+
+      // The raw query, cut at &signature=. Reading the parameters and
+      // reassembling them would re-encode a character somewhere and nothing
+      // would ever verify again.
+      expect(controller, contains('Request.QueryString.Value'));
+      expect(controller, contains(r'const string marker = "&signature=";'));
+      expect(
+        controller,
+        isNot(contains('QueryHelpers.AddQueryString')),
+        reason: 'the signed bytes must be the query exactly as it arrived',
+      );
+    });
+
+    test('the signature is DER over SHA-256, and base64url', () {
+      final verifier = _read(
+        'backend/src/Giftbox.Infrastructure/Ads/AdSsvVerifier.cs',
+      );
+
+      // The obvious VerifyData overload expects a raw r||s pair and fails
+      // silently on Google's DER encoding — a wrong answer that looks like a
+      // forged callback.
+      expect(verifier, contains('DSASignatureFormat.Rfc3279DerSequence'));
+      expect(verifier, contains('HashAlgorithmName.SHA256'));
+      expect(verifier, contains("Replace('-', '+')"));
+
+      // An unknown key id refetches, but not more often than the floor: a
+      // flood of forgeries must not become a flood of key fetches.
+      expect(verifier, contains('MinimumRefetchGap'));
+    });
+
+    test('requiring verification is a setting that starts off', () {
+      // Turning it on before the callback URL is live in the AdMob console
+      // would mean no reward is ever paid, and the only symptom would be a
+      // button that appears to do nothing.
+      final compose = _read('backend/docker-compose.yml');
+      expect(compose, contains('ADS_REQUIRE_VERIFICATION:-false'));
+      expect(compose, contains('Ads__KeysUrl'));
+
+      final service = _read(
+        'backend/src/Giftbox.Application/Premium/RewardedAdService.cs',
+      );
+      expect(service, contains('settings.RequireVerification'));
+      expect(service, contains('ErrorCodes.AdNotVerified'));
+    });
+
+    test('the app waits for the callback rather than insisting', () {
+      final screen = _read(
+        'lib/features/premium/presentation/daily_rewards_screen.dart',
+      );
+
+      // AD_NOT_VERIFIED is "not yet", not "no". Anything else is rethrown,
+      // so a real error still surfaces instead of being retried nine times.
+      expect(screen, contains("e.code != 'AD_NOT_VERIFIED'"));
+      expect(screen, contains('rethrow'));
+
+      // And when it never arrives, the app says the reward is coming —
+      // because it is. Google pays the server, not the phone.
+      expect(screen, contains('l10n.watchAdPending'));
+    });
+
+    test('a payment happens once, however many callbacks arrive', () {
+      final service = _read(
+        'backend/src/Giftbox.Application/Premium/RewardedAdService.cs',
+      );
+      final repository = _read(
+        'backend/src/Giftbox.Infrastructure/Persistence/RewardedAdRepository.cs',
+      );
+
+      // Google retries a callback whose response it did not like. Three
+      // guards, any one of which is enough: the stamp on the view, the day's
+      // counter, and the ledger's unique index.
+      expect(service, contains('if (earned is null) return;'));
+      expect(repository, contains('"EarnedAt" IS NULL'));
+      expect(repository, contains('"VerifiedAt" IS NULL'));
+      expect(service, contains('GiftCoinReason.RewardedAd'));
     });
   });
 

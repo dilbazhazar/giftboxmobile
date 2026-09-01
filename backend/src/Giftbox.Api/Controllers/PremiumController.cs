@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Giftbox.Application.Abstractions;
 using Giftbox.Application.Errors;
 using Giftbox.Application.Premium;
 using Giftbox.Contracts;
@@ -13,7 +14,9 @@ namespace Giftbox.Api.Controllers;
 public sealed class PremiumController(
     PremiumService premium,
     DailyRewardService rewards,
-    RewardedAdService ads) : ControllerBase
+    RewardedAdService ads,
+    IAdSsvVerifier ssv,
+    ILogger<PremiumController> logger) : ControllerBase
 {
     /// <summary>Who has been looking at the caller's profile.</summary>
     /// <remarks>
@@ -54,6 +57,68 @@ public sealed class PremiumController(
     public async Task<ActionResult<RewardedAdStartResponse>> StartAd(
         CancellationToken ct) =>
         Ok(await ads.StartAsync(CurrentUserId, ct));
+
+    /// <summary>
+    /// Google, calling to say an advert was watched through.
+    /// </summary>
+    /// <remarks>
+    /// Anonymous because Google does not hold a session; the proof is the
+    /// signature over the query, not a token. That signature covers
+    /// <c>custom_data</c>, which is where the view id rides — so a callback
+    /// that names a view is a callback Google was given that view by us.
+    /// <para>
+    /// The signed bytes are the raw query up to <c>&amp;signature=</c>,
+    /// exactly as it arrived. <c>Request.QueryString.Value</c> is the
+    /// untouched string; reading the parameters and putting them back
+    /// together would re-encode a character somewhere and nothing would ever
+    /// verify again.
+    /// </para>
+    /// <para>
+    /// The answer is 200 for anything already dealt with — a duplicate, a
+    /// view we have no row for, a day that filled up — because Google retries
+    /// a callback it thinks failed, and none of those get better on a second
+    /// attempt. A bad signature is the one thing answered with a refusal.
+    /// </para>
+    /// </remarks>
+    [AllowAnonymous]
+    [HttpGet("rewards/ad/ssv")]
+    public async Task<IActionResult> AdCallback(CancellationToken ct)
+    {
+        var raw = Request.QueryString.Value ?? string.Empty;
+        var query = raw.StartsWith('?') ? raw[1..] : raw;
+
+        const string marker = "&signature=";
+        var cut = query.IndexOf(marker, StringComparison.Ordinal);
+        if (cut < 0) return BadRequest();
+
+        var signed = query[..cut];
+
+        var signature = Request.Query["signature"].ToString();
+        var keyId = Request.Query["key_id"].ToString();
+
+        if (!await ssv.VerifyAsync(signed, signature, keyId, ct))
+        {
+            logger.LogWarning(
+                "Refused an ad callback: signature did not verify (key {KeyId}).",
+                keyId);
+            return BadRequest();
+        }
+
+        // Signed by Google, so everything in it can be believed — including
+        // which view it is about.
+        if (!Guid.TryParse(Request.Query["custom_data"].ToString(), out var viewId))
+        {
+            logger.LogWarning("Verified ad callback carried no usable view id.");
+            return Ok();
+        }
+
+        await ads.VerifyAsync(
+            viewId,
+            Request.Query["transaction_id"].ToString(),
+            ct);
+
+        return Ok();
+    }
 
     /// <summary>Pays for an ad that was watched through.</summary>
     [HttpPost("rewards/ad/{viewId:guid}/claim")]

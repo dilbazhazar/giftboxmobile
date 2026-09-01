@@ -3019,6 +3019,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{day}. gün'**
   String streakDay(int day);
+
+  /// No description provided for @watchAdPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödülün birazdan hesabına geçecek'**
+  String get watchAdPending;
 }
 
 class _AppLocalizationsDelegate

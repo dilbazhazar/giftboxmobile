@@ -1645,4 +1645,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String streakDay(int day) {
     return '$day. gün';
   }
+
+  @override
+  String get watchAdPending => 'Ödülün birazdan hesabına geçecek';
 }
