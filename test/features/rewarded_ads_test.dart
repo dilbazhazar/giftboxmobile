@@ -208,6 +208,42 @@ void main() {
       );
     });
 
+    test('the Podfile lets the ad SDK read its own private header', () {
+      // google_mobile_ads imports <GoogleMobileAds/GoogleMobileAds_Beta.h>,
+      // which the SDK ships under PrivateHeaders and leaves out of its module
+      // map. This project uses use_frameworks! — Google Maps and Sign in with
+      // Apple both need it — and inside a framework module Clang refuses a
+      // non-modular include, so the archive fails after compiling for two
+      // minutes:
+      //
+      //   Include of non-modular header inside framework module
+      //   'google_mobile_ads.FLTAd_Internal'
+      //
+      // Two files in the plugin do it and no others; the flag is what lets
+      // them through.
+      final podfile = _read('ios/Podfile');
+      expect(
+        podfile,
+        contains(
+          "config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_"
+          "FRAMEWORK_MODULES'] = 'YES'",
+        ),
+        reason: 'without it the iOS archive does not build',
+      );
+
+      // On the Pods project only. Runner is a target in another project and
+      // keeps the check, because our own headers have nothing to relax.
+      final relax = podfile.indexOf('CLANG_ALLOW_NON_MODULAR');
+      final pods = podfile.indexOf('installer.pods_project.targets');
+      expect(pods, greaterThan(-1));
+      expect(relax, greaterThan(pods));
+      expect(
+        podfile,
+        isNot(contains('user_project')),
+        reason: 'the app target should not be relaxed for a plugin’s header',
+      );
+    });
+
     test('the ad plugin is new enough to ship both integrations', () {
       // 5.x had no Package.swift at all, which is the half of the mismatch
       // that could not be fixed by configuration. 9.x ships both a podspec

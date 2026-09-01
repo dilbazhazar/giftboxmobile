@@ -41,6 +41,22 @@ post_install do |installer|
     flutter_additional_ios_build_settings(target)
     target.build_configurations.each do |config|
       config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+
+      # google_mobile_ads imports <GoogleMobileAds/GoogleMobileAds_Beta.h>,
+      # which the Google Mobile Ads SDK ships under PrivateHeaders and leaves
+      # out of its module map. Under use_frameworks! — which this project needs
+      # for Google Maps and Sign in with Apple — Clang refuses a non-modular
+      # include inside a framework module and the archive fails with
+      #
+      #   Include of non-modular header inside framework module
+      #   'google_mobile_ads.FLTAd_Internal'
+      #
+      # Relaxed here, on the Pods project only. Runner is a target in a
+      # different project and keeps the check: this says nothing about our own
+      # headers, which have no non-modular includes to allow. It is the fix
+      # Google's own plugin issues point at, and it changes what the compiler
+      # is willing to read, not what the app does.
+      config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
     end
   end
 end

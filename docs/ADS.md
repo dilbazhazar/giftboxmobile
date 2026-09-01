@@ -40,6 +40,25 @@ pipeline runs `pod install` as its own step and then builds, and one
 integration path on every machine is the only version of that pipeline whose
 failures mean the same thing everywhere.
 
+## Why the Podfile relaxes one compiler check
+
+Two files in the plugin — `FLTAd_Internal.h` and `FLTAdPreloader.h` — import
+`<GoogleMobileAds/GoogleMobileAds_Beta.h>`, which the Google Mobile Ads SDK
+ships under `PrivateHeaders` and leaves out of its module map. This project
+uses `use_frameworks!` (Google Maps and Sign in with Apple both need it), and
+inside a framework module Clang refuses a non-modular include:
+
+```
+Include of non-modular header inside framework module
+'google_mobile_ads.FLTAd_Internal'
+```
+
+So `post_install` sets
+`CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES` — on the **Pods
+project only**. Runner is a target in a different project and keeps the check;
+our own headers have no non-modular includes to allow. The flag changes what
+the compiler is willing to read, not what the app does.
+
 The app id is written down three times — [ad_ids.dart](../lib/features/ads/data/ad_ids.dart),
 `AndroidManifest.xml` and `Info.plist` — because the SDK reads it from the
 platform files before any Dart runs. `test/features/rewarded_ads_test.dart`
