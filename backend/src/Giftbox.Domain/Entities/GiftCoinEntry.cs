@@ -23,6 +23,15 @@ public enum GiftCoinReason
     DiscoverOpen,
 
     /// <summary>
+    /// Watched a rewarded advert through.
+    /// </summary>
+    /// <remarks>
+    /// The subject is the view the server handed out before the ad played,
+    /// which is what stops the same watch being cashed in twice.
+    /// </remarks>
+    RewardedAd,
+
+    /// <summary>
     /// Bought, with money, through the store.
     /// </summary>
     /// <remarks>

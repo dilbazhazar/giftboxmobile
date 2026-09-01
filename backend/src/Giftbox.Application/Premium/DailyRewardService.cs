@@ -15,6 +15,7 @@ public sealed class DailyRewardService(
     IDailyRewardRepository rewards,
     IUserRepository users,
     IGiftCoinRepository coins,
+    RewardedAdService ads,
     IUnitOfWork unitOfWork)
 {
     /// <summary>Where the run stands, and what today is worth.</summary>
@@ -56,13 +57,21 @@ public sealed class DailyRewardService(
                 Claimable: day == streak && !claimedToday));
         }
 
+        // The ad allowance rides along with the run rather than having a
+        // status call of its own: they are drawn on the same screen, they
+        // reset on the same clock, and two calls would let the screen show a
+        // balance from one moment beside a right from another.
+        var adsRemaining = await ads.RemainingAsync(userId, now, ct);
+
         return new DailyRewardsResponse(
             me.GiftCoins,
             streak,
             claimedToday,
             me.IsPremium,
             days,
-            Quotas.NextReset(now));
+            Quotas.NextReset(now),
+            adsRemaining,
+            RewardedAds.Amount);
     }
 
     /// <summary>Takes today's, if today's is there to take.</summary>

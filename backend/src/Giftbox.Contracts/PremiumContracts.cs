@@ -82,9 +82,24 @@ public record DailyRewardsResponse(
     bool ClaimedToday,
     bool IsPremium,
     List<DailyRewardDayResponse> Days,
-    DateTimeOffset ResetsAt);
+    DateTimeOffset ResetsAt,
+    int AdsRemaining = 0,
+    int AdAmount = 0);
 
 /// <summary>What a claim paid.</summary>
+/// <summary>A rewarded ad, handed out and waiting to be watched.</summary>
+public record RewardedAdStartResponse(
+    string ViewId,
+    int Amount,
+    int Remaining);
+
+/// <summary>What watching one paid, and what is left of the day.</summary>
+public record RewardedAdClaimResponse(
+    int Amount,
+    int Balance,
+    int Remaining,
+    DateTimeOffset ResetsAt);
+
 public record DailyRewardClaimResponse(
     int Streak,
     int FreeAmount,

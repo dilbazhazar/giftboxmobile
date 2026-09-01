@@ -56,6 +56,10 @@ public static class ErrorCodes
     public const string GenderAlreadySet = "GENDER_ALREADY_SET";
     public const string GenderRequired = "GENDER_REQUIRED";
 
+    public const string AdLimitReached = "AD_LIMIT_REACHED";
+    public const string AdNotFound = "AD_NOT_FOUND";
+    public const string AdTooFast = "AD_TOO_FAST";
+
     public const string BirthDateInvalid = "BIRTHDATE_INVALID";
     public const string BirthDateTooYoung = "BIRTHDATE_TOO_YOUNG";
 

@@ -253,6 +253,8 @@ export const en = {
           'Cloudflare: for accelerating and protecting web traffic and image delivery.',
           'Google Firebase: solely for delivering push notifications (the notification token).',
           'Apple: for processing in-app purchases.',
+          'Google AdMob: only to show the rewarded ads you start yourself. There is no advertising anywhere else in the app; an ad is loaded only when you press "Watch an ad". To choose one, AdMob may process your device advertising identifier and your approximate location (country or city level).',
+          'Consent for personalised advertising is asked separately: Google\'s consent screen in the EU and the UK, and on iOS Apple\'s tracking permission prompt as well. If you refuse, ads still work — they are simply not personalised, and your reward is unchanged. You can change this at any time in your device settings.',
           'Beyond these, your data is not shared with any third party, except with authorities where the applicable law requires it.',
         ],
       },

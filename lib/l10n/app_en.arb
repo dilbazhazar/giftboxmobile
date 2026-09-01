@@ -792,5 +792,17 @@
   "birthDateLocked": "Entered once, and not editable afterwards",
   "kvkkConsent": "I have read and accept the Personal Data Protection Notice.",
   "kvkkNotice": "Personal Data Protection Notice",
-  "kvkkRequired": "You must accept the notice to continue"
+  "kvkkRequired": "You must accept the notice to continue",
+  "watchAdEarn": "Watch an ad · {amount} GiftCoins",
+  "@watchAdEarn": {"placeholders": {"amount": {"type": "int"}}},
+  "watchAdCountdown": "{time} until it resets",
+  "@watchAdCountdown": {"placeholders": {"time": {"type": "String"}}},
+  "watchAdUnavailable": "No ad available right now, try again shortly",
+  "@watchAdUnavailable": {},
+  "watchAdIncomplete": "The ad was not finished, your right was not used",
+  "@watchAdIncomplete": {},
+  "watchAdLimit": "You have watched all of today's ads",
+  "@watchAdLimit": {},
+  "streakDay": "Day {day}",
+  "@streakDay": {"placeholders": {"day": {"type": "int"}}}
 }

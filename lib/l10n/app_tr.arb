@@ -792,5 +792,17 @@
   "birthDateLocked": "Doğum tarihi bir kez girilir ve sonradan değiştirilemez",
   "kvkkConsent": "Kişisel Verilerin Korunması Kanunu Aydınlatma Metni'ni okudum ve kabul ediyorum.",
   "kvkkNotice": "Aydınlatma Metni",
-  "kvkkRequired": "Devam etmek için aydınlatma metnini kabul etmelisin"
+  "kvkkRequired": "Devam etmek için aydınlatma metnini kabul etmelisin",
+  "watchAdEarn": "Reklam İzle · {amount} GiftCoin",
+  "@watchAdEarn": {"placeholders": {"amount": {"type": "int"}}},
+  "watchAdCountdown": "Yenilenmesine {time} kaldı",
+  "@watchAdCountdown": {"placeholders": {"time": {"type": "String"}}},
+  "watchAdUnavailable": "Şu anda gösterilecek reklam yok, birazdan tekrar dene",
+  "@watchAdUnavailable": {},
+  "watchAdIncomplete": "Reklam tamamlanmadı, hakkın düşmedi",
+  "@watchAdIncomplete": {},
+  "watchAdLimit": "Bugünlük izleme hakkın doldu",
+  "@watchAdLimit": {},
+  "streakDay": "{day}. gün",
+  "@streakDay": {"placeholders": {"day": {"type": "int"}}}
 }

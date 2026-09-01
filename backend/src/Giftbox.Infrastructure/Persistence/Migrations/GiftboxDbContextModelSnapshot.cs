@@ -726,6 +726,34 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                     b.ToTable("reports", (string)null);
                 });
 
+            modelBuilder.Entity("Giftbox.Domain.Entities.RewardedAdView", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("EarnedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Day");
+
+                    b.ToTable("rewarded_ad_views", (string)null);
+                });
+
             modelBuilder.Entity("Giftbox.Domain.Entities.Subscription", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1203,6 +1231,17 @@ namespace Giftbox.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Reporter");
+                });
+
+            modelBuilder.Entity("Giftbox.Domain.Entities.RewardedAdView", b =>
+                {
+                    b.HasOne("Giftbox.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Giftbox.Domain.Entities.Subscription", b =>

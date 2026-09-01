@@ -13,8 +13,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../ads/data/rewarded_ad_service.dart';
 import '../data/visitors_repository.dart';
 import '../domain/daily_reward.dart';
+import 'watch_ad_button.dart';
 
 /// Seven days, and what each one is worth.
 ///
@@ -42,7 +44,12 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
 
   Timer? _tick;
   bool _busy = false;
-  DailyRewardClaim? _celebrating;
+  bool _watchingAd = false;
+
+  /// The amount to show in the burst, whatever earned it.
+  int? _celebrating;
+
+  final _ads = RewardedAdService();
 
   @override
   void initState() {
@@ -56,12 +63,18 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.invalidate(dailyRewardsProvider);
     });
+
+    // Fetched while the board is being read, so the button plays instantly
+    // instead of spinning for four seconds after it is pressed. Nothing is
+    // shown by this and nothing is charged for it.
+    unawaited(_ads.preload());
   }
 
   @override
   void dispose() {
     _aurora.dispose();
     _tick?.cancel();
+    _ads.dispose();
     super.dispose();
   }
 
@@ -77,7 +90,7 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
       AppHaptics.success();
       setState(() {
         _busy = false;
-        _celebrating = claim;
+        _celebrating = claim.total;
       });
     } on AppException catch (e) {
       if (!mounted) return;
@@ -94,6 +107,65 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
       if (!mounted) return;
       setState(() => _busy = false);
       AppFeedback.error(context, AppLocalizations.of(context).errorGeneric);
+    }
+  }
+
+  /// Watching one through, and being paid for it.
+  ///
+  /// Four steps in a fixed order, and the order is what makes the promise
+  /// true. The server hands out a view before the advert plays; the advert
+  /// plays; Google says whether it was watched through; only then is the view
+  /// claimed. An ad that was closed early never reaches the claim, so the
+  /// day's right is still there — which is the difference between a limit and
+  /// a punishment for a phone call arriving at the wrong moment.
+  Future<void> _watchAd() async {
+    if (_watchingAd) return;
+    setState(() => _watchingAd = true);
+    AppHaptics.impact();
+
+    final l10n = AppLocalizations.of(context);
+    final repository = ref.read(visitorsRepositoryProvider);
+
+    try {
+      final ticket = await repository.startAd();
+
+      final outcome = await _ads.show();
+      if (!mounted) return;
+
+      if (outcome != RewardedAdOutcome.earned) {
+        setState(() => _watchingAd = false);
+        AppFeedback.info(
+          context,
+          outcome == RewardedAdOutcome.unavailable
+              ? l10n.watchAdUnavailable
+              : l10n.watchAdIncomplete,
+        );
+        return;
+      }
+
+      final reward = await repository.claimAd(ticket.viewId);
+      ref.invalidate(dailyRewardsProvider);
+      if (!mounted) return;
+
+      AppHaptics.success();
+      setState(() {
+        _watchingAd = false;
+        // The same burst the daily claim gives. It is the same event as far
+        // as the person is concerned: coins arrived.
+        _celebrating = reward.amount;
+      });
+    } on AppException catch (e) {
+      if (!mounted) return;
+      setState(() => _watchingAd = false);
+      ref.invalidate(dailyRewardsProvider);
+      AppFeedback.error(
+        context,
+        e.code == 'AD_LIMIT_REACHED' ? l10n.watchAdLimit : l10n.errorGeneric,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _watchingAd = false);
+      AppFeedback.error(context, l10n.errorGeneric);
     }
   }
 
@@ -129,7 +201,11 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
                 children: [
                   _Header(
                     balance: async.valueOrNull?.balance ?? 0,
-                    streak: async.valueOrNull?.streak ?? 1,
+                    adsRemaining: async.valueOrNull?.adsRemaining ?? 0,
+                    adAmount: async.valueOrNull?.adAmount ?? 0,
+                    adResetsAt: async.valueOrNull?.resetsAt,
+                    watchingAd: _watchingAd,
+                    onWatchAd: _watchAd,
                     onClose: () => context.pop(),
                   ),
                   Expanded(
@@ -153,10 +229,24 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
                 ],
               ),
             ),
+
+            // Where the run stands, docked at the bottom and centred, over
+            // the board rather than in it. It was a chip in the top row
+            // squeezed between a balance and a close button, which is neither
+            // centred nor large enough to be the thing somebody opened the
+            // screen to see — and being inside the scrolling list meant it
+            // left the screen exactly when the last tiles were being read.
+            if (async.valueOrNull != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _StreakDock(streak: async.value!.streak),
+              ),
             if (_celebrating != null)
               Positioned.fill(
                 child: _Celebration(
-                  claim: _celebrating!,
+                  amount: _celebrating!,
                   onDone: () => setState(() => _celebrating = null),
                 ),
               ),
@@ -170,12 +260,24 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
 class _Header extends StatelessWidget {
   const _Header({
     required this.balance,
-    required this.streak,
+    required this.adsRemaining,
+    required this.adAmount,
+    required this.adResetsAt,
+    required this.watchingAd,
+    required this.onWatchAd,
     required this.onClose,
   });
 
   final int balance;
-  final int streak;
+  final int adsRemaining;
+  final int adAmount;
+
+  /// Null until the board has arrived; the ad button waits rather than
+  /// counting down to a time nobody has been told yet.
+  final DateTime? adResetsAt;
+
+  final bool watchingAd;
+  final VoidCallback onWatchAd;
   final VoidCallback onClose;
 
   @override
@@ -211,11 +313,22 @@ class _Header extends StatelessWidget {
               // Beside the balance rather than at the bottom of the page: it
               // is the answer to the number next to it.
               _AddCoins(onTap: () => context.push(AppRoutes.buyGiftCoins)),
-              const Spacer(),
-              // Where in the run today is, centred and at the very top. It was
-              // under the board, which is the one place somebody checking
-              // their streak would not look.
-              _StreakChip(streak: streak),
+              if (adResetsAt != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                // The other answer to the same number, and the free one. It
+                // sits beside the shop rather than under the board because
+                // both are ways of arriving at coins, and a person looking at
+                // a balance is looking at exactly the place they are decided.
+                Flexible(
+                  child: WatchAdButton(
+                    amount: adAmount,
+                    remaining: adsRemaining,
+                    resetsAt: adResetsAt!,
+                    busy: watchingAd,
+                    onTap: onWatchAd,
+                  ),
+                ),
+              ],
               const Spacer(),
               _GlassClose(onTap: onClose, label: l10n.premiumClose),
             ],
@@ -246,41 +359,115 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Which day of the run today is.
-class _StreakChip extends StatelessWidget {
-  const _StreakChip({required this.streak});
+/// Where the run stands, docked at the bottom of the screen.
+///
+/// Centred, larger than the chip it replaces, and outside the scrolling list
+/// so it stays put while the board moves under it — the shape of a navigation
+/// bar, because that is the shape people already read as "this belongs to the
+/// screen, not to the content".
+///
+/// Seven pips under the number, so the answer to "how far along am I" can be
+/// had without reading anything.
+class _StreakDock extends StatelessWidget {
+  const _StreakDock({required this.streak});
 
   final int streak;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final onDark = Theme.of(context).brightness == Brightness.dark;
     final text = onDark ? Colors.white : Colors.black;
+    final ground = onDark ? const Color(0xFF0A0710) : const Color(0xFFFBF7FD);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        color: AppColors.premium.withValues(alpha: onDark ? 0.16 : 0.11),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.local_fire_department,
-            size: 14,
-            color: AppColors.premium,
+    return IgnorePointer(
+      child: Container(
+        padding: EdgeInsets.only(
+          top: AppSpacing.xxxl,
+          bottom: MediaQuery.of(context).padding.bottom + AppSpacing.md,
+        ),
+        // The board scrolls under it, so it fades out of the page rather than
+        // cutting across it with an edge.
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              ground.withValues(alpha: 0),
+              ground.withValues(alpha: 0.85),
+              ground,
+            ],
+            stops: const [0, 0.55, 1],
           ),
-          const SizedBox(width: 4),
-          Text(
-            '$streak/7',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: text,
+        ),
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: 9,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              color: AppColors.premium.withValues(alpha: onDark ? 0.18 : 0.12),
+              border: Border.all(
+                color: AppColors.premium.withValues(alpha: 0.25),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.local_fire_department,
+                      size: 19,
+                      color: AppColors.premium,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.streakDay(streak),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: text,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$streak/7',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: text.withValues(alpha: 0.45),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var day = 1; day <= 7; day++)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2.5),
+                        child: Container(
+                          width: day == streak ? 18 : 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            color: day <= streak
+                                ? AppColors.premium
+                                : text.withValues(alpha: 0.15),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -372,7 +559,9 @@ class _Board extends StatelessWidget {
         AppSpacing.page,
         0,
         AppSpacing.page,
-        AppSpacing.xxxl,
+        // Room for the dock, which floats over this list rather than in it.
+        // Without it the claim button ends up underneath the streak.
+        120,
       ),
       children: [
         // The offer, at the top. It was under the board, which on a phone
@@ -880,10 +1069,15 @@ class _PremiumOffer extends StatelessWidget {
 ///
 /// Short, and it says the number. A reward nobody saw land is a reward that
 /// did not happen as far as the person is concerned.
+/// The burst that says coins arrived.
+///
+/// Takes an amount rather than a claim, because the daily run and a watched
+/// advert are the same event as far as the person is concerned, and two
+/// animations for one feeling would be two animations to keep in step.
 class _Celebration extends StatefulWidget {
-  const _Celebration({required this.claim, required this.onDone});
+  const _Celebration({required this.amount, required this.onDone});
 
-  final DailyRewardClaim claim;
+  final int amount;
   final VoidCallback onDone;
 
   @override
@@ -948,7 +1142,7 @@ class _CelebrationState extends State<_Celebration>
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Text(
-                          l10n.dailyRewardsGot(widget.claim.total),
+                          l10n.dailyRewardsGot(widget.amount),
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,

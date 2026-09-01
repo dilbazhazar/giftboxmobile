@@ -2983,6 +2983,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Devam etmek için aydınlatma metnini kabul etmelisin'**
   String get kvkkRequired;
+
+  /// No description provided for @watchAdEarn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reklam İzle · {amount} GiftCoin'**
+  String watchAdEarn(int amount);
+
+  /// No description provided for @watchAdCountdown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenilenmesine {time} kaldı'**
+  String watchAdCountdown(String time);
+
+  /// No description provided for @watchAdUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu anda gösterilecek reklam yok, birazdan tekrar dene'**
+  String get watchAdUnavailable;
+
+  /// No description provided for @watchAdIncomplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reklam tamamlanmadı, hakkın düşmedi'**
+  String get watchAdIncomplete;
+
+  /// No description provided for @watchAdLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünlük izleme hakkın doldu'**
+  String get watchAdLimit;
+
+  /// No description provided for @streakDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}. gün'**
+  String streakDay(int day);
 }
 
 class _AppLocalizationsDelegate

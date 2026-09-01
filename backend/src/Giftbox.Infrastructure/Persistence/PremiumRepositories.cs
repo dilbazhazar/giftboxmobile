@@ -123,6 +123,36 @@ public sealed class QuotaRepository(GiftboxDbContext db) : IQuotaRepository
             """,
             ct);
     }
+
+    /// <inheritdoc />
+    public async Task<int?> TrySpendAsync(
+        Guid userId,
+        QuotaKind kind,
+        DateOnly day,
+        int limit,
+        CancellationToken ct)
+    {
+        // The WHERE on the DO UPDATE is the limit. Postgres takes the row lock
+        // before evaluating it, so two statements arriving together are
+        // ordered rather than both reading the same count — which is the
+        // difference between five ads a day and however many a fast phone can
+        // finish at once.
+        var counts = await db.Database
+            .SqlQuery<int>(
+                $"""
+                INSERT INTO quota_usage ("UserId", "Day", "Kind", "Count")
+                VALUES ({userId}, {day}, {kind.ToString()}, 1)
+                ON CONFLICT ("UserId", "Day", "Kind")
+                DO UPDATE SET "Count" = quota_usage."Count" + 1
+                WHERE quota_usage."Count" < {limit}
+                RETURNING "Count" AS "Value"
+                """)
+            .ToListAsync(ct);
+
+        // Nothing returned means the DO UPDATE matched nothing, which means
+        // the day was already full.
+        return counts.Count == 1 ? counts[0] : null;
+    }
 }
 
 public sealed class DailyRewardRepository(GiftboxDbContext db) : IDailyRewardRepository

@@ -32,6 +32,19 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
 
+        <!-- The AdMob app, named here because the SDK reads it from the
+             manifest at startup rather than from code. A missing or wrong
+             value crashes the app on launch by design, which is Google's way
+             of making sure it is never shipped unset.
+
+             Not a secret: it identifies the app to the ad network the same
+             way the bundle id does, and it is readable in any build. The
+             thing that must stay out of the repository is the AdMob account,
+             not this. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-7461002640544663~9290206193"/>
+
         <!-- Injected from GOOGLE_MAPS_API_KEY (local.properties or CI env).
              See android/app/build.gradle.kts. -->
         <meta-data

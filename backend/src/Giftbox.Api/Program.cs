@@ -73,6 +73,7 @@ builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
 builder.Services.AddScoped<IProfileViewRepository, ProfileViewRepository>();
 builder.Services.AddScoped<IQuotaRepository, QuotaRepository>();
+builder.Services.AddScoped<IRewardedAdRepository, RewardedAdRepository>();
 builder.Services.AddScoped<IDailyRewardRepository, DailyRewardRepository>();
 builder.Services.AddScoped<IGiftCoinRepository, GiftCoinRepository>();
 builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
@@ -94,6 +95,7 @@ builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<PremiumService>();
 builder.Services.AddScoped<DailyRewardService>();
+builder.Services.AddScoped<RewardedAdService>();
 builder.Services.AddScoped<DiscoverService>();
 builder.Services.AddScoped<PurchaseService>();
 // Stateless and certificate-pinned; one instance serves every request.

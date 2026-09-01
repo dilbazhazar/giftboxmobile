@@ -75,6 +75,18 @@ dependencies:
   firebase_core: ^3.8.1
   firebase_messaging: ^15.1.6
 
+  # Rewarded ads. The only advertising in the app: a person taps a button,
+  # watches one through, and is paid in GiftCoins. Nothing is shown anywhere
+  # else and nothing plays without being asked for.
+  #
+  # The package brings Google's User Messaging Platform with it, which is what
+  # collects the GDPR/consent answer the ad request needs. See docs/ADS.md.
+  google_mobile_ads: ^5.2.0
+  # iOS asks its own question before an ad can be personalised — App Tracking
+  # Transparency — and the store rejects an app that requests the identifier
+  # without it.
+  app_tracking_transparency: ^2.0.6
+
   # UI
   qr_flutter: ^4.1.0
 

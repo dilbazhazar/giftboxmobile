@@ -1617,4 +1617,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kvkkRequired => 'You must accept the notice to continue';
+
+  @override
+  String watchAdEarn(int amount) {
+    return 'Watch an ad · $amount GiftCoins';
+  }
+
+  @override
+  String watchAdCountdown(String time) {
+    return '$time until it resets';
+  }
+
+  @override
+  String get watchAdUnavailable =>
+      'No ad available right now, try again shortly';
+
+  @override
+  String get watchAdIncomplete =>
+      'The ad was not finished, your right was not used';
+
+  @override
+  String get watchAdLimit => 'You have watched all of today\'s ads';
+
+  @override
+  String streakDay(int day) {
+    return 'Day $day';
+  }
 }

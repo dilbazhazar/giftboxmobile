@@ -1620,4 +1620,29 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get kvkkRequired =>
       'Devam etmek için aydınlatma metnini kabul etmelisin';
+
+  @override
+  String watchAdEarn(int amount) {
+    return 'Reklam İzle · $amount GiftCoin';
+  }
+
+  @override
+  String watchAdCountdown(String time) {
+    return 'Yenilenmesine $time kaldı';
+  }
+
+  @override
+  String get watchAdUnavailable =>
+      'Şu anda gösterilecek reklam yok, birazdan tekrar dene';
+
+  @override
+  String get watchAdIncomplete => 'Reklam tamamlanmadı, hakkın düşmedi';
+
+  @override
+  String get watchAdLimit => 'Bugünlük izleme hakkın doldu';
+
+  @override
+  String streakDay(int day) {
+    return '$day. gün';
+  }
 }

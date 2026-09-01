@@ -12,7 +12,8 @@ namespace Giftbox.Api.Controllers;
 [Route("api/v1")]
 public sealed class PremiumController(
     PremiumService premium,
-    DailyRewardService rewards) : ControllerBase
+    DailyRewardService rewards,
+    RewardedAdService ads) : ControllerBase
 {
     /// <summary>Who has been looking at the caller's profile.</summary>
     /// <remarks>
@@ -43,6 +44,24 @@ public sealed class PremiumController(
     /// this server wrote — the app is told the amount afterwards, and is never
     /// in a position to name it.
     /// </remarks>
+    /// <summary>Asks for a rewarded ad, before showing one.</summary>
+    /// <remarks>
+    /// Costs nothing. The day's allowance is spent when the ad has been
+    /// watched, not when it is asked for, so an ad that fails to fill or is
+    /// abandoned takes nothing away from somebody who never saw one.
+    /// </remarks>
+    [HttpPost("rewards/ad")]
+    public async Task<ActionResult<RewardedAdStartResponse>> StartAd(
+        CancellationToken ct) =>
+        Ok(await ads.StartAsync(CurrentUserId, ct));
+
+    /// <summary>Pays for an ad that was watched through.</summary>
+    [HttpPost("rewards/ad/{viewId:guid}/claim")]
+    public async Task<ActionResult<RewardedAdClaimResponse>> ClaimAd(
+        Guid viewId,
+        CancellationToken ct) =>
+        Ok(await ads.ClaimAsync(CurrentUserId, viewId, ct));
+
     [HttpPost("rewards/daily/claim")]
     public async Task<ActionResult<DailyRewardClaimResponse>> Claim(
         CancellationToken ct) =>

@@ -256,6 +256,8 @@ export const tr = {
           'Cloudflare: web trafiğinin ve görsel dağıtımının hızlandırılması ve korunması için.',
           'Google Firebase: yalnızca anlık bildirimlerin iletilmesi için (bildirim jetonu).',
           'Apple: uygulama içi satın almaların işlenmesi için.',
+          'Google AdMob: yalnızca sizin başlattığınız ödüllü reklamların gösterilmesi için. Uygulamada başka hiçbir yerde reklam yoktur; bir reklam ancak siz "Reklam İzle" düğmesine bastığınızda yüklenir. AdMob, reklamı seçebilmek için cihazınızın reklam tanımlayıcısını ve yaklaşık konumunuzu (ülke/şehir düzeyinde) işleyebilir.',
+          'Kişiselleştirilmiş reklam için rızanız ayrıca sorulur: Avrupa Birliği ve Birleşik Krallık\'ta Google\'ın onay ekranı, iOS\'ta ayrıca Apple\'ın izleme izni penceresi gösterilir. Reddederseniz reklamlar çalışmaya devam eder, yalnızca kişiselleştirilmez ve ödülünüz değişmez. Bu tercihi cihazınızın ayarlarından dilediğiniz an değiştirebilirsiniz.',
           'Bunların dışında verileriniz hiçbir üçüncü tarafla paylaşılmaz; yalnızca yürürlükteki mevzuatın zorunlu kıldığı hâllerde yetkili makamlarla paylaşım yapılabilir.',
         ],
       },

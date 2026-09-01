@@ -23,6 +23,12 @@ abstract interface class VisitorsRepository {
 
   /// Takes today's. The amount is decided by the server and reported back.
   Future<DailyRewardClaim> claim();
+
+  /// Asks for a rewarded ad, before one is shown. Costs nothing.
+  Future<RewardedAdTicket> startAd();
+
+  /// Claims one that was watched through.
+  Future<RewardedAdReward> claimAd(String viewId);
 }
 
 class ApiVisitorsRepository implements VisitorsRepository {
@@ -77,6 +83,31 @@ class ApiVisitorsRepository implements VisitorsRepository {
       throw DioClient.mapError(e);
     }
   }
+
+  @override
+  Future<RewardedAdTicket> startAd() async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>('/rewards/ad');
+      return RewardedAdTicket.fromJson(response.data!);
+    } catch (e) {
+      throw DioClient.mapError(e);
+    }
+  }
+
+  @override
+  Future<RewardedAdReward> claimAd(String viewId) async {
+    try {
+      // The view id and nothing else. What it is worth, and whether it is
+      // still claimable, are the server's to say — an amount sent from here
+      // would be an amount the client got to choose.
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/rewards/ad/$viewId/claim',
+      );
+      return RewardedAdReward.fromJson(response.data!);
+    } catch (e) {
+      throw DioClient.mapError(e);
+    }
+  }
 }
 
 /// Fixtures, for running the app without a backend.
@@ -110,6 +141,21 @@ class MockVisitorsRepository implements VisitorsRepository {
     freeAmount: 15,
     premiumAmount: 0,
     balance: 15,
+  );
+
+  @override
+  Future<RewardedAdTicket> startAd() async => const RewardedAdTicket(
+    viewId: 'mock-view',
+    amount: 15,
+    remaining: 5,
+  );
+
+  @override
+  Future<RewardedAdReward> claimAd(String viewId) async => RewardedAdReward(
+    amount: 15,
+    balance: 15,
+    remaining: 4,
+    resetsAt: DateTime.now().add(const Duration(hours: 6)),
   );
 }
 

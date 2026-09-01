@@ -75,6 +75,14 @@
 			</array>
 		</dict>
 	</array>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-7461002640544663~9290206193</string>
+	<!-- Asked once, the first time an ad is about to be requested, and only
+	     after Google's own consent form has been through. Apple requires the
+	     sentence to say what the permission is actually for; "improve your
+	     experience" is the phrasing that gets an app rejected. -->
+	<key>NSUserTrackingUsageDescription</key>
+	<string>İzin verirsen izlediğin ödüllü reklamlar ilgi alanlarına göre seçilir. İzin vermezsen reklamlar yine çalışır, sadece kişiselleştirilmez.</string>
 	<key>GIDClientID</key>
 	<string>332167450914-n3bd58k0vefmfmeqo9267t6abhjnm1t6.apps.googleusercontent.com</string>
 	<key>GIDServerClientID</key>

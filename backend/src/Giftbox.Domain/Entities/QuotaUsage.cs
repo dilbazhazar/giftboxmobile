@@ -46,7 +46,18 @@ public enum QuotaKind
     /// a string: removing it would turn any row this outlives into a parse
     /// failure.
     /// </remarks>
-    NewConversations
+    NewConversations,
+
+    /// <summary>
+    /// Rewarded ads watched through.
+    /// </summary>
+    /// <remarks>
+    /// Counted here rather than by scanning the views table, because this is
+    /// the only counter in the codebase that can be incremented and refused in
+    /// the same statement — which is what stops five ads finishing at once
+    /// from paying for six.
+    /// </remarks>
+    RewardedAds
 }
 
 /// <summary>The limits themselves, and the clock they run on.</summary>

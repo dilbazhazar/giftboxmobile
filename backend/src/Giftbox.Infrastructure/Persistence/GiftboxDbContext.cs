@@ -29,6 +29,7 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<DailyReward> DailyRewards => Set<DailyReward>();
     public DbSet<GiftCoinEntry> GiftCoinEntries => Set<GiftCoinEntry>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
+    public DbSet<RewardedAdView> RewardedAdViews => Set<RewardedAdView>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -314,6 +315,20 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.HasOne(r => r.User)
                 .WithMany()
                 .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<RewardedAdView>(entity =>
+        {
+            entity.ToTable("rewarded_ad_views");
+            entity.HasKey(v => v.Id);
+
+            // How the day's board is read, and how a pending view is found.
+            entity.HasIndex(v => new { v.UserId, v.Day });
+
+            entity.HasOne(v => v.User)
+                .WithMany()
+                .HasForeignKey(v => v.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

@@ -803,6 +803,48 @@ public interface IQuotaRepository
 
     /// <summary>Uses one, creating the day's row if this is the first.</summary>
     Task SpendAsync(Guid userId, QuotaKind kind, DateOnly day, CancellationToken ct);
+
+    /// <summary>
+    /// Uses one, but only while there are fewer than <paramref name="limit"/>
+    /// already used.
+    /// </summary>
+    /// <returns>
+    /// The count afterwards, or <c>null</c> when the day was already full and
+    /// nothing was changed.
+    /// </returns>
+    /// <remarks>
+    /// The test and the increment are one statement so that two requests
+    /// arriving together cannot both read four and both write five. Every
+    /// other limit in the codebase is checked and then spent, which is safe
+    /// only because being one over on a friend request costs nobody anything.
+    /// This one pays money.
+    /// </remarks>
+    Task<int?> TrySpendAsync(
+        Guid userId,
+        QuotaKind kind,
+        DateOnly day,
+        int limit,
+        CancellationToken ct);
+}
+
+/// <summary>Rewarded ads, from handed out to paid for.</summary>
+public interface IRewardedAdRepository
+{
+    Task AddAsync(RewardedAdView view, CancellationToken ct);
+
+    /// <summary>
+    /// Claims a pending view, once.
+    /// </summary>
+    /// <returns>
+    /// The view as it was claimed, or <c>null</c> when there was nothing to
+    /// claim — wrong owner, already paid, or started too long ago.
+    /// </returns>
+    Task<RewardedAdView?> TryEarnAsync(
+        Guid viewId,
+        Guid userId,
+        DateTimeOffset now,
+        TimeSpan window,
+        CancellationToken ct);
 }
 
 public interface IPushSender

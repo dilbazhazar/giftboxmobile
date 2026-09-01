@@ -38,6 +38,8 @@ class DailyRewards {
     required this.isPremium,
     required this.days,
     required this.resetsAt,
+    this.adsRemaining = 0,
+    this.adAmount = 0,
   });
 
   /// GiftCoins held. Counted by the server; nothing here adds to it.
@@ -54,6 +56,14 @@ class DailyRewards {
   /// the reader may not be there.
   final DateTime resetsAt;
 
+  /// How many rewarded ads are left today. Counted by the server, on the
+  /// same clock the run resets on.
+  final int adsRemaining;
+
+  /// What one ad pays. Sent rather than assumed, so the button and the
+  /// payment can never disagree.
+  final int adAmount;
+
   /// Whether there is anything to take right now.
   bool get hasClaim => !claimedToday && days.any((d) => d.claimable);
 
@@ -66,7 +76,59 @@ class DailyRewards {
         .map((e) => DailyRewardDay.fromJson(e as Map<String, dynamic>))
         .toList(),
     resetsAt: DateTime.parse(json['resetsAt'] as String).toLocal(),
+    adsRemaining: json['adsRemaining'] as int? ?? 0,
+    adAmount: json['adAmount'] as int? ?? 0,
   );
+}
+
+/// A rewarded ad the server handed out, waiting to be watched.
+class RewardedAdTicket {
+  const RewardedAdTicket({
+    required this.viewId,
+    required this.amount,
+    required this.remaining,
+  });
+
+  /// What the claim is made against. Single use.
+  final String viewId;
+
+  final int amount;
+
+  /// Rights left before this one was watched.
+  final int remaining;
+
+  factory RewardedAdTicket.fromJson(Map<String, dynamic> json) =>
+      RewardedAdTicket(
+        viewId: json['viewId'] as String,
+        amount: json['amount'] as int? ?? 0,
+        remaining: json['remaining'] as int? ?? 0,
+      );
+}
+
+/// What watching one paid.
+class RewardedAdReward {
+  const RewardedAdReward({
+    required this.amount,
+    required this.balance,
+    required this.remaining,
+    required this.resetsAt,
+  });
+
+  final int amount;
+  final int balance;
+
+  /// Rights left afterwards. Zero starts the countdown.
+  final int remaining;
+
+  final DateTime resetsAt;
+
+  factory RewardedAdReward.fromJson(Map<String, dynamic> json) =>
+      RewardedAdReward(
+        amount: json['amount'] as int? ?? 0,
+        balance: json['balance'] as int? ?? 0,
+        remaining: json['remaining'] as int? ?? 0,
+        resetsAt: DateTime.parse(json['resetsAt'] as String).toLocal(),
+      );
 }
 
 /// What a claim paid.
