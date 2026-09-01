@@ -123,7 +123,13 @@ class RewardedAdService {
 
     RewardedAd.load(
       adUnitId: AdIds.rewarded,
-      request: const AdRequest(),
+      // Said out loud rather than left to the SDK to infer. Somebody who
+      // refused tracking still gets an advert and still gets paid for it —
+      // it is simply chosen knowing nothing about them, which is the only
+      // kind we are allowed to ask for.
+      request: AdRequest(
+        nonPersonalizedAds: !AdConsent.instance.personalised,
+      ),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           lastError = null;

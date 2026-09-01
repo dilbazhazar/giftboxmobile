@@ -1623,12 +1623,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String watchAdEarn(int amount) {
-    return 'Reklam İzle · $amount GiftCoin';
+    return 'Reklam izle · $amount GiftCoin kazan';
   }
 
   @override
   String watchAdCountdown(String time) {
-    return 'Yeni hak: $time';
+    return 'İzleme hakkının yenilenmesine $time kaldı';
   }
 
   @override

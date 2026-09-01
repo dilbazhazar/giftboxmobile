@@ -34,6 +34,7 @@ class AdConsent {
   bool _started = false;
   bool _ready = false;
   bool _initialised = false;
+  bool _tracking = false;
 
   String _consentState = 'not started';
   String _trackingState = Platform.isIOS ? 'not asked' : 'n/a (android)';
@@ -41,6 +42,17 @@ class AdConsent {
 
   /// Whether the SDK may request ads at all.
   bool get canRequestAds => _ready && _initialised;
+
+  /// Whether an advert may be chosen using anything about this person.
+  ///
+  /// On iOS that is the App Tracking Transparency answer and nothing else:
+  /// without it there is no advertising identifier to personalise against, and
+  /// asking for a personalised ad anyway would be asking for one we are not
+  /// allowed to serve. Refusing does not mean no ad — it means an ad chosen
+  /// knowing nothing, which is the request we then make explicitly.
+  ///
+  /// On Android the UMP answer governs and the SDK applies it itself.
+  bool get personalised => Platform.isIOS ? _tracking : true;
 
   /// What happened, in the order it happened, for the diagnostics sheet.
   ///
@@ -51,6 +63,7 @@ class AdConsent {
     'tracking': _trackingState,
     'sdk': _initState,
     'can request ads': '$canRequestAds',
+    'personalised': '$personalised',
     'unit': AdIds.isLive ? 'live' : 'google test unit',
     'test devices': AdIds.testDevices.isEmpty
         ? 'none registered in code'
@@ -140,9 +153,13 @@ class AdConsent {
     // Asked once by the system, ever. If the device's global "Allow Apps to
     // Request to Track" is off, the status is already denied and no prompt
     // will ever appear — which looks exactly like an app that forgot to ask.
-    if (before != TrackingStatus.notDetermined) return '${before.name} (already answered)';
+    if (before != TrackingStatus.notDetermined) {
+      _tracking = before == TrackingStatus.authorized;
+      return '${before.name} (already answered)';
+    }
 
     final after = await AppTrackingTransparency.requestTrackingAuthorization();
+    _tracking = after == TrackingStatus.authorized;
     return after.name;
   }
 

@@ -253,6 +253,20 @@ console as a test device **matches nobody**, because the console matches on
 that identifier. That is why a phone that "was added as a test device" still
 gets live requests and no fill.
 
+### When tracking is refused
+
+The advert still plays and still pays. What changes is that the request goes
+out with `nonPersonalizedAds: true` — said out loud rather than left to the
+SDK to infer — so it is chosen knowing nothing about the person watching,
+which is the only kind we are allowed to ask for without the identifier.
+
+Refusing does mean **less fill**, and on a device registered as a test device
+in the AdMob console it means *no* fill: the console matches on the
+advertising identifier, and a refused identifier reads as all zeroes and
+matches nobody. That is why a phone with tracking on sees ads immediately and
+the same phone with tracking off sees none — it stopped being a test device,
+and a new account has almost nothing to serve a real request with.
+
 ### Diagnostics on the device
 
 Hold the ad button. A sheet reports which unit was asked, what both consent

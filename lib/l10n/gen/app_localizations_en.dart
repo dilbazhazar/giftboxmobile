@@ -1620,12 +1620,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String watchAdEarn(int amount) {
-    return 'Watch an ad · $amount GiftCoins';
+    return 'Watch an ad · earn $amount GiftCoins';
   }
 
   @override
   String watchAdCountdown(String time) {
-    return 'New in $time';
+    return '$time until your ads reset';
   }
 
   @override

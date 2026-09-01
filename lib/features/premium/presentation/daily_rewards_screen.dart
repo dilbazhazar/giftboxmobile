@@ -18,7 +18,7 @@ import '../../ads/presentation/ad_diagnostics.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/visitors_repository.dart';
 import '../domain/daily_reward.dart';
-import 'watch_ad_button.dart';
+import 'daily_rewards_header.dart';
 
 /// Seven days, and what each one is worth.
 ///
@@ -48,6 +48,25 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
   bool _busy = false;
   bool _watchingAd = false;
 
+  /// The ad caption on the line under the header.
+  ///
+  /// Owned here rather than by the button, because what opens and closes it is
+  /// known here: the screen arriving, the button being tapped, and the day's
+  /// allowance running out — which is a fact about the server's answer, not
+  /// about a widget.
+  late final AnimationController _caption = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+    reverseDuration: const Duration(milliseconds: 320),
+  );
+
+  /// How long the introduction stays out: long enough to read at a glance,
+  /// short enough that it is gone before it becomes furniture.
+  static const _captionDwell = Duration(milliseconds: 3600);
+
+  Timer? _captionRetract;
+  Timer? _captionTick;
+
   /// The amount to show in the burst, whatever earned it.
   int? _celebrating;
 
@@ -70,12 +89,19 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
     // instead of spinning for four seconds after it is pressed. Nothing is
     // shown by this and nothing is charged for it.
     unawaited(_ads.preload());
+
+    // Says what the round button is for, then gets out of the way.
+    _caption.forward();
+    _scheduleCaptionRetract();
   }
 
   @override
   void dispose() {
     _aurora.dispose();
     _tick?.cancel();
+    _caption.dispose();
+    _captionRetract?.cancel();
+    _captionTick?.cancel();
     _ads.dispose();
     super.dispose();
   }
@@ -123,6 +149,8 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
   Future<void> _watchAd() async {
     if (_watchingAd) return;
     setState(() => _watchingAd = true);
+    _captionRetract?.cancel();
+    _caption.reverse();
     AppHaptics.impact();
 
     final l10n = AppLocalizations.of(context);
@@ -182,6 +210,34 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
     }
   }
 
+  void _scheduleCaptionRetract() {
+    _captionRetract?.cancel();
+    _captionRetract = Timer(_captionDwell, () {
+      if (mounted) _caption.reverse();
+    });
+  }
+
+  /// Keeps the caption out, counting, once the day's allowance is gone.
+  ///
+  /// That is the one state where the words are an answer rather than a pitch:
+  /// there is nothing to press, and the only useful thing to say is when there
+  /// will be. It ticks in seconds because the clock counts in them.
+  void _onAllowanceChanged(int remaining) {
+    if (remaining <= 0) {
+      if (_captionTick != null) return;
+      _captionRetract?.cancel();
+      _caption.forward();
+      _captionTick = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    } else if (_captionTick != null) {
+      // Midnight arrived while the screen was open.
+      _captionTick?.cancel();
+      _captionTick = null;
+      _scheduleCaptionRetract();
+    }
+  }
+
   /// Waits for Google's confirmation to reach our server.
   ///
   /// The reward is paid by the callback, not by this call — so what happens
@@ -214,6 +270,13 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
     final async = ref.watch(dailyRewardsProvider);
     final onDark = Theme.of(context).brightness == Brightness.dark;
 
+    // Watched rather than polled: the allowance only changes when the server
+    // says so, and that is exactly when this fires.
+    ref.listen(dailyRewardsProvider, (_, next) {
+      final remaining = next.valueOrNull?.adsRemaining;
+      if (remaining != null) _onAllowanceChanged(remaining);
+    });
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: onDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -238,14 +301,16 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
             SafeArea(
               child: Column(
                 children: [
-                  _Header(
+                  DailyRewardsHeader(
                     balance: async.valueOrNull?.balance ?? 0,
                     adsRemaining: async.valueOrNull?.adsRemaining ?? 0,
                     adAmount: async.valueOrNull?.adAmount ?? 0,
                     adResetsAt: async.valueOrNull?.resetsAt,
                     watchingAd: _watchingAd,
+                    captionReveal: _caption,
                     onWatchAd: _watchAd,
                     onDiagnose: () => AdDiagnostics.show(context, _ads),
+                    onBuyCoins: () => context.push(AppRoutes.buyGiftCoins),
                     onClose: () => context.pop(),
                   ),
                   Expanded(
@@ -292,121 +357,6 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.balance,
-    required this.adsRemaining,
-    required this.adAmount,
-    required this.adResetsAt,
-    required this.watchingAd,
-    required this.onWatchAd,
-    required this.onDiagnose,
-    required this.onClose,
-  });
-
-  final int balance;
-  final int adsRemaining;
-  final int adAmount;
-
-  /// Null until the board has arrived; the ad button waits rather than
-  /// counting down to a time nobody has been told yet.
-  final DateTime? adResetsAt;
-
-  final bool watchingAd;
-  final VoidCallback onWatchAd;
-  final VoidCallback onDiagnose;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final onDark = Theme.of(context).brightness == Brightness.dark;
-    final text = onDark ? Colors.white : Colors.black;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.md,
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              // The balance sits where money sits in every app that has any:
-              // top left, always visible, never explained.
-              Container(
-                padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  color: onDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.05),
-                ),
-                child: GiftCoinBalance(amount: balance, color: text),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              // Beside the balance rather than at the bottom of the page: it
-              // is the answer to the number next to it.
-              _AddCoins(onTap: () => context.push(AppRoutes.buyGiftCoins)),
-              const SizedBox(width: AppSpacing.sm),
-              // The other answer to the same number, and the free one. It sits
-              // beside the shop rather than under the board because both are
-              // ways of arriving at coins, and a person looking at a balance
-              // is looking at exactly the place they are decided.
-              //
-              // Expanded rather than Flexible beside a Spacer. Those are two
-              // flexible children sharing the free space equally, so a
-              // caption that retracted left half a row of nothing *after* the
-              // close button and dragged it inwards — the close moved every
-              // time the label opened or shut. One Expanded takes all of it
-              // and the close stays pinned to the edge, which is where a
-              // close button has to be to be found without looking.
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: adResetsAt == null
-                      ? const SizedBox.shrink()
-                      : WatchAdButton(
-                          amount: adAmount,
-                          remaining: adsRemaining,
-                          resetsAt: adResetsAt!,
-                          busy: watchingAd,
-                          onTap: onWatchAd,
-                          onDiagnose: onDiagnose,
-                        ),
-                ),
-              ),
-              _GlassClose(onTap: onClose, label: l10n.premiumClose),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            l10n.dailyRewards,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-              color: text,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.dailyRewardsSubtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.35,
-              color: text.withValues(alpha: 0.55),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -518,71 +468,6 @@ class _StreakDock extends StatelessWidget {
                   ],
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AddCoins extends StatelessWidget {
-  const _AddCoins({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      label: l10n.buyGiftCoins,
-      child: Material(
-        color: AppColors.premium,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: const SizedBox(
-            width: 30,
-            height: 30,
-            child: Icon(Icons.add, size: 19, color: Colors.white),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GlassClose extends StatelessWidget {
-  const _GlassClose({required this.onTap, required this.label});
-
-  final VoidCallback onTap;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final onDark = Theme.of(context).brightness == Brightness.dark;
-    return Semantics(
-      button: true,
-      label: label,
-      child: Material(
-        color: onDark
-            ? Colors.white.withValues(alpha: 0.09)
-            : Colors.black.withValues(alpha: 0.05),
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(
-              Icons.close,
-              size: 20,
-              color: (onDark ? Colors.white : Colors.black).withValues(
-                alpha: 0.8,
-              ),
             ),
           ),
         ),

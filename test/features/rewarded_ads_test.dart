@@ -444,28 +444,34 @@ void main() {
   });
 
   group('the header holds still', () {
-    test('the close button is pinned, not pushed', () {
-      // Flexible beside a Spacer is two flexible children splitting the free
-      // space equally: when the ad caption retracted, half a row of nothing
-      // was left *after* the close button and dragged it inwards. It moved
-      // every time the label opened or shut, which is the one thing a close
-      // button must never do.
-      final screen = _read(
-        'lib/features/premium/presentation/daily_rewards_screen.dart',
+    test('the caption does not share the row', () {
+      // It did, and there was no wording short enough to survive it: between
+      // a balance, two round buttons and a close button, a 393-point phone
+      // left about ninety points for a sentence. Now the row holds only
+      // fixed-width controls and the caption has a line of its own.
+      //
+      // That it actually fits is not checked by reading the file — it is
+      // built at every screen width in reward_header_layout_test.dart.
+      final header = _read(
+        'lib/features/premium/presentation/daily_rewards_header.dart',
       );
 
-      final header = screen.substring(
-        screen.indexOf('class _Header'),
-        screen.indexOf('class _StreakDock'),
-      );
+      expect(header, contains('WatchAdCircle('));
+      expect(header, contains('WatchAdCaption('));
 
-      expect(header, contains('Expanded('));
-      expect(header, contains('alignment: Alignment.centerLeft'));
+      final row = header.substring(
+        header.indexOf('Row('),
+        header.indexOf('WatchAdCaption('),
+      );
       expect(
-        header,
-        isNot(contains('const Spacer()')),
-        reason: 'a Spacer beside a Flexible is what moved the close button',
+        row,
+        isNot(contains('WatchAdCaption')),
+        reason: 'the words belong on their own line, not in the row',
       );
+
+      // The one thing in that row whose width nobody controls is the number,
+      // so the number is what gives when space runs out.
+      expect(_read('lib/core/widgets/giftcoin.dart'), contains('Flexible('));
     });
 
     test('the ad caption and the map countdown are the same widget', () {

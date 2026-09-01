@@ -23,6 +23,7 @@ class SlidingLabel extends StatelessWidget {
     required this.animation,
     required this.text,
     this.icon,
+    this.gap = 8,
   });
 
   /// 0 fully retracted, 1 fully out.
@@ -32,6 +33,9 @@ class SlidingLabel extends StatelessWidget {
 
   /// Optional, and small. The button beside it usually says enough.
   final IconData? icon;
+
+  /// Room left for the button this unrolls out of. Zero when there is none.
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +63,7 @@ class SlidingLabel extends StatelessWidget {
         );
       },
       child: Padding(
-        padding: const EdgeInsets.only(left: 8),
+        padding: EdgeInsets.only(left: gap),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           decoration: BoxDecoration(

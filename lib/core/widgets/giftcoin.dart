@@ -59,12 +59,23 @@ class GiftCoinBalance extends StatelessWidget {
       children: [
         GiftCoinMark(size: size),
         SizedBox(width: size * 0.3),
-        Text(
-          formatGiftCoins(context, amount),
-          style: TextStyle(
-            fontSize: fontSize,
-            fontWeight: FontWeight.w700,
-            color: color ?? Theme.of(context).textTheme.titleMedium?.color,
+        // Flexible, because this is the only thing in a header row whose
+        // width nobody controls: the number is however long somebody's
+        // balance is. Everything beside it is a fixed control that has to
+        // stay where it is, so when a row runs out of space the number is
+        // what gives — a shortened balance a tap away from the exact figure,
+        // rather than a close button pushed off the screen.
+        Flexible(
+          child: Text(
+            formatGiftCoins(context, amount),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w700,
+              color: color ?? Theme.of(context).textTheme.titleMedium?.color,
+            ),
           ),
         ),
       ],

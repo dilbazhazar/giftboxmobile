@@ -2987,13 +2987,13 @@ abstract class AppLocalizations {
   /// No description provided for @watchAdEarn.
   ///
   /// In tr, this message translates to:
-  /// **'Reklam İzle · {amount} GiftCoin'**
+  /// **'Reklam izle · {amount} GiftCoin kazan'**
   String watchAdEarn(int amount);
 
   /// No description provided for @watchAdCountdown.
   ///
   /// In tr, this message translates to:
-  /// **'Yeni hak: {time}'**
+  /// **'İzleme hakkının yenilenmesine {time} kaldı'**
   String watchAdCountdown(String time);
 
   /// No description provided for @watchAdUnavailable.
