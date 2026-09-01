@@ -138,16 +138,19 @@ olmalı.
 
 ## Hâlâ açık olan
 
-**Posta kutuları yok.** `support@dropgiftbox.com` ve `legal@dropgiftbox.com`
-yayınlanmış hukuki metinlerde ve bu notta yazılı, ama açılmış değil:
-dropgiftbox.com'un MX kaydı `mx.turkticaret.net`'i gösteriyor ve orada bu iki
-kutu tanımlı değil. Apple destek adresine yazabilir, KVKK metni başvuruları o
-adrese yönlendiriyor. **Gönderimden önce açılması gereken tek şey budur.**
-
 **Ekran görüntüleri ve mağaza metinleri** App Store Connect'te girilmedi.
 
 **App Privacy anketi** reklam kalemlerini içermeli — `PrivacyInfo.xcprivacy`
 ile birebir aynı olacak şekilde; tablo `docs/ADS.md` içinde.
+
+---
+
+## Posta kutuları — kapandı
+
+`support@` ve `legal@dropgiftbox.com` kendi sunucumuzda çalışıyor. MX, SPF,
+DKIM ve DMARC yayında; 2026-09-01'de uçtan uca doğrulandı — dışarıdan gelen
+posta düşüyor, giden posta SPF ve DKIM'den geçiyor ve DKIM `From:` alanıyla
+hizalı. Ayrıntı: `docs/MAIL.md`.
 
 ---
 

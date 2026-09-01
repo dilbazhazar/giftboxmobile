@@ -67,6 +67,31 @@ five minutes in that panel before switching.
 - Simplest for one person: forward both to a personal address from roundcube's
   filters, and answer from there.
 
+## Two traps this hit on the way up
+
+**`docker restart` is not enough.** docker-mailserver copies
+`/tmp/docker-mailserver/opendkim` into `/etc/opendkim` when a container is
+*created*. A restart keeps the container filesystem, so a key added afterwards
+sits in the config directory, appears in every file you look at, and is
+invisible to the running OpenDKIM. The symptom is `no signing table match for
+'support@dropgiftbox.com'` in the mail log and `DKIM check: none` in a
+verifier report — an unsigned message, with a published key and correct tables
+sitting right there. The fix is to recreate, not restart:
+
+```sh
+ssh giftbox 'cd /opt/mail && docker compose up -d --force-recreate mailserver'
+```
+
+**Anything sending through this server must set `Date`.** Postfix adds it for
+locally submitted mail but not for SMTP, and amavis rejects a message without
+one: `554 5.6.0 Bounce — BAD HEADER, Missing required header field: "Date"`.
+Python's `smtplib` does not add it. A script that sends from here needs both:
+
+```python
+msg["Date"] = formatdate(localtime=True)
+msg["Message-ID"] = make_msgid(domain="dropgiftbox.com")
+```
+
 ## Checking it works
 
 ```sh
@@ -79,8 +104,19 @@ ssh giftbox 'docker exec mailserver tail -30 /var/log/mail/mail.log'
 ```
 
 Send one to `check-auth@verifier.port25.com` from the new address and it
-replies with SPF, DKIM and DMARC results in plain English. Do that before
-telling Apple the address works.
+replies with SPF, DKIM and DMARC results in plain English.
+
+That was done on 2026-09-01 and the reply reads:
+
+```
+SPF check:   pass
+DKIM check:  pass (matches From: support@dropgiftbox.com)
+```
+
+DKIM matching the `From:` domain is the part that matters — that is the
+alignment DMARC checks, and without it a passing signature proves nothing
+about who sent the message. The reply arriving at all is the other half of the
+test: it is an external sender delivering to `support@dropgiftbox.com`.
 
 ## What still points at the old provider
 
