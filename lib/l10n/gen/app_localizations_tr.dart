@@ -1628,7 +1628,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String watchAdCountdown(String time) {
-    return 'Yenilenmesine $time kaldı';
+    return 'Yeni hak: $time';
   }
 
   @override

@@ -1,0 +1,15 @@
+# app-ads.txt — https://iabtechlab.com/app-ads-txt/
+#
+# Says, in public, who is allowed to sell advertising inventory in the
+# GiftBox app. A buyer that finds no such file, or a file that does not name
+# the seller offering the inventory, treats the bid as unauthorised — which
+# is not an error anybody sees, only demand that quietly does not arrive.
+#
+# Google verifies this by reading the developer website on the store listing,
+# so it does nothing until the app is published with dropgiftbox.com set as
+# that website. It is here early because there is no reason for it not to be.
+#
+# The publisher id is the AdMob account's — the same digits as the app id
+# ca-app-pub-7461002640544663~9290206193 — and f08c47fec0942fa0 is Google's
+# own certification authority id, identical for every Google publisher.
+google.com, pub-7461002640544663, DIRECT, f08c47fec0942fa0

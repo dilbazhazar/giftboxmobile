@@ -353,7 +353,14 @@ class _FeedbackCard extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   message.title,
-                                  maxLines: 1,
+                                  // Two lines when the title is the whole
+                                  // message. One when something is written
+                                  // under it — there the title is a name or a
+                                  // heading, and a name that wraps is a name
+                                  // that looks broken.
+                                  maxLines: message.description == null
+                                      ? 2
+                                      : 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: Theme.of(
                                     context,

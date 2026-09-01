@@ -7,8 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/feedback/app_haptics.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/giftcoin.dart';
+import '../../../core/widgets/sliding_label.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/visitors_repository.dart';
 
@@ -105,8 +105,9 @@ class _RewardDockState extends ConsumerState<RewardDock>
           },
         ),
         if (rewards != null && !ready)
-          _SlidingLabel(
+          SlidingLabel(
             animation: _reveal,
+            icon: Icons.schedule,
             text: '${l10n.dailyRewardsNextShort} ${_clock(rewards.resetsAt)}',
           ),
       ],
@@ -119,72 +120,6 @@ class _RewardDockState extends ConsumerState<RewardDock>
     final hours = left.inHours;
     final minutes = left.inMinutes % 60;
     return hours > 0 ? '${hours}s ${minutes}dk' : '${minutes}dk';
-  }
-}
-
-/// The label, revealed sideways out of the button.
-///
-/// Width rather than opacity: fading a pill in and out leaves a rectangle of
-/// nothing sitting on the map between showings, and the map is the content.
-class _SlidingLabel extends StatelessWidget {
-  const _SlidingLabel({required this.animation, required this.text});
-
-  final Animation<double> animation;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
-
-    return AnimatedBuilder(
-      animation: curved,
-      builder: (context, child) {
-        if (curved.value == 0) return const SizedBox.shrink();
-        return ClipRect(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            widthFactor: curved.value,
-            child: Opacity(
-              // Lags the width slightly, so the words arrive after there is
-              // room for them rather than being squeezed out of the button.
-              opacity: Curves.easeIn.transform(curved.value),
-              child: child,
-            ),
-          ),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.only(left: 8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            color: Colors.black.withValues(alpha: 0.68),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.schedule, size: 12, color: Colors.white70),
-              const SizedBox(width: 5),
-              Text(
-                text,
-                maxLines: 1,
-                softWrap: false,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

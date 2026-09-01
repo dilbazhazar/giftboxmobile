@@ -518,6 +518,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               // the map's own controls.
               Positioned(
                 left: AppSpacing.lg,
+                // Bounded on the right as well, so a long label ellipsizes at
+                // the screen edge instead of running off it. The row inside
+                // is still laid out from the left and its empty half does not
+                // take touches, so nothing else moves.
+                right: AppSpacing.lg,
                 bottom: showsBottomCard ? 200 : 96,
                 child: const RewardDock(),
               ),

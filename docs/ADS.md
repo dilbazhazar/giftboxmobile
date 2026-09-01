@@ -198,6 +198,19 @@ a different key is refused, the correct one pays exactly 15, a retry pays
 nothing more, and a signed callback naming a view that does not exist creates
 nothing. The `.env` is restored afterwards.
 
+## app-ads.txt
+
+`https://dropgiftbox.com/app-ads.txt` names the AdMob account as an authorised
+seller of GiftBox inventory. A programmatic buyer that finds no such file, or
+one that does not name the seller offering the impression, treats the bid as
+unauthorised — which is not an error anybody sees, only demand that quietly
+does not arrive.
+
+It is served from `frontend/public/app-ads.txt` and deploys with the site.
+Google **verifies** it by reading the developer website on the store listing,
+so it does nothing at all until the app is published with `dropgiftbox.com`
+set as that website. Until then it is correct and inert.
+
 ## Consent
 
 Two questions, in this order, once per launch, the first time an ad is about

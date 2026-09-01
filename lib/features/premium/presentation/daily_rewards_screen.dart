@@ -351,23 +351,33 @@ class _Header extends StatelessWidget {
               // Beside the balance rather than at the bottom of the page: it
               // is the answer to the number next to it.
               _AddCoins(onTap: () => context.push(AppRoutes.buyGiftCoins)),
-              if (adResetsAt != null) ...[
-                const SizedBox(width: AppSpacing.sm),
-                // The other answer to the same number, and the free one. It
-                // sits beside the shop rather than under the board because
-                // both are ways of arriving at coins, and a person looking at
-                // a balance is looking at exactly the place they are decided.
-                Flexible(
-                  child: WatchAdButton(
-                    amount: adAmount,
-                    remaining: adsRemaining,
-                    resetsAt: adResetsAt!,
-                    busy: watchingAd,
-                    onTap: onWatchAd,
-                  ),
+              const SizedBox(width: AppSpacing.sm),
+              // The other answer to the same number, and the free one. It sits
+              // beside the shop rather than under the board because both are
+              // ways of arriving at coins, and a person looking at a balance
+              // is looking at exactly the place they are decided.
+              //
+              // Expanded rather than Flexible beside a Spacer. Those are two
+              // flexible children sharing the free space equally, so a
+              // caption that retracted left half a row of nothing *after* the
+              // close button and dragged it inwards — the close moved every
+              // time the label opened or shut. One Expanded takes all of it
+              // and the close stays pinned to the edge, which is where a
+              // close button has to be to be found without looking.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: adResetsAt == null
+                      ? const SizedBox.shrink()
+                      : WatchAdButton(
+                          amount: adAmount,
+                          remaining: adsRemaining,
+                          resetsAt: adResetsAt!,
+                          busy: watchingAd,
+                          onTap: onWatchAd,
+                        ),
                 ),
-              ],
-              const Spacer(),
+              ),
               _GlassClose(onTap: onClose, label: l10n.premiumClose),
             ],
           ),

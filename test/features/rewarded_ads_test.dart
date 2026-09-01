@@ -392,4 +392,64 @@ void main() {
       expect(source, contains('left.isNegative ? Duration.zero : left'));
     });
   });
+
+  group('the header holds still', () {
+    test('the close button is pinned, not pushed', () {
+      // Flexible beside a Spacer is two flexible children splitting the free
+      // space equally: when the ad caption retracted, half a row of nothing
+      // was left *after* the close button and dragged it inwards. It moved
+      // every time the label opened or shut, which is the one thing a close
+      // button must never do.
+      final screen = _read(
+        'lib/features/premium/presentation/daily_rewards_screen.dart',
+      );
+
+      final header = screen.substring(
+        screen.indexOf('class _Header'),
+        screen.indexOf('class _StreakDock'),
+      );
+
+      expect(header, contains('Expanded('));
+      expect(header, contains('alignment: Alignment.centerLeft'));
+      expect(
+        header,
+        isNot(contains('const Spacer()')),
+        reason: 'a Spacer beside a Flexible is what moved the close button',
+      );
+    });
+
+    test('the ad caption and the map countdown are the same widget', () {
+      // Not "look alike" — are. Two pills on adjacent screens that were
+      // written twice are two pills that drift.
+      for (final screen in [
+        'lib/features/premium/presentation/watch_ad_button.dart',
+        'lib/features/premium/presentation/reward_dock.dart',
+      ]) {
+        final source = _read(screen);
+        expect(source, contains('SlidingLabel('));
+        expect(
+          source,
+          isNot(contains('class _SlidingLabel')),
+          reason: 'the shared widget is the only copy',
+        );
+      }
+
+      // And the style lives in one file, so changing it changes both.
+      final label = _read('lib/core/widgets/sliding_label.dart');
+      expect(label, contains('Colors.black.withValues(alpha: 0.68)'));
+      expect(label, contains('fontSize: 11.5'));
+      expect(label, contains('TextOverflow.ellipsis'));
+    });
+
+    test('a sentence with nothing under it gets two lines', () {
+      // "Şu anda gösterilecek reklam yok, birazda…" — cut mid-word on one
+      // line. A title that is the whole message may wrap; a title that is
+      // somebody's name, with a message under it, may not.
+      final feedback = _read('lib/core/widgets/app_feedback.dart');
+      expect(
+        feedback,
+        contains('maxLines: message.description == null'),
+      );
+    });
+  });
 }

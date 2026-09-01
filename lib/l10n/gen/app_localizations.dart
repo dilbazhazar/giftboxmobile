@@ -2993,7 +2993,7 @@ abstract class AppLocalizations {
   /// No description provided for @watchAdCountdown.
   ///
   /// In tr, this message translates to:
-  /// **'Yenilenmesine {time} kaldı'**
+  /// **'Yeni hak: {time}'**
   String watchAdCountdown(String time);
 
   /// No description provided for @watchAdUnavailable.

@@ -795,7 +795,7 @@
   "kvkkRequired": "You must accept the notice to continue",
   "watchAdEarn": "Watch an ad · {amount} GiftCoins",
   "@watchAdEarn": {"placeholders": {"amount": {"type": "int"}}},
-  "watchAdCountdown": "{time} until it resets",
+  "watchAdCountdown": "New in {time}",
   "@watchAdCountdown": {"placeholders": {"time": {"type": "String"}}},
   "watchAdUnavailable": "No ad available right now, try again shortly",
   "@watchAdUnavailable": {},

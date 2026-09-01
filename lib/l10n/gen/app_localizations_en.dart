@@ -1625,7 +1625,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String watchAdCountdown(String time) {
-    return '$time until it resets';
+    return 'New in $time';
   }
 
   @override

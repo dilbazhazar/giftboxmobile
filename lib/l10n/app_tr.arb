@@ -795,7 +795,7 @@
   "kvkkRequired": "Devam etmek için aydınlatma metnini kabul etmelisin",
   "watchAdEarn": "Reklam İzle · {amount} GiftCoin",
   "@watchAdEarn": {"placeholders": {"amount": {"type": "int"}}},
-  "watchAdCountdown": "Yenilenmesine {time} kaldı",
+  "watchAdCountdown": "Yeni hak: {time}",
   "@watchAdCountdown": {"placeholders": {"time": {"type": "String"}}},
   "watchAdUnavailable": "Şu anda gösterilecek reklam yok, birazdan tekrar dene",
   "@watchAdUnavailable": {},
