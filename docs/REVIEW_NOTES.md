@@ -149,10 +149,6 @@ adrese yönlendiriyor. **Gönderimden önce açılması gereken tek şey budur.*
 **App Privacy anketi** reklam kalemlerini içermeli — `PrivacyInfo.xcprivacy`
 ile birebir aynı olacak şekilde; tablo `docs/ADS.md` içinde.
 
-**SKAdNetworkItems** Info.plist'te yok. Reddedilme sebebi değil; reklam
-ilişkilendirmesini ve dolayısıyla geliri etkiler. Google'ın güncel listesi
-alınıp eklenebilir.
-
 ---
 
 ## Yaş kapısı — kapandı

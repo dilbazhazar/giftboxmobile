@@ -198,6 +198,26 @@ a different key is refused, the correct one pays exactly 15, a retry pays
 nothing more, and a signed callback naming a view that does not exist creates
 nothing. The `.env` is restored afterwards.
 
+## SKAdNetworkItems
+
+`ios/Runner/Info.plist` lists 50 SKAdNetwork identifiers. They are not a
+permission and they collect nothing.
+
+SKAdNetwork is Apple's attribution without identification: when an advert
+shown in GiftBox leads to an install, **iOS itself** sends the ad network a
+receipt saying so, with no person attached. It sends that receipt only to
+networks named in the plist. A network that is missing never learns its advert
+worked, so its advertisers cannot measure the spend and bid less for space
+here — or stop bidding for it. Leaving the list out costs revenue, not
+privacy.
+
+The list is Google's published set of the networks that buy through AdMob:
+[developers.google.com/admob/ios/3p-skadnetworks](https://developers.google.com/admob/ios/3p-skadnetworks),
+dated 2026-01-30 when it was copied in. **It grows** — refetch it before a
+release. A test holds the count at 50 or more, refuses duplicates, and insists
+on `cstr6suwn9`, which is Google's own and the one this app actually sells
+through.
+
 ## app-ads.txt
 
 `https://dropgiftbox.com/app-ads.txt` names the AdMob account as an authorised

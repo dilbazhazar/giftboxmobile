@@ -135,6 +135,29 @@ void main() {
       expect(service, contains('lastError = '));
     });
 
+    test('the ad networks that buy here can be told it worked', () {
+      // SKAdNetwork is attribution without identifying anybody: iOS sends the
+      // network a receipt saying an install came from its ad. It sends it
+      // only to networks listed in the plist. A missing one gets no receipt,
+      // its advertisers cannot see that their money worked, and they bid less
+      // for space here — which is revenue lost, not privacy gained.
+      final plist = _read('ios/Runner/Info.plist');
+
+      expect(plist, contains('SKAdNetworkItems'));
+
+      final ids = RegExp(r'<string>([a-z0-9]+)\.skadnetwork</string>')
+          .allMatches(plist)
+          .map((m) => m.group(1)!)
+          .toList();
+
+      expect(ids.length, greaterThanOrEqualTo(50));
+      expect(ids.toSet().length, ids.length, reason: 'no duplicates');
+
+      // Google's own is the one that must never be missing: it is the network
+      // this app actually sells through.
+      expect(ids, contains('cstr6suwn9'));
+    });
+
     test('the ad is declared in the app, not only in the console', () {
       final pubspec = _read('pubspec.yaml');
       expect(pubspec, contains('google_mobile_ads:'));
