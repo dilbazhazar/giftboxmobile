@@ -31,8 +31,24 @@ nothing.
 |---|---|---|---|
 | MX | `dropgiftbox.com` | `mail.cicekgo.net` priority `10` | replaces `mx.turkticaret.net` |
 | TXT | `dropgiftbox.com` | `v=spf1 mx -all` | replaces the turkticaret SPF |
-| TXT | `mail._domainkey` | the DKIM value in `/opt/mail/dms/config/opendkim/keys/dropgiftbox.com/mail.txt` (one line, quotes joined) | signs what we send |
+| TXT | `mail._domainkey` | the DKIM value — 420 characters, printed by the command below | signs what we send |
 | TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:postmaster@dropgiftbox.com; adkim=r; aspf=r` | reports only, refuses nothing |
+
+### Printing the DKIM value
+
+The file on disk is a BIND fragment: the key is split across quoted chunks
+because a TXT string cannot exceed 255 characters. Cloudflare wants it as one
+value and joins nothing for you, so join it first:
+
+```sh
+ssh giftbox 'cat /opt/mail/dms/config/opendkim/keys/dropgiftbox.com/mail.txt'   | grep -o '"[^"]*"' | tr -d '"' | tr -d '
+' | sed 's/^/
+/'
+```
+
+Paste the whole line, `v=DKIM1;` to `IDAQAB`, with no line breaks. A DKIM
+record broken across lines verifies as if the key were wrong, and the symptom
+is mail landing in spam rather than an error anybody sees.
 
 `p=none` is deliberate for the first weeks: it asks for reports without
 refusing anything, so a misconfiguration shows up as a report rather than as
