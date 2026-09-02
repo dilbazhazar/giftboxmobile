@@ -260,7 +260,11 @@ workflows:
                       continue
                   tracking = p.get('NSPrivacyTracking')
                   domains = p.get('NSPrivacyTrackingDomains') or []
-                  ok = not (domains and tracking is not True)
+                  # Apple iki yonu de uygular: domain varsa tracking true
+                  # olmali; tracking true ise en az bir domain olmali
+                  # (build 35-37'nin gercek ret sebebi ikincisiydi).
+                  ok = not ((domains and tracking is not True) or
+                            (tracking is True and not domains))
                   mark = 'ok  ' if ok else 'ITMS-91064!'
                   print(f'{mark} tracking={tracking!r:6} domains={len(domains):2} {short}')
                   if not ok:
@@ -271,9 +275,12 @@ workflows:
               bad += 1
           else:
               with open(root_file, 'rb') as f:
-                  if plistlib.load(f).get('NSPrivacyTracking') is not True:
-                      print('GECERSIZ: kok manifest bizim degil (tracking true olmali).')
-                      bad += 1
+                  rp = plistlib.load(f)
+              kinds = {d.get('NSPrivacyCollectedDataType')
+                       for d in rp.get('NSPrivacyCollectedDataTypes', [])}
+              if 'NSPrivacyCollectedDataTypePreciseLocation' not in kinds:
+                  print('GECERSIZ: kok manifest bizim degil (veri beyanlari eksik).')
+                  bad += 1
           print(f'{total} manifest tarandi, {bad} sorunlu')
           sys.exit(1 if bad else 0)
           PY
@@ -359,7 +366,11 @@ workflows:
                       continue
                   tracking = p.get('NSPrivacyTracking')
                   domains = p.get('NSPrivacyTrackingDomains') or []
-                  ok = not (domains and tracking is not True)
+                  # Apple iki yonu de uygular: domain varsa tracking true
+                  # olmali; tracking true ise en az bir domain olmali
+                  # (build 35-37'nin gercek ret sebebi ikincisiydi).
+                  ok = not ((domains and tracking is not True) or
+                            (tracking is True and not domains))
                   mark = 'ok  ' if ok else 'ITMS-91064!'
                   print(f'{mark} tracking={tracking!r:6} domains={len(domains):2} {short}')
                   if not ok:
@@ -370,9 +381,12 @@ workflows:
               bad += 1
           else:
               with open(root_file, 'rb') as f:
-                  if plistlib.load(f).get('NSPrivacyTracking') is not True:
-                      print('GECERSIZ: kok manifest bizim degil (tracking true olmali).')
-                      bad += 1
+                  rp = plistlib.load(f)
+              kinds = {d.get('NSPrivacyCollectedDataType')
+                       for d in rp.get('NSPrivacyCollectedDataTypes', [])}
+              if 'NSPrivacyCollectedDataTypePreciseLocation' not in kinds:
+                  print('GECERSIZ: kok manifest bizim degil (veri beyanlari eksik).')
+                  bad += 1
           print(f'{total} manifest tarandi, {bad} sorunlu')
           sys.exit(1 if bad else 0)
           PY

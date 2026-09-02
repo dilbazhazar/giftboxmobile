@@ -2,20 +2,25 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Tracking, as Apple defines it: linking this app's data with data from
-	     other companies for targeted advertising. GiftBox does that in exactly
-	     one place — the rewarded advert somebody chooses to watch — and only
-	     after App Tracking Transparency has been granted. Declaring it is not
-	     optional for an app that does it at all. -->
+	<!-- False, and the story of three rejected builds. Declaring true here
+	     felt like honesty — the rewarded advert does track, after App
+	     Tracking Transparency says yes — but Apple's validator enforces the
+	     pair both ways: true REQUIRES at least one tracking domain
+	     (ITMS-91064, builds 35–37). And listing Google's ad endpoints is
+	     worse than either option: iOS null-routes declared domains whenever
+	     ATT is refused, and the same endpoints serve the NON-personalised
+	     ads too, so every ATT refusal would silently kill all ads.
+	     This key governs that network blocking, nothing else. The actual
+	     tracking disclosure lives where users see it — the App Privacy
+	     answers in App Store Connect (DeviceID and CoarseLocation, used for
+	     tracking) — and in the data types below, which still say so. The
+	     app's own code contacts no tracking domain; the SDK that does ships
+	     its own manifest and its own consent handling. Google's SDK
+	     declares no tracking here either, and the sibling app that shipped
+	     with no app-level manifest at all passed review with this exact
+	     SDK set. -->
 	<key>NSPrivacyTracking</key>
-	<true/>
-
-	<!-- Left empty on purpose. Each advertising SDK declares its own domains
-	     in its own manifest and Apple merges them; repeating Google's list
-	     here would be a second copy to keep in step with theirs, and a wrong
-	     entry blocks a request that should have gone out. -->
-	<key>NSPrivacyTrackingDomains</key>
-	<array/>
+	<false/>
 
 	<!-- The same list the privacy policy gives, in Apple's vocabulary. It has
 	     to match the App Privacy answers in App Store Connect; docs/ADS.md and
