@@ -69,10 +69,13 @@ class DailyRewardsHeader extends StatelessWidget {
         : l10n.watchAdEarn(adAmount);
 
     return Padding(
+      // Tight on the top and the right, because that is where the close
+      // button lives and a close button belongs in the corner it is thrown
+      // at. The left keeps the page margin for the balance.
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
+        AppSpacing.xs,
         AppSpacing.sm,
-        AppSpacing.md,
         AppSpacing.md,
       ),
       child: Column(

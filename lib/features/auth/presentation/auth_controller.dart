@@ -105,6 +105,7 @@ class AuthController extends StateNotifier<AuthState> {
     required Gender gender,
     required String birthDate,
     String? referralCode,
+    String? avatarBase64,
   }) async {
     final pending = state.pending;
     if (pending == null) return;
@@ -113,6 +114,7 @@ class AuthController extends StateNotifier<AuthState> {
     try {
       final session = await _repository.completeRegistration(
         pending: pending,
+        avatarOverride: avatarBase64,
         fullName: fullName,
         username: username,
         phoneNumber: phoneNumber,
@@ -190,7 +192,14 @@ class AuthController extends StateNotifier<AuthState> {
   /// stored one. Apple's own reviewers sign in with Apple, and deletion being
   /// reachable is their rule 5.1.1(v).
   Future<void> deleteAccount() async {
-    await _repository.deleteAccount();
+    // The account remembers which door it came through; deletion reopens the
+    // same one and asks the provider to say, freshly, that this person is
+    // that person. The state is cleared only after the server agreed — a
+    // cancelled or refused verification leaves the session standing.
+    final provider = state.user?.provider == 'APPLE'
+        ? AuthProvider.apple
+        : AuthProvider.google;
+    await _repository.deleteAccount(provider);
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 

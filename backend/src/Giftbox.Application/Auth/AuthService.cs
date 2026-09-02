@@ -343,6 +343,62 @@ public sealed partial class AuthService(
         username.Length is >= 3 and <= 20 && UsernamePattern().IsMatch(username);
 
     /// <summary>
+    /// Proves the person asking is the person the account belongs to.
+    /// </summary>
+    /// <remarks>
+    /// A session token is not enough for deletion: it proves somebody holds
+    /// the phone, not that they own the identity — a borrowed unlocked phone
+    /// can press a red button. The delete screen's own label promises
+    /// "continue and verify", and until this existed the verifying half was
+    /// a lie: it deleted on the tap.
+    /// <para>
+    /// The proof is a fresh provider token whose subject matches the one
+    /// stored at registration. Wrong provider, stale token, or somebody
+    /// else's account all fail here and delete nothing.
+    /// </para>
+    /// </remarks>
+    public async Task VerifyOwnershipAsync(
+        Guid userId,
+        string? idToken,
+        CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(idToken))
+        {
+            throw AppException.Forbidden(ErrorCodes.ReauthRequired);
+        }
+
+        var user = await users.FindByIdAsync(userId, ct)
+            ?? throw AppException.NotFound(ErrorCodes.UserNotFound);
+
+        // Validated against the provider the account actually uses; the
+        // request's own claim about which provider it is carries no weight.
+        // Anything the validator refuses — malformed, expired, wrong keys —
+        // is one answer here: prove it again. A 500 for a bad token would be
+        // reporting our surprise instead of their problem.
+        ExternalIdentity identity;
+        try
+        {
+            identity = user.GoogleSubject is not null
+                ? await google.ValidateAsync(idToken, ct)
+                : await apple.ValidateAsync(idToken, ct);
+        }
+        catch (AppException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            throw AppException.Forbidden(ErrorCodes.ReauthRequired);
+        }
+
+        var expected = user.GoogleSubject ?? user.AppleSubject;
+        if (identity.Subject != expected)
+        {
+            throw AppException.Forbidden(ErrorCodes.ReauthMismatch);
+        }
+    }
+
+    /// <summary>
     /// The birthday given at registration, checked against the age limit.
     /// </summary>
     /// <remarks>

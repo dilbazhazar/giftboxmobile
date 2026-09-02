@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Giftbox.Api.Extensions;
+using Giftbox.Application.Auth;
 using Giftbox.Application.Errors;
 using Giftbox.Application.Users;
 using Giftbox.Contracts;
@@ -11,7 +12,9 @@ namespace Giftbox.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/users")]
-public sealed class UsersController(UserService users) : ControllerBase
+public sealed class UsersController(
+    UserService users,
+    AuthService auth) : ControllerBase
 {
     [HttpGet("me")]
     [Authorize]
@@ -73,10 +76,18 @@ public sealed class UsersController(UserService users) : ControllerBase
     /// Deletes the account permanently. Both app stores require this to be
     /// reachable from inside the app.
     /// </summary>
+    /// <remarks>
+    /// The body carries a fresh provider token, and the deletion happens only
+    /// after it proves ownership. A session alone proves possession of a
+    /// phone; this is the one action where that is not enough.
+    /// </remarks>
     [HttpDelete("me")]
     [Authorize]
-    public async Task<IActionResult> Delete(CancellationToken ct)
+    public async Task<IActionResult> Delete(
+        [FromBody] DeleteAccountRequest request,
+        CancellationToken ct)
     {
+        await auth.VerifyOwnershipAsync(CurrentUserId, request.IdToken, ct);
         await users.DeleteAsync(CurrentUserId, ct);
         return NoContent();
     }

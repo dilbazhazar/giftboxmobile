@@ -47,6 +47,10 @@ class GenderFilter extends ConsumerWidget {
 
     return Container(
       padding: const EdgeInsets.all(3),
+      // Clipped, because the selected chip inside is its own pill and a pill
+      // three pixels inside a pill pokes through the corners — the red fill
+      // was visibly escaping the frame on the Kadın side.
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         color: Colors.black.withValues(alpha: 0.55),

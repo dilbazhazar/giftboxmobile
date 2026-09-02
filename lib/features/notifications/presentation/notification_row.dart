@@ -70,22 +70,35 @@ class NotificationRow extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      if (actor != null)
-                        TextSpan(
-                          text: _who(l10n),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      TextSpan(text: ' ${_what(l10n)} '),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
                       TextSpan(
-                        text: Formatters.shortAgo(notification.createdAt, locale),
-                        style: TextStyle(color: palette.mutedText),
+                        children: [
+                          if (actor != null)
+                            TextSpan(
+                              text: _who(l10n),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          TextSpan(text: ' ${_what(l10n)}'),
+                        ],
                       ),
-                    ],
-                  ),
-                  style: Theme.of(context).textTheme.bodyMedium,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    // On its own line, under the sentence. Inline it read as
+                    // part of the sentence — "gönderini beğendi 2 saat" is
+                    // grammar nobody wrote on purpose.
+                    Text(
+                      Formatters.ago(notification.createdAt, locale),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: palette.mutedText,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               // Answered here rather than two screens away. A friend request

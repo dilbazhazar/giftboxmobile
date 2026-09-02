@@ -57,6 +57,7 @@ abstract interface class AuthRepository {
   /// not exist and no token is stored.
   Future<AuthSession> completeRegistration({
     required PendingRegistration pending,
+    String? avatarOverride,
     required String fullName,
     required String username,
     required String phoneNumber,
@@ -88,7 +89,11 @@ abstract interface class AuthRepository {
 
   /// Permanent, and required by both stores to be reachable from inside the
   /// app. The caller must have re-proven ownership first.
-  Future<void> deleteAccount();
+  /// Deletes the account — after proving, freshly, that the person asking
+  /// owns the identity behind it. The provider sheet opens again, the token
+  /// it returns rides with the request, and the server compares subjects.
+  /// Cancelling the sheet deletes nothing.
+  Future<void> deleteAccount(AuthProvider provider);
 
   Future<void> signOut();
 }
@@ -145,6 +150,7 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<AuthSession> completeRegistration({
     required PendingRegistration pending,
+    String? avatarOverride,
     required String fullName,
     required String username,
     required String phoneNumber,
@@ -171,8 +177,11 @@ class MockAuthRepository implements AuthRepository {
 
     // The avatar may have failed to download at sign-in; try once more rather
     // than shipping an account with no picture.
-    final avatar =
-        pending.avatarBase64 ?? await _avatars.encodeFromUrl(pending.photoUrl);
+    // A photo chosen on the registration screen beats the provider's; the
+    // provider's beats a URL fetch; nothing at all is also an answer.
+    final avatar = avatarOverride ??
+        pending.avatarBase64 ??
+        await _avatars.encodeFromUrl(pending.photoUrl);
 
     await _prefs.setRegistration(email: pending.email, phone: phoneNumber);
     await _prefs.setProfile(
@@ -217,7 +226,9 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount(AuthProvider provider) async {
+    // The mock verifies for real: the Google step is genuine here too.
+    await (provider == AuthProvider.apple ? _apple.signIn() : _google.signIn());
     await Future<void>.delayed(const Duration(milliseconds: 500));
     await _prefs.release(
       username: _prefs.profileUsername,
@@ -351,6 +362,7 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<AuthSession> completeRegistration({
     required PendingRegistration pending,
+    String? avatarOverride,
     required String fullName,
     required String username,
     required String phoneNumber,
@@ -426,15 +438,29 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount(AuthProvider provider) async {
+    // The fresh proof, before anything irreversible. If the sheet is
+    // cancelled this throws and the account is untouched — which is the
+    // point: the button says "verify", and cancelling a verification is
+    // declining it.
+    final pending = switch (provider) {
+      AuthProvider.apple => await _apple.signIn(),
+      _ => await _google.signIn(),
+    };
+
     try {
-      await _dio.delete<void>('/users/me');
+      await _dio.delete<void>(
+        '/users/me',
+        data: {'idToken': pending.idToken, 'provider': pending.provider},
+      );
     } catch (e) {
       throw DioClient.mapError(e);
-    } finally {
-      await _tokenStore.clear();
-      await _google.disconnect();
     }
+
+    // Cleared only after the server said yes: a refused deletion must leave
+    // a working session behind it.
+    await _tokenStore.clear();
+    await _google.disconnect();
   }
 
   Future<AuthSession> _storeSession(Map<String, dynamic> data) async {

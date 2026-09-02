@@ -18,6 +18,8 @@ import '../data/username_service.dart';
 import 'auth_controller.dart';
 import 'country_picker.dart';
 import '../domain/gender.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../profile/presentation/avatar_editor_screen.dart';
 import '../../referral/data/referral_repository.dart';
 import 'birth_date_field.dart';
 import 'gender_choice.dart';
@@ -47,6 +49,10 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   final _birthController = TextEditingController();
   final _referralController = TextEditingController();
   bool _kvkk = false;
+
+  /// A photo chosen on this screen, replacing the provider's. Base64 because
+  /// that is the shape the registration call already speaks.
+  String? _avatarOverride;
   bool _showValidation = false;
   bool _prefilled = false;
 
@@ -150,6 +156,47 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   /// A date picker that starts in 2026 asks somebody born in 1988 to swipe
   /// through four hundred months. It opens on the youngest date that is
   /// allowed, which is also the boundary most people near it are aiming at.
+  /// The same three steps the profile screen uses — sheet, picker, crop —
+  /// ending in state instead of an upload, because there is no account to
+  /// upload to yet. The photo travels with the registration call.
+  Future<void> _pickAvatar() async {
+    final l10n = AppLocalizations.of(context);
+
+    final source = await showAppActionSheet(
+      context: context,
+      title: l10n.editAvatar,
+      cancelLabel: l10n.cancel,
+      actions: [
+        AppSheetAction(
+          label: l10n.chooseFromGallery,
+          icon: Icons.photo_library_outlined,
+          value: 'gallery',
+        ),
+        AppSheetAction(
+          label: l10n.takePhoto,
+          icon: Icons.photo_camera_outlined,
+          value: 'camera',
+        ),
+      ],
+    );
+    if (source == null || !mounted) return;
+
+    final picked = await ImagePicker().pickImage(
+      source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      maxWidth: 1600,
+      maxHeight: 1600,
+    );
+    if (picked == null || !mounted) return;
+
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+
+    final cropped = await AvatarEditorScreen.open(context, bytes);
+    if (cropped == null || !mounted) return;
+
+    setState(() => _avatarOverride = base64Encode(cropped));
+  }
+
   Future<void> _pickBirthDate() async {
     final now = DateTime.now();
     final newest = DateTime(now.year - _minimumAge, now.month, now.day);
@@ -194,6 +241,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
           referralCode: _referralController.text.trim().isEmpty
               ? null
               : _referralController.text.trim(),
+          avatarBase64: _avatarOverride,
         );
   }
 
@@ -252,9 +300,10 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                     children: [
                       const SizedBox(height: AppSpacing.lg),
                       _IdentityHeader(
-                        avatarBase64: pending?.avatarBase64,
+                        avatarBase64: _avatarOverride ?? pending?.avatarBase64,
                         avatarUrl: pending?.photoUrl,
                         email: pending?.email ?? '',
+                        onEdit: busy ? null : _pickAvatar,
                       ),
                       const SizedBox(height: AppSpacing.xxl),
                       Text(
@@ -508,11 +557,15 @@ class _IdentityHeader extends StatelessWidget {
     required this.avatarBase64,
     required this.avatarUrl,
     required this.email,
+    this.onEdit,
   });
 
   final String? avatarBase64;
   final String? avatarUrl;
   final String email;
+
+  /// Opens the pick-and-crop flow. Null while the form is submitting.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -521,26 +574,55 @@ class _IdentityHeader extends StatelessWidget {
 
     return Column(
       children: [
-        Container(
-          width: 88,
-          height: 88,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: palette.surface2,
-            border: Border.all(color: palette.primary, width: 2.5),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: bytes != null
-              ? Image.memory(bytes, fit: BoxFit.cover)
-              // The encoded copy can fail; the provider URL is the fallback.
-              : (avatarUrl != null && avatarUrl!.isNotEmpty)
-              ? Image.network(
-                  avatarUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      Icon(Icons.person, size: 40, color: palette.mutedText),
-                )
-              : Icon(Icons.person, size: 40, color: palette.mutedText),
+        Stack(
+          children: [
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: palette.surface2,
+                // A quiet ring, not the accent: the red border read as a
+                // warning wrapped around somebody's face, and this screen is
+                // a welcome.
+                border: Border.all(color: palette.border, width: 1.5),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: bytes != null
+                  ? Image.memory(bytes, fit: BoxFit.cover)
+                  // The encoded copy can fail; the provider URL is the fallback.
+                  : (avatarUrl != null && avatarUrl!.isNotEmpty)
+                  ? Image.network(
+                      avatarUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Icon(
+                        Icons.person,
+                        size: 40,
+                        color: palette.mutedText,
+                      ),
+                    )
+                  : Icon(Icons.person, size: 40, color: palette.mutedText),
+            ),
+            // The pencil, where every app puts it. The provider's photo is a
+            // starting point, not a sentence.
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Material(
+                color: palette.primary,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onEdit,
+                  child: const SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: Icon(Icons.edit, size: 15, color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.md),
         Row(

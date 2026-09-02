@@ -50,6 +50,11 @@ public record ReferralMineResponse(
     int InviteeReward,
     List<ReferralInviteeResponse> Invitees);
 
+/// <summary>
+/// Proof, again, before the one action that cannot be undone.
+/// </summary>
+public record DeleteAccountRequest(string IdToken, string? Provider = null);
+
 public record RefreshRequest(string RefreshToken);
 
 public record AuthResponse(
@@ -73,7 +78,8 @@ public record UserResponse(
     int GiftboxCount,
     bool SharesPresence,
     string? Gender = null,
-    string? BirthDate = null);
+    string? BirthDate = null,
+    string? Provider = null);
 
 /// <summary>The one and only time an account answers this.</summary>
 public record SetGenderRequest(string Gender);

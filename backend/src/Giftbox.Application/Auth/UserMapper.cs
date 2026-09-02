@@ -39,7 +39,10 @@ public static class UserMapper
         giftboxCount,
         user.SharesPresence,
         user.Gender?.ToString().ToUpperInvariant(),
-        user.BirthDate?.ToString("yyyy-MM-dd"));
+        user.BirthDate?.ToString("yyyy-MM-dd"),
+        // Which door the account came through, so the app knows which sheet
+        // to reopen when something has to be proven again.
+        user.GoogleSubject is not null ? "GOOGLE" : "APPLE");
 
     /// <summary>
     /// The stored image if the user picked one, otherwise the provider photo

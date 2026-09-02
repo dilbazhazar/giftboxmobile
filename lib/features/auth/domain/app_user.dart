@@ -20,6 +20,7 @@ class AppUser {
     this.sharesPresence = true,
     this.gender,
     this.birthDate,
+    this.provider,
   });
 
   final String id;
@@ -76,6 +77,10 @@ class AppUser {
   /// Null for accounts older than the question, the same way [gender] is.
   final DateTime? birthDate;
 
+  /// Which door the account came through — 'GOOGLE' or 'APPLE'. Needed the
+  /// one time something must be proven again: deletion reopens this door.
+  final String? provider;
+
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
     id: json['id'] as String,
     username: json['username'] as String,
@@ -94,6 +99,7 @@ class AppUser {
     sharesPresence: json['sharesPresence'] as bool? ?? true,
     gender: Gender.fromWire(json['gender'] as String?),
     birthDate: DateTime.tryParse(json['birthDate'] as String? ?? ''),
+    provider: json['provider'] as String?,
   );
 
   AppUser copyWith({
@@ -119,5 +125,6 @@ class AppUser {
     sharesPresence: sharesPresence,
     gender: gender ?? this.gender,
     birthDate: birthDate,
+    provider: provider,
   );
 }

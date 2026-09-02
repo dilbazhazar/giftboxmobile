@@ -19,12 +19,18 @@ String _code(String path) => const LineSplitter()
 /// rejected weeks later by somebody who tapped one thing.
 void main() {
   group('account deletion works for everybody who can sign in', () {
-    test('deletion does not depend on one provider', () {
-      // It re-ran Google sign-in and compared the returned email. Anybody who
-      // signed in with Apple could never satisfy that — no Google session to
-      // return, and a relay address that can never equal the stored one — so
-      // deletion, which Apple requires to exist, was impossible for exactly
-      // the users Apple's reviewers are.
+    test('deletion reopens the same door it came through, and both work', () {
+      // Two failure modes, both real, both lived through. The first version
+      // re-ran Google sign-in for everybody and compared emails — Apple users
+      // could never satisfy it, so the deletion Apple requires was impossible
+      // for exactly the users Apple's reviewers are. The fix removed
+      // verification entirely, and then the button that said "continue and
+      // verify" deleted on the tap with nothing verified — a borrowed
+      // unlocked phone could erase an account.
+      //
+      // Now: the account remembers which provider it came through, deletion
+      // reopens that same door, and the server compares provider subjects —
+      // never emails, which Apple's relay makes unequal by design.
       final controller = _code(
         'lib/features/auth/presentation/auth_controller.dart',
       );
@@ -32,10 +38,30 @@ void main() {
         controller.indexOf('Future<void> deleteAccount()'),
         controller.indexOf('Future<void> signOut()'),
       );
+      expect(delete, contains('AuthProvider.apple'));
+      expect(delete, contains('AuthProvider.google'));
+      expect(delete, contains('_repository.deleteAccount(provider)'));
 
-      expect(delete, isNot(contains('_google')));
-      expect(delete, isNot(contains('reauthenticationFailed')));
-      expect(delete, contains('_repository.deleteAccount()'));
+      final repository = _code('lib/features/auth/data/auth_repository.dart');
+      expect(repository, contains('await _apple.signIn()'));
+
+      // The server is the one that refuses: no fresh token, no deletion.
+      // Proven live — an empty token and a forged one both answered 403
+      // REAUTH_REQUIRED and the row stayed.
+      final server = _code(
+        'backend/src/Giftbox.Application/Auth/AuthService.cs',
+      );
+      expect(server, contains('VerifyOwnershipAsync'));
+      expect(server, contains('identity.Subject != expected'));
+      expect(server, isNot(contains('identity.Email ==')));
+
+      final endpoint = _code(
+        'backend/src/Giftbox.Api/Controllers/UsersController.cs',
+      );
+      final verify = endpoint.indexOf('VerifyOwnershipAsync');
+      final wipe = endpoint.indexOf('users.DeleteAsync');
+      expect(verify, greaterThan(-1));
+      expect(wipe, greaterThan(verify), reason: 'proof comes before erasure');
     });
 
     test('both providers are offered, so both must work', () {
