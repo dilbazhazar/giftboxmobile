@@ -64,4 +64,36 @@ post_install do |installer|
       config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
     end
   end
+
+  # ITMS-91064. Some pod ships a PrivacyInfo.xcprivacy as a plain resource,
+  # which the "[CP] Copy Pods Resources" phase copies into the APP BUNDLE
+  # ROOT — after Runner's own Resources phase, so it silently replaces our
+  # manifest (NSPrivacyTracking=true, no domains) with the pod's, whose
+  # domains-without-tracking combination Apple rejects at upload. Build 35
+  # died of exactly this.
+  #
+  # The fix is at the source: strip any bare PrivacyInfo.xcprivacy from the
+  # generated resource-copy scripts. Pods that package their manifest
+  # properly — inside their own framework or .bundle — are untouched, and
+  # Apple still reads those from Frameworks/*. Each removal is printed so
+  # the CI log names the offender.
+  support = File.join(__dir__, 'Pods', 'Target Support Files', 'Pods-Runner')
+  Dir.glob(File.join(support, 'Pods-Runner-resources*.sh')).each do |script|
+    lines = File.readlines(script)
+    kept = lines.reject do |line|
+      is_root_manifest = line.include?('PrivacyInfo.xcprivacy') &&
+                         line.include?('install_resource')
+      puts "GiftBox: kok manifest kopyasi ayiklandi -> #{line.strip}" if is_root_manifest
+      is_root_manifest
+    end
+    File.write(script, kept.join) if kept.length != lines.length
+  end
+  # The xcfilelists declare the same copies as build outputs; a declared
+  # output that is never produced upsets the new build system, so the
+  # entries leave with the copy.
+  Dir.glob(File.join(support, 'Pods-Runner-resources*.xcfilelist')).each do |list|
+    lines = File.readlines(list)
+    kept = lines.reject { |line| line.include?('PrivacyInfo.xcprivacy') }
+    File.write(list, kept.join) if kept.length != lines.length
+  end
 end
