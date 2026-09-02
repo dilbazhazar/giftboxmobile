@@ -850,5 +850,19 @@
   "notifReferral": "signed up with your code",
   "@notifReferral": {},
   "referralSettingsBody": "Share your code, both of you earn GiftCoins",
-  "@referralSettingsBody": {}
+  "@referralSettingsBody": {},
+  "notifPromptTitle": "Don’t Miss Your GiftBoxes",
+  "@notifPromptTitle": {},
+  "notifPromptBody": "Allow notifications to hear about boxes dropped near you, your messages and the rewards you earn.",
+  "@notifPromptBody": {},
+  "notifPromptAllow": "Allow",
+  "@notifPromptAllow": {},
+  "promptDismiss": "Not Now",
+  "@promptDismiss": {},
+  "referralPromptTitle": "A Chance to Earn GiftCoins",
+  "@referralPromptTitle": {},
+  "referralPromptBody": "You can still invite {count} more friends and earn GiftCoins.",
+  "@referralPromptBody": {"placeholders": {"count": {"type": "int"}}},
+  "referralPromptInvite": "Invite",
+  "@referralPromptInvite": {}
 }

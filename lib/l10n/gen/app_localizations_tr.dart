@@ -1730,4 +1730,28 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get referralSettingsBody =>
       'Kodunu paylaş, ikiniz de GiftCoin kazanın';
+
+  @override
+  String get notifPromptTitle => 'GiftBox\'lardan Geri Kalma';
+
+  @override
+  String get notifPromptBody =>
+      'Yakınına bırakılan kutulardan, mesajlardan ve kazandığın ödüllerden haberdar olmak için bildirimlere izin ver.';
+
+  @override
+  String get notifPromptAllow => 'İzin Ver';
+
+  @override
+  String get promptDismiss => 'Yoksay';
+
+  @override
+  String get referralPromptTitle => 'GiftCoin Kazanma Şansı';
+
+  @override
+  String referralPromptBody(int count) {
+    return 'Hâlâ $count arkadaşını davet ederek GiftCoin kazanabilirsin.';
+  }
+
+  @override
+  String get referralPromptInvite => 'Davet Et';
 }

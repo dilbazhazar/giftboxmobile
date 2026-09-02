@@ -133,6 +133,59 @@ void main() {
     });
   });
 
+  group('once per cold start, in order', () {
+    test('the artwork is in the bundle, not on a desktop', () {
+      // The screens reference these paths; a missing file is a grey box at
+      // runtime and nothing at build time.
+      for (final asset in [
+        'assets/brand/referral_icon.png',
+        'assets/brand/referral_banner.png',
+      ]) {
+        expect(File(asset).existsSync(), isTrue, reason: '$asset is missing');
+      }
+      expect(_read('pubspec.yaml'), contains('assets/brand/'));
+    });
+
+    test('the notification card fires only on a firm no', () {
+      // notDetermined means the system prompt has not run yet — the push
+      // service asks right after sign-in, and putting our card in front of
+      // that would be asking twice in one breath.
+      final source = _read('lib/core/startup/launch_prompts.dart');
+      expect(source, contains('AuthorizationStatus.denied'));
+      expect(source, isNot(contains('notDetermined ||')));
+
+      // Straight to this app's notification switch, not the Settings front
+      // page.
+      expect(source, contains('AppSettingsType.notification'));
+    });
+
+    test('once means once: the flag lives for the process', () {
+      final source = _read('lib/core/startup/launch_prompts.dart');
+      expect(source, contains('if (_shown) return;'));
+
+      // Hooked where a signed-in person first stands.
+      expect(
+        _read('lib/features/map/presentation/map_screen.dart'),
+        contains('launchPromptsProvider'),
+      );
+    });
+
+    test('the feature wears one face everywhere', () {
+      // Settings row, launch card and the page all use the same
+      // illustration, so the three read as one feature.
+      for (final screen in [
+        'lib/features/settings/presentation/settings_screen.dart',
+        'lib/core/startup/launch_prompts.dart',
+      ]) {
+        expect(_read(screen), contains('assets/brand/referral_icon.png'));
+      }
+      expect(
+        _read('lib/features/referral/presentation/referral_screen.dart'),
+        contains('assets/brand/referral_banner.png'),
+      );
+    });
+  });
+
   group('the way in', () {
     test('the settings row and the route both exist', () {
       expect(

@@ -8,7 +8,6 @@ import '../../../core/config/legal_links.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
-import '../../../core/widgets/giftcoin.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/referral_repository.dart';
@@ -229,76 +228,22 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// The warm pile of circles at the top.
+/// The campaign's illustration, as delivered.
 ///
-/// The delivery apps put stock faces here. Ours holds the logo and two coin
-/// marks instead: the faces would either be strangers pretending to be
-/// friends or licensing questions pretending to be decoration, and the brand
-/// mark says "GiftBox invites you" more honestly than either.
+/// This was a hand-drawn cluster of circles; the real artwork replaced it the
+/// moment it existed. Capped in height so it decorates the page rather than
+/// owning it, and left untinted — an illustration recoloured by a theme is an
+/// illustration that looks broken in one of them.
 class _Cluster extends StatelessWidget {
   const _Cluster();
 
   @override
-  Widget build(BuildContext context) {
-    final onDark = Theme.of(context).brightness == Brightness.dark;
-
-    Widget circle(double size, Color tint, Widget child) => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: tint,
-        border: Border.all(
-          color: onDark ? Colors.white12 : Colors.white,
-          width: 3,
-        ),
-      ),
-      child: Center(child: child),
-    );
-
-    return SizedBox(
-      height: 110,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            left: 0,
-            right: 90,
-            child: Center(
-              child: circle(
-                72,
-                AppColors.premium.withValues(alpha: onDark ? 0.18 : 0.10),
-                const GiftCoinMark(size: 34),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 90,
-            right: 0,
-            child: Center(
-              child: circle(
-                72,
-                AppColors.premium.withValues(alpha: onDark ? 0.18 : 0.10),
-                const GiftCoinMark(size: 34),
-              ),
-            ),
-          ),
-          circle(
-            100,
-            AppColors.premium.withValues(alpha: onDark ? 0.30 : 0.16),
-            // The gift, which is the brand: there is no logo asset in the
-            // bundle beyond the launcher icon, and a launcher icon stretched
-            // into a page is how apps look unfinished.
-            const Icon(
-              Icons.card_giftcard_rounded,
-              size: 48,
-              color: AppColors.premium,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 150),
+      child: Image.asset('assets/brand/referral_banner.png'),
+    ),
+  );
 }
 
 /// "2 kişi katıldı, 3 hakkın kaldı" and the five slots.
@@ -327,8 +272,11 @@ class _Progress extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.card_giftcard_rounded,
-                  size: 20, color: AppColors.premium),
+              Image.asset(
+                'assets/brand/referral_icon.png',
+                width: 22,
+                height: 22,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text.rich(

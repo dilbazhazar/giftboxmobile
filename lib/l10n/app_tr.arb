@@ -850,5 +850,19 @@
   "notifReferral": "senin kodunla üye oldu",
   "@notifReferral": {},
   "referralSettingsBody": "Kodunu paylaş, ikiniz de GiftCoin kazanın",
-  "@referralSettingsBody": {}
+  "@referralSettingsBody": {},
+  "notifPromptTitle": "GiftBox'lardan Geri Kalma",
+  "@notifPromptTitle": {},
+  "notifPromptBody": "Yakınına bırakılan kutulardan, mesajlardan ve kazandığın ödüllerden haberdar olmak için bildirimlere izin ver.",
+  "@notifPromptBody": {},
+  "notifPromptAllow": "İzin Ver",
+  "@notifPromptAllow": {},
+  "promptDismiss": "Yoksay",
+  "@promptDismiss": {},
+  "referralPromptTitle": "GiftCoin Kazanma Şansı",
+  "@referralPromptTitle": {},
+  "referralPromptBody": "Hâlâ {count} arkadaşını davet ederek GiftCoin kazanabilirsin.",
+  "@referralPromptBody": {"placeholders": {"count": {"type": "int"}}},
+  "referralPromptInvite": "Davet Et",
+  "@referralPromptInvite": {}
 }

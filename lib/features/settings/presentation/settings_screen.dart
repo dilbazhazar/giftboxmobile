@@ -65,6 +65,14 @@ class SettingsScreen extends ConsumerWidget {
                 _PlanTile(isPremium: ref.watch(isPremiumProvider)),
                 SettingsTile(
                   icon: Icons.card_giftcard_rounded,
+                  // The campaign's own face, not a glyph: the same
+                  // illustration the launch card and the page wear, so the
+                  // three read as one feature.
+                  leadingWidget: Image.asset(
+                    'assets/brand/referral_icon.png',
+                    width: 30,
+                    height: 30,
+                  ),
                   title: l10n.referralTitle,
                   subtitle: l10n.referralSettingsBody,
                   onTap: () => context.push(AppRoutes.referral),

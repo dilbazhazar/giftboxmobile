@@ -1728,4 +1728,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get referralSettingsBody =>
       'Share your code, both of you earn GiftCoins';
+
+  @override
+  String get notifPromptTitle => 'Don’t Miss Your GiftBoxes';
+
+  @override
+  String get notifPromptBody =>
+      'Allow notifications to hear about boxes dropped near you, your messages and the rewards you earn.';
+
+  @override
+  String get notifPromptAllow => 'Allow';
+
+  @override
+  String get promptDismiss => 'Not Now';
+
+  @override
+  String get referralPromptTitle => 'A Chance to Earn GiftCoins';
+
+  @override
+  String referralPromptBody(int count) {
+    return 'You can still invite $count more friends and earn GiftCoins.';
+  }
+
+  @override
+  String get referralPromptInvite => 'Invite';
 }

@@ -202,6 +202,11 @@ Future<bool> showAppConfirm({
   IconData icon = Icons.help_outline,
   bool destructive = false,
   String? note,
+
+  /// Replaces the icon circle at the top — for the one or two dialogs whose
+  /// face is an illustration rather than a glyph. When given, [icon] is
+  /// ignored.
+  Widget? header,
 }) async {
   final result = await showGeneralDialog<bool>(
     context: context,
@@ -217,6 +222,7 @@ Future<bool> showAppConfirm({
       icon: icon,
       destructive: destructive,
       note: note,
+      header: header,
     ),
     transitionBuilder: (context, animation, _, child) {
       final curved = CurvedAnimation(
@@ -245,6 +251,7 @@ class _ConfirmCard extends StatelessWidget {
     required this.icon,
     required this.destructive,
     this.note,
+    this.header,
   });
 
   final String title;
@@ -254,6 +261,7 @@ class _ConfirmCard extends StatelessWidget {
   final IconData icon;
   final bool destructive;
   final String? note;
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -277,15 +285,16 @@ class _ConfirmCard extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, color: accent, size: 24),
-                  ),
+                  header ??
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, color: accent, size: 24),
+                      ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     title,

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../core/location/location_permission_controller.dart';
+import '../../../core/startup/launch_prompts.dart';
 import '../../premium/presentation/reward_dock.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/routing/app_routes.dart';
@@ -108,6 +109,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void initState() {
     super.initState();
     _refreshTimer = Timer.periodic(_autoRefresh, (_) => _refresh(silent: true));
+
+    // The once-per-cold-start cards: notifications if they are off, then the
+    // referral nudge while slots remain. From here because the map is the
+    // first screen a signed-in person stands on, and the provider itself
+    // guarantees the "once" — a second visit to this tab shows nothing.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(launchPromptsProvider).show(context);
+    });
   }
 
   @override

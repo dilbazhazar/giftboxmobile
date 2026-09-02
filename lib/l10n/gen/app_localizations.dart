@@ -3157,6 +3157,48 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kodunu paylaş, ikiniz de GiftCoin kazanın'**
   String get referralSettingsBody;
+
+  /// No description provided for @notifPromptTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftBox\'lardan Geri Kalma'**
+  String get notifPromptTitle;
+
+  /// No description provided for @notifPromptBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakınına bırakılan kutulardan, mesajlardan ve kazandığın ödüllerden haberdar olmak için bildirimlere izin ver.'**
+  String get notifPromptBody;
+
+  /// No description provided for @notifPromptAllow.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin Ver'**
+  String get notifPromptAllow;
+
+  /// No description provided for @promptDismiss.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoksay'**
+  String get promptDismiss;
+
+  /// No description provided for @referralPromptTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftCoin Kazanma Şansı'**
+  String get referralPromptTitle;
+
+  /// No description provided for @referralPromptBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hâlâ {count} arkadaşını davet ederek GiftCoin kazanabilirsin.'**
+  String referralPromptBody(int count);
+
+  /// No description provided for @referralPromptInvite.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet Et'**
+  String get referralPromptInvite;
 }
 
 class _AppLocalizationsDelegate

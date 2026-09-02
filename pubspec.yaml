@@ -92,6 +92,12 @@ dependencies:
   # scanned, at launch and while the app is already running.
   app_links: ^6.3.2
 
+  # Opens the phone's own notification settings for this app. The system
+  # permission prompt is shown once, ever; after a refusal the only door left
+  # is Settings, and sending somebody to hunt for it by hand is how the
+  # request gets abandoned halfway.
+  app_settings: ^5.1.1
+
   # UI
   qr_flutter: ^4.1.0
 
