@@ -6,6 +6,7 @@ import { LangProvider, detectLang } from './i18n/index.jsx';
 import { Home } from './pages/Home.jsx';
 import { Legal } from './pages/Legal.jsx';
 import { Support } from './pages/Support.jsx';
+import { Invite } from './pages/Invite.jsx';
 import { NotFound } from './pages/NotFound.jsx';
 import './styles.css';
 
@@ -15,6 +16,11 @@ import './styles.css';
 // paths redirect to whatever the browser reads, so a person typing the domain
 // still lands somewhere sensible.
 const router = createBrowserRouter([
+  // Outside the language prefix on purpose: it is what a QR code encodes,
+  // and a scanned link should be short and should not have to guess which
+  // language the scanner reads. The page uses whatever the browser reports.
+  { path: '/u/:code', element: <InviteScreen /> },
+
   { path: '/', element: <RedirectToLang to="" /> },
   { path: '/privacy', element: <RedirectToLang to="privacy" /> },
   { path: '/terms', element: <RedirectToLang to="terms" /> },
@@ -37,6 +43,16 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+/// The invite page needs the dictionary but not the site chrome: somebody
+/// who scanned a QR wants one button, not a nav bar and a footer.
+function InviteScreen() {
+  return (
+    <LangProvider>
+      <Invite />
+    </LangProvider>
+  );
+}
 
 function RedirectToLang({ to }) {
   return <Navigate to={`/${detectLang()}/${to}`} replace />;

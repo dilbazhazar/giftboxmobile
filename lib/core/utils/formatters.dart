@@ -63,7 +63,11 @@ abstract final class Formatters {
     return '${km.toStringAsFixed(km < 10 ? 1 : 0)} km';
   }
 
-  /// Compact elapsed label: `2 dk`, `3 sa`, `4 g`.
+  /// Compact elapsed label for a tight chip: `2 dk`, `3 saat`, `4 gün`.
+  ///
+  /// A quantity, not a sentence. Use [ago] anywhere there is room for one —
+  /// "7 gün" on its own under somebody's name reads like a duration they
+  /// spent looking rather than when they were last here.
   static String shortAgo(DateTime time, Locale locale) {
     final tr = locale.languageCode == 'tr';
     final diff = DateTime.now().difference(time);
@@ -71,6 +75,31 @@ abstract final class Formatters {
     if (diff.inMinutes < 60) return '${diff.inMinutes} ${tr ? 'dk' : 'min'}';
     if (diff.inHours < 24) return '${diff.inHours} ${tr ? 'saat' : 'h'}';
     return '${diff.inDays} ${tr ? 'gün' : 'd'}';
+  }
+
+  /// When something happened, as a phrase: `az önce`, `2 saat önce`.
+  ///
+  /// The first case is why this exists rather than gluing "önce" onto
+  /// [shortAgo]: the answer for something that has just happened is not
+  /// "şimdi önce", it is "az önce". Turkish and English also disagree about
+  /// which side of the number the word goes on, so the whole phrase is built
+  /// here and the callers paste it into a sentence.
+  static String ago(DateTime time, Locale locale) {
+    final tr = locale.languageCode == 'tr';
+    final diff = DateTime.now().difference(time);
+
+    if (diff.inMinutes < 1) return tr ? 'az önce' : 'just now';
+
+    final String amount;
+    if (diff.inMinutes < 60) {
+      amount = '${diff.inMinutes} ${tr ? 'dakika' : 'minutes'}';
+    } else if (diff.inHours < 24) {
+      amount = '${diff.inHours} ${tr ? 'saat' : 'hours'}';
+    } else {
+      amount = '${diff.inDays} ${tr ? 'gün' : 'days'}';
+    }
+
+    return tr ? '$amount önce' : '$amount ago';
   }
 
   /// Countdown to expiry: `18 sa 20 dk`.

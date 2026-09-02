@@ -216,7 +216,7 @@
   "alreadyFriends": "Arkadaşsınız",
   "icon": "İkon",
   "nearbyGiftboxes": "Yakındaki Giftboxlar",
-  "droppedAgo": "{time} önce bırakıldı",
+  "droppedAgo": "{time} bırakıldı",
   "@droppedAgo": {
     "placeholders": {
       "time": {

@@ -87,6 +87,11 @@ dependencies:
   # without it.
   app_tracking_transparency: ^2.0.6
 
+  # The other half of the QR code. A code that encodes a link nothing
+  # listens for is a picture of a link; this delivers the one somebody
+  # scanned, at launch and while the app is already running.
+  app_links: ^6.3.2
+
   # UI
   qr_flutter: ^4.1.0
 

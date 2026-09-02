@@ -138,6 +138,15 @@ export const en = {
       'If you believe a work of yours is being shared on GiftBox without permission — you do not need to be a user — send a notice to the address below containing: (1) a description of the work and a statement that it is yours, (2) where the infringing content appears in the app, or a screenshot, (3) your contact details, (4) a good-faith statement that the notice is accurate. We will review it, tell you the outcome, take down content on valid notices, and close the accounts of repeat infringers.',
   },
 
+  invite: {
+    title: 'Someone is inviting you to GiftBox',
+    body: 'This code opens one person\'s profile. If the app is on your phone it opens there; if not, you will need it first.',
+    codeLabel: 'Friend code',
+    open: 'Open in the app',
+    getIt: 'If the app is not installed:',
+    notInstalled: 'If nothing happened, the app is not installed:',
+  },
+
   kvkk: {
     title: 'Personal Data Protection Notice',
     intro:

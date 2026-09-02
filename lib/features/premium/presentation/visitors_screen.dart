@@ -165,7 +165,9 @@ class _VisitorRow extends StatelessWidget {
     final palette = context.palette;
 
     final subtitle = [
-      Formatters.shortAgo(
+      // A phrase, not a quantity: "7 gün" under somebody's name reads like
+      // how long they spent looking rather than when they were last here.
+      Formatters.ago(
         visitor.lastViewedAt,
         Localizations.localeOf(context),
       ),

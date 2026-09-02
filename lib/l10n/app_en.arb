@@ -216,7 +216,7 @@
   "alreadyFriends": "Friends",
   "icon": "Icon",
   "nearbyGiftboxes": "Nearby Giftboxes",
-  "droppedAgo": "dropped {time} ago",
+  "droppedAgo": "Dropped {time}",
   "@droppedAgo": {
     "placeholders": {
       "time": {

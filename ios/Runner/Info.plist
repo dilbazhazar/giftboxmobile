@@ -64,6 +64,19 @@
 	<string>Giftbox&apos;ına, gönderilerine ve profil fotoğrafına fotoğraf seçebilmen için galerine erişim gerekir.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
+		<!-- What the QR on a profile encodes. Without this the phone has
+		     no idea what giftbox:// means and a scan does nothing at all,
+		     which looks exactly like a broken feature. -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.dropgiftbox.friend</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>giftbox</string>
+			</array>
+		</dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>

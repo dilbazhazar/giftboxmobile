@@ -214,7 +214,12 @@ class _CodeCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           QrImageView(
-            data: 'giftbox://friend/$friendCode',
+            // A web address, not the app's own scheme. A camera pointed at
+            // giftbox://… on a phone without the app installed reports a link
+            // it cannot open; pointed at this, it opens a page that offers
+            // both the app and the download. The page hands off to
+            // giftbox://friend/<code> when the app is there.
+            data: 'https://dropgiftbox.com/u/$friendCode',
             size: qrSize,
             padding: EdgeInsets.zero,
             backgroundColor: Colors.white,

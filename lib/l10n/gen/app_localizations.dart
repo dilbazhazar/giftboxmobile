@@ -1127,7 +1127,7 @@ abstract class AppLocalizations {
   /// No description provided for @droppedAgo.
   ///
   /// In tr, this message translates to:
-  /// **'{time} önce bırakıldı'**
+  /// **'{time} bırakıldı'**
   String droppedAgo(String time);
 
   /// No description provided for @locked.

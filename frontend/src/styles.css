@@ -484,6 +484,48 @@ a {
 
 /* ------------------------------------------------------------- footer --- */
 
+/* The page a scanned QR lands on: one column, centred, nothing to read past
+   the button. */
+.invite {
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.invite h1 {
+  margin: 20px 0 8px;
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.invite-code {
+  margin: 24px 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.invite .cta {
+  display: inline-block;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #fff;
+  background: var(--accent);
+}
+
+.invite-note {
+  margin: 28px 0 12px;
+  font-size: 13px;
+}
+
+.invite .badges {
+  justify-content: center;
+}
+
 .footer {
   border-top: 1px solid var(--border);
   padding: 40px var(--page) 28px;

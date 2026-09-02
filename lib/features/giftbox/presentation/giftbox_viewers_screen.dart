@@ -96,7 +96,7 @@ class _ViewerRow extends StatelessWidget {
     final palette = context.palette;
 
     final when = l10n.openedAt(
-      Formatters.shortAgo(viewer.openedAt, Localizations.localeOf(context)),
+      Formatters.ago(viewer.openedAt, Localizations.localeOf(context)),
     );
 
     final row = Padding(

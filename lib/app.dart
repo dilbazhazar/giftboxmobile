@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/routing/app_router.dart';
+import 'core/routing/deep_links.dart';
 import 'features/messages/data/chat_realtime.dart';
 import 'core/settings/settings_controller.dart';
 import 'core/theme/app_theme.dart';
@@ -32,8 +33,14 @@ class GiftboxApp extends ConsumerWidget {
     // is handed over rather than looked up.
     ref.watch(pushServiceProvider).navigate = router.push;
 
+    // The QR on somebody's profile encodes a link, and a link nothing listens
+    // for is a picture of a link. Started here for the same reason as the
+    // push service: a scan can open the app from nothing, so the listener has
+    // to exist before any screen does.
+    ref.watch(deepLinksProvider).start(router);
+
     return MaterialApp.router(
-      title: 'Giftbox',
+      title: 'GiftBox',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
 

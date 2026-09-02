@@ -567,7 +567,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String droppedAgo(String time) {
-    return 'dropped $time ago';
+    return 'Dropped $time';
   }
 
   @override

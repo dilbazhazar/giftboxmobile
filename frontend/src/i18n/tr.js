@@ -141,6 +141,15 @@ export const tr = {
       'GiftBox’ta size ait bir eserin izinsiz paylaşıldığını düşünüyorsanız — uygulama kullanıcısı olmanız gerekmez — aşağıdaki adrese şunları içeren bir bildirim gönderin: (1) eserin tanımı ve size ait olduğuna dair beyan, (2) ihlal eden içeriğin uygulama içindeki konumu ya da ekran görüntüsü, (3) iletişim bilgileriniz, (4) bildirimin doğruluğuna dair iyi niyet beyanı. İncelemeyi tamamlayınca sonucu size bildiririz; haklı bildirimlerde içerik kaldırılır ve tekrarlayan ihlalcilerin hesapları kapatılır.',
   },
 
+  invite: {
+    title: 'Seni GiftBox\'a çağırıyorlar',
+    body: 'Bu kod bir kişinin profiline açılır. Uygulama telefonunda varsa doğrudan orada açılır; yoksa önce indirmen gerekir.',
+    codeLabel: 'Arkadaş kodu',
+    open: 'Uygulamada Aç',
+    getIt: 'Uygulama yüklü değilse:',
+    notInstalled: 'Bir şey olmadıysa uygulama yüklü değil demektir:',
+  },
+
   kvkk: {
     title: 'KVKK Aydınlatma Metni',
     intro:

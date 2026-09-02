@@ -568,7 +568,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String droppedAgo(String time) {
-    return '$time önce bırakıldı';
+    return '$time bırakıldı';
   }
 
   @override
