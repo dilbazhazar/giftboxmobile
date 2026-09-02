@@ -21,7 +21,14 @@ Sol tarafta sabit gezinme (sidebar), satırlarda sağ tık menüleri.
 - **Raporlar** — ticket düzeni: detayda şikâyet edilen içeriğin kendisi
   (mesajsa ±10 mesajlık konuşma bağlamıyla, kutu/gönderiyse fotoğraflarıyla),
   şikâyet anında alınan metin kopyası (`ContentSnapshot`), ve kapatırken
-  yazılan **çözüm notu** (`ResolutionNote` + kapatan admin).
+  yazılan **çözüm notu** (`ResolutionNote` + kapatan admin). Ticket
+  kapanınca **rapor edene sonucu bildiren e-posta** gider (ilk kapanışta,
+  çözüm notu gönderilmez; silinmiş hesaba gönderilmez) — ban maili gibi
+  best-effort.
+- Panelde tüm fotoğraflar (gönderi, GiftBox, rapor içeriği, chat ekleri)
+  tıklanınca **tam ekran büyür** (ok tuşları/‹ › ile gezinme).
+- Kullanıcı detayında **Arkadaşlar** sekmesi: kabul edilmiş arkadaşlıklar,
+  kişiye tıklayıp geçiş, arkadaşlık tarihi.
 - **Duyurular** — başlık+metin yaz, onayla; arka plandaki worker tüm
   cihazlara FCM bildirimi olarak dağıtır; geçmişte gönderilen/başarısız
   sayaçları görünür.

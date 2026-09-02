@@ -3,11 +3,13 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { Empty, Pager, StatusBadge, fmtDate } from '../ui.jsx'
 import BanModal from '../components/ban_modal.jsx'
+import { useLightbox } from '../components/lightbox.jsx'
 
 const TABS = [
   ['giftboxes', "GiftBox'lar"],
   ['posts', 'Gönderiler'],
   ['messages', 'Mesajlar'],
+  ['friends', 'Arkadaşlar'],
   ['history', 'Geçmiş'],
 ]
 
@@ -89,6 +91,7 @@ export default function UserDetail() {
       {tab === 'giftboxes' && <UserGiftboxes id={id} />}
       {tab === 'posts' && <UserPosts id={id} />}
       {tab === 'messages' && <UserMessages id={id} username={u.username} />}
+      {tab === 'friends' && <UserFriends id={id} />}
       {tab === 'history' && <UserHistory id={id} />}
 
       {banOpen && (
@@ -140,6 +143,7 @@ function UserGiftboxes({ id }) {
 }
 
 function UserPosts({ id }) {
+  const lb = useLightbox()
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
 
@@ -162,9 +166,16 @@ function UserPosts({ id }) {
               <tr key={p.id}>
                 <td>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    {p.photoUrls.slice(0, 3).map((url) => (
-                      <img key={url} className="thumb" src={url} alt="" loading="lazy" />
+                    {p.photoUrls.slice(0, 3).map((url, i) => (
+                      <img key={url} className="thumb zoomable" src={url} alt=""
+                        loading="lazy" onClick={lb.show(p.photoUrls, i)} />
                     ))}
+                    {p.photoUrls.length > 3 && (
+                      <button className="btn quiet small"
+                        onClick={lb.show(p.photoUrls, 3)}>
+                        +{p.photoUrls.length - 3}
+                      </button>
+                    )}
                     {p.photoUrls.length === 0 && <div className="thumb" />}
                   </div>
                 </td>
@@ -178,11 +189,57 @@ function UserPosts({ id }) {
         </table>
       </div>
       <Pager page={data.page} total={data.total} pageSize={data.pageSize} onPage={setPage} />
+      {lb.element}
+    </>
+  )
+}
+
+function UserFriends({ id }) {
+  const navigate = useNavigate()
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState(null)
+
+  useEffect(() => {
+    api(`/users/${id}/friends?page=${page}`).then(setData).catch(() => {})
+  }, [id, page])
+
+  if (!data) return <p className="muted">Yükleniyor…</p>
+  if (data.friends.length === 0) {
+    return <div className="card"><Empty>Arkadaşı yok.</Empty></div>
+  }
+
+  return (
+    <>
+      <div className="card">
+        <table>
+          <thead>
+            <tr><th></th><th>Arkadaş</th><th>Durum</th><th>Arkadaşlık tarihi</th></tr>
+          </thead>
+          <tbody>
+            {data.friends.map((f) => (
+              <tr key={f.userId} className="row-link"
+                onClick={() => navigate('/users/' + f.userId)}>
+                <td>{f.avatar?.directUrl
+                  ? <img className="avatar" src={f.avatar.directUrl} alt="" />
+                  : <div className="avatar" />}</td>
+                <td>
+                  <div>{f.displayName}</div>
+                  <div className="muted">@{f.username}</div>
+                </td>
+                <td><StatusBadge status={f.status} isDeleted={f.isDeleted} /></td>
+                <td className="muted">{fmtDate(f.since)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Pager page={data.page} total={data.total} pageSize={data.pageSize} onPage={setPage} />
     </>
   )
 }
 
 export function ChatView({ conversationId, subjectId, highlightId }) {
+  const lb = useLightbox()
   const [messages, setMessages] = useState(null)
   const [cursor, setCursor] = useState(null)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -234,10 +291,14 @@ export function ChatView({ conversationId, subjectId, highlightId }) {
             (m.id === highlightId ? ' highlight' : '')}>
           {m.isDeleted && !m.text ? '(silinmiş mesaj)' : m.text}
           {m.isDeleted && m.text ? ' · silinmiş' : ''}
-          {m.media?.directUrl && <img src={m.media.directUrl} alt="" />}
+          {m.media?.directUrl && (
+            <img className="zoomable" src={m.media.directUrl} alt=""
+              onClick={lb.show(m.media.directUrl)} />
+          )}
           <span className="stamp">@{m.senderUsername} · {fmtDate(m.createdAt)}</span>
         </div>
       ))}
+      {lb.element}
     </div>
   )
 }

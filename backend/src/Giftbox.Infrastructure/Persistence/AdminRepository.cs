@@ -293,6 +293,54 @@ public sealed class AdminRepository(GiftboxDbContext db)
             .ToList(), total);
     }
 
+    public async Task<(List<AdminFriendRow> Rows, int Total)> UserFriendsAsync(
+        Guid userId,
+        int page,
+        int pageSize,
+        CancellationToken ct)
+    {
+        var rows = db.Friendships
+            .AsNoTracking()
+            .Where(f => f.Status == FriendshipStatus.Accepted &&
+                        (f.UserAId == userId || f.UserBId == userId));
+
+        var total = await rows.CountAsync(ct);
+
+        var list = await rows
+            .OrderByDescending(f => f.RespondedAt ?? f.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(f => new
+            {
+                OtherId = f.UserAId == userId ? f.UserBId : f.UserAId,
+                Since = f.RespondedAt ?? f.CreatedAt,
+            })
+            .ToListAsync(ct);
+
+        // Faces in a second query, like the conversation list: an entity
+        // navigation inside a projection loads without its avatar.
+        var otherIds = list.Select(x => x.OtherId).ToList();
+        var others = await db.Users
+            .AsNoTracking()
+            .Include(u => u.Avatar)
+            .Where(u => otherIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, ct);
+
+        return (list.Select(x =>
+            {
+                var other = others.GetValueOrDefault(x.OtherId);
+                return new AdminFriendRow(
+                    x.OtherId.ToString(),
+                    other?.Username ?? "",
+                    other?.DisplayName ?? "",
+                    MediaMapper.ToResponse(other),
+                    other?.Status.ToString() ?? "",
+                    other?.DeletedAt is not null,
+                    x.Since);
+            })
+            .ToList(), total);
+    }
+
     public async Task<List<AdminMessageRow>?> ConversationMessagesAsync(
         Guid conversationId,
         Guid? before,

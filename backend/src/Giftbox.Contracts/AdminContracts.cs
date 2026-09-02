@@ -225,3 +225,18 @@ public record AdminAuditListResponse(
     int Total,
     int Page,
     int PageSize);
+
+public record AdminFriendRow(
+    string UserId,
+    string Username,
+    string DisplayName,
+    MediaResponse? Avatar,
+    string Status,
+    bool IsDeleted,
+    DateTimeOffset Since);
+
+public record AdminFriendListResponse(
+    List<AdminFriendRow> Friends,
+    int Total,
+    int Page,
+    int PageSize);

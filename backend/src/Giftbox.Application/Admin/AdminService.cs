@@ -89,6 +89,16 @@ public sealed class AdminService(
         return new AdminConversationListResponse(rows, total, page, PageSize);
     }
 
+    public async Task<AdminFriendListResponse> UserFriendsAsync(
+        Guid userId,
+        int page,
+        CancellationToken ct)
+    {
+        var (rows, total) = await admins.UserFriendsAsync(
+            userId, page, PageSize, ct);
+        return new AdminFriendListResponse(rows, total, page, PageSize);
+    }
+
     public async Task<AdminMessagePageResponse> ConversationMessagesAsync(
         Guid conversationId,
         Guid? before,
@@ -319,6 +329,12 @@ public sealed class AdminService(
             throw AppException.BadRequest(ErrorCodes.ReportNoteTooLong);
         }
 
+        // Read before writing: the mail below needs the reporter, and a
+        // resolve against a report that does not exist should say so rather
+        // than update zero rows in silence.
+        var report = await admins.ReportAsync(reportId, ct)
+            ?? throw AppException.NotFound(ErrorCodes.ReportNotFound);
+
         await admins.ResolveReportAsync(
             reportId, actionTaken, note, adminId, ct);
         await admins.RecordAsync(
@@ -330,7 +346,55 @@ public sealed class AdminService(
                 : $"{(actionTaken ? "action-taken" : "dismissed")}: {note}",
             ct);
         await unitOfWork.SaveChangesAsync(ct);
+
+        // The person who bothered to report deserves to hear it was looked
+        // at. Non-fatal like the ban mail, and only on the first close — a
+        // re-resolve of an already closed ticket would double-mail them.
+        var reporterMail = report.Reporter?.Email;
+        if (report.Status == ReportStatus.Open &&
+            !string.IsNullOrWhiteSpace(reporterMail) &&
+            !reporterMail.EndsWith("@giftbox.invalid", StringComparison.Ordinal))
+        {
+            try
+            {
+                await email.SendAsync(
+                    reporterMail,
+                    "Raporun incelendi",
+                    ReportResolvedMail(
+                        report.Reporter!.DisplayName, actionTaken),
+                    ct);
+            }
+            catch (Exception e)
+            {
+                logger.LogError(
+                    e, "Resolve mail for report {Report} could not be sent",
+                    reportId);
+            }
+        }
     }
+
+    /// <summary>
+    /// What the reporter hears back. Deliberately spare: it confirms a human
+    /// looked, states the outcome, and names no one — the reported person's
+    /// consequences are between them and us.
+    /// </summary>
+    private static string ReportResolvedMail(string name, bool actionTaken) =>
+        $"""
+        Merhaba {name},
+
+        GiftBox'ta bildirdiğin içerik incelendi.
+
+        {(actionTaken
+            ? "Sonuç: Bildirimin haklı bulundu ve gerekli işlem yapıldı."
+            : "Sonuç: İçerik kurallarımıza aykırı bulunmadı, herhangi bir " +
+              "işlem yapılmadı.")}
+
+        Topluluğu güvenli tutmamıza yardım ettiğin için teşekkürler. Yeni bir
+        sorun görürsen uygulama içinden bildirmeye devam edebilirsin.
+
+        GiftBox
+        support@dropgiftbox.com
+        """;
 
     public async Task<AdminGiftboxDetailResponse> GiftboxAsync(
         Guid giftboxId,

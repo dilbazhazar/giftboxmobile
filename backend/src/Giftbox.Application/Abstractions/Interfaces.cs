@@ -902,6 +902,10 @@ public interface IAdminRepository
     Task<(List<AdminConversationRow> Rows, int Total)> UserConversationsAsync(
         Guid userId, int page, int pageSize, CancellationToken ct);
 
+    /// <summary>Who this user is friends with — accepted rows only.</summary>
+    Task<(List<AdminFriendRow> Rows, int Total)> UserFriendsAsync(
+        Guid userId, int page, int pageSize, CancellationToken ct);
+
     /// <summary>
     /// A conversation's history for review: deleted messages included and
     /// marked, nobody's ClearedAt applied. Null when the conversation does

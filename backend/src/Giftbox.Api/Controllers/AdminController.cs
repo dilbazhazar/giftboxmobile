@@ -86,6 +86,14 @@ public sealed class AdminController(
         Ok(await admin.ConversationMessagesAsync(
             id, before, Math.Clamp(limit, 1, 100), ct));
 
+    [HttpGet("users/{id:guid}/friends")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult<AdminFriendListResponse>> UserFriends(
+        Guid id,
+        [FromQuery] int page = 1,
+        CancellationToken ct = default) =>
+        Ok(await admin.UserFriendsAsync(id, Math.Max(1, page), ct));
+
     [HttpGet("users/{id:guid}/history")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<List<AdminIdentityArchiveRow>>> UserHistory(

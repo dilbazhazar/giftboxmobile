@@ -552,3 +552,54 @@ tr:hover td { background: #fafafc; }
   border-radius: 50%;
   background: var(--action);
 }
+
+/* ---------------------------------------------------------------- lightbox --- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  z-index: 200;
+  display: grid;
+  place-items: center;
+}
+
+.lightbox img {
+  max-width: 92vw;
+  max-height: 92vh;
+  border-radius: 8px;
+  box-shadow: 0 12px 60px rgba(0, 0, 0, 0.5);
+}
+
+.lb-close, .lb-nav {
+  position: fixed;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+}
+
+.lb-close:hover, .lb-nav:hover { background: rgba(255, 255, 255, 0.28); }
+.lb-close { top: 20px; right: 20px; }
+.lb-nav { top: 50%; transform: translateY(-50%); font-size: 26px; }
+.lb-prev { left: 20px; }
+.lb-next { right: 20px; }
+
+.lb-count {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: var(--pill);
+  padding: 4px 14px;
+  font-size: 13px;
+  backdrop-filter: blur(8px);
+}
+
+.zoomable { cursor: zoom-in; }

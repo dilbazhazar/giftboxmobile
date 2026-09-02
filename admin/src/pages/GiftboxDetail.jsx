@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { Empty, StatusBadge, fmtDate, liveStatus } from '../ui.jsx'
+import { useLightbox } from '../components/lightbox.jsx'
 
 export default function GiftboxDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const lb = useLightbox()
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState('')
 
@@ -45,7 +47,10 @@ export default function GiftboxDetail() {
             <h4>İçerik</h4>
             {detail.photoUrls.length > 0 ? (
               <div className="photo-grid">
-                {detail.photoUrls.map((url) => <img key={url} src={url} alt="" />)}
+                {detail.photoUrls.map((url, i) => (
+                  <img key={url} className="zoomable" src={url} alt=""
+                    onClick={lb.show(detail.photoUrls, i)} />
+                ))}
               </div>
             ) : <p className="muted">Fotoğraf yok.</p>}
             {g.caption && <p>{g.caption}</p>}
@@ -101,6 +106,7 @@ export default function GiftboxDetail() {
           </div>
         </div>
       </div>
+      {lb.element}
     </>
   )
 }

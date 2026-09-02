@@ -3,9 +3,11 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { StatusBadge, fmtDate } from '../ui.jsx'
 import { REASONS, TARGETS } from './Reports.jsx'
+import { useLightbox } from '../components/lightbox.jsx'
 
 export default function ReportDetail() {
   const { id } = useParams()
+  const lb = useLightbox()
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
@@ -72,7 +74,10 @@ export default function ReportDetail() {
                           (m.isDeleted ? ' gone' : '') +
                           (m.id === c.message.id ? ' highlight' : '')}>
                         {m.isDeleted && !m.text ? '(silinmiş mesaj)' : m.text}
-                        {m.media?.directUrl && <img src={m.media.directUrl} alt="" />}
+                        {m.media?.directUrl && (
+                          <img className="zoomable" src={m.media.directUrl} alt=""
+                            onClick={lb.show(m.media.directUrl)} />
+                        )}
                         <span className="stamp">@{m.senderUsername} · {fmtDate(m.createdAt)}</span>
                       </div>
                     ))}
@@ -85,7 +90,10 @@ export default function ReportDetail() {
               <>
                 {c.giftbox.photoUrls.length > 0 && (
                   <div className="photo-grid">
-                    {c.giftbox.photoUrls.map((url) => <img key={url} src={url} alt="" />)}
+                    {c.giftbox.photoUrls.map((url, i) => (
+                      <img key={url} className="zoomable" src={url} alt=""
+                        onClick={lb.show(c.giftbox.photoUrls, i)} />
+                    ))}
                   </div>
                 )}
                 {c.giftbox.giftbox.caption && <p>{c.giftbox.giftbox.caption}</p>}
@@ -97,7 +105,10 @@ export default function ReportDetail() {
               <>
                 {c.post.photoUrls.length > 0 && (
                   <div className="photo-grid">
-                    {c.post.photoUrls.map((url) => <img key={url} src={url} alt="" />)}
+                    {c.post.photoUrls.map((url, i) => (
+                      <img key={url} className="zoomable" src={url} alt=""
+                        onClick={lb.show(c.post.photoUrls, i)} />
+                    ))}
                   </div>
                 )}
                 {c.post.caption && <p>{c.post.caption}</p>}
@@ -146,6 +157,10 @@ export default function ReportDetail() {
                 <textarea placeholder="Ne yapıldı? (denetim kaydına ve ticket'a yazılır)"
                   value={note} onChange={(e) => setNote(e.target.value)}
                   maxLength={500} style={{ minHeight: 80 }} />
+                <div className="mail-note" style={{ marginBottom: 10 }}>
+                  ✉️ Kapatınca @{r.reporterUsername} kullanıcısına sonucu
+                  bildiren bir e-posta gönderilir (bu not gönderilmez).
+                </div>
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                   <button className="btn quiet" disabled={busy}
                     onClick={() => resolve(false)}>Yoksay</button>
@@ -166,6 +181,7 @@ export default function ReportDetail() {
           </div>
         </div>
       </div>
+      {lb.element}
     </>
   )
 }
