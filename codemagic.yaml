@@ -231,13 +231,17 @@ workflows:
         # kapalı ise derleme BURADA kırmızı olur ve IPA içindeki bütün
         # manifest yolları dökülür — suçlu, logda adıyla görünür.
         script: |
-          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          # Mutlak yol: bir onceki surum cd sonrasi goreli yolu acamadi ve
+          # icerige hic bakamadan kirmizi oldu.
+          IPA=$(find "$PWD/build/ios/ipa" -name '*.ipa' | head -1)
+          echo "IPA: $IPA"
           echo "--- IPA icindeki tum PrivacyInfo dosyalari ---"
           unzip -l "$IPA" | grep -i 'privacyinfo' || echo "(hic yok!)"
-          rm -rf /tmp/ipacheck && mkdir -p /tmp/ipacheck && cd /tmp/ipacheck
-          unzip -o -q "$IPA" 'Payload/Runner.app/PrivacyInfo.xcprivacy'
-          echo "--- kok manifest, oldugu gibi ---"
-          cat Payload/Runner.app/PrivacyInfo.xcprivacy
+          rm -rf /tmp/ipacheck && mkdir -p /tmp/ipacheck
+          unzip -o -q "$IPA" 'Payload/Runner.app/PrivacyInfo.xcprivacy' -d /tmp/ipacheck
+          cd /tmp/ipacheck
+          echo "--- kok manifest (Xcode binary plist'e cevirir, plutil okur) ---"
+          plutil -p Payload/Runner.app/PrivacyInfo.xcprivacy
           python3 - << 'PY'
           import plistlib, sys
           with open('Payload/Runner.app/PrivacyInfo.xcprivacy', 'rb') as f:
@@ -313,8 +317,8 @@ workflows:
           APP=build/ios/iphoneos/Runner.app
           echo "--- .app icindeki tum PrivacyInfo dosyalari ---"
           find "$APP" -name 'PrivacyInfo.xcprivacy' | sed "s|$APP/||"
-          echo "--- kok manifest, oldugu gibi ---"
-          cat "$APP/PrivacyInfo.xcprivacy"
+          echo "--- kok manifest (Xcode binary plist'e cevirir, plutil okur) ---"
+          plutil -p "$APP/PrivacyInfo.xcprivacy"
           python3 - "$APP/PrivacyInfo.xcprivacy" << 'PY'
           import plistlib, sys
           with open(sys.argv[1], 'rb') as f:
