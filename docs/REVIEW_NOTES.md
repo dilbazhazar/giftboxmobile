@@ -112,16 +112,29 @@ kontrol ederken cevabı aramak zorunda kalmasın diye. 1.2 (moderasyon),
 
 ## Göndermeden önce doğrula
 
-Ekilen GiftBox'lar **24 saatte söner**. İnceleme birkaç gün sürebildiği için
-gönderim gününde tazelenmeleri gerekir:
+Ekilen GiftBox'lar **24 saatte söner**, inceleme ise birkaç gün sürebiliyor.
+Kontrol edildiğinde haritada sıfır kutu vardı — yani incelemeci o an baksa
+boş bir uygulama görecekti, ki Guideline 2.1'in tam tanımı budur.
+
+Bu yüzden tazeleme **otomatik**: `backend/ops/seed_review.py` sunucuda altı
+saatte bir çalışıyor. Her çalıştığında kendi ektiği kutuları silip yenilerini
+koyuyor, birikme yapmıyor, elle bırakılmış gerçek bir kutuya dokunmuyor
+(kendi ektiklerini sabit bir kimlik önekinden tanıyor). Fotoğrafları da zaten
+yüklenmiş medyadan yeniden kullanıyor.
+
+Elle çalıştırmak için:
 
 ```
-python <scratchpad>/seed_review.py
+ssh giftbox 'python3 /opt/giftbox/ops/seed_review.py'
 ```
 
-Betiğin kaynağı bu depoda değil (tek seferlik operasyon aracı). Aynı işi elle
-yapmak için: dokuz test hesabından biriyle giriş yapıp Cupertino ve İstanbul
-koordinatlarına GiftBox bırakmak yeterli.
+> **UYGULAMA ONAYLANDIKTAN SONRA CRON'U SİL.** Yayında bir üründe sahte
+> içerik üretmeye devam etmesi, inceleme için haklı olan şeyin yayında
+> savunulacak yanı olmaz.
+>
+> ```
+> ssh giftbox 'crontab -l | grep -v seed_review | crontab -'
+> ```
 
 Kontrol:
 
