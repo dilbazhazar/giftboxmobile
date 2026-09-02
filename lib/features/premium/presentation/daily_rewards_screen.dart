@@ -311,7 +311,6 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
                     onWatchAd: _watchAd,
                     onDiagnose: () => AdDiagnostics.show(context, _ads),
                     onBuyCoins: () => context.push(AppRoutes.buyGiftCoins),
-                    onClose: () => context.pop(),
                   ),
                   Expanded(
                     child: async.when(
@@ -332,6 +331,21 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen>
                     ),
                   ),
                 ],
+              ),
+            ),
+
+            // The close, pinned to the corner it is thrown at — by the
+            // screen, not by the header. Inside a padded row it was inset by
+            // whatever the row wore, and every adjustment only changed how
+            // far from the corner it wasn't.
+            Positioned(
+              top: 0,
+              right: AppSpacing.xs,
+              child: SafeArea(
+                child: GlassCloseButton(
+                  onTap: () => context.pop(),
+                  label: l10n.premiumClose,
+                ),
               ),
             ),
 

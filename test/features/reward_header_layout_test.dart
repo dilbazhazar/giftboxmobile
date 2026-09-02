@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +67,6 @@ void main() {
                   onWatchAd: () {},
                   onDiagnose: () {},
                   onBuyCoins: () {},
-                  onClose: () {},
                 ),
               ],
             ),
@@ -107,26 +108,21 @@ void main() {
       }
     }
 
-    testWidgets('the close button does not move when the caption opens',
+    testWidgets('the close button is not in the header at all',
         (tester) async {
-      // The bug this replaces: the caption shared the row, so the close
-      // button slid left every time the words retracted. A close button that
-      // moves is one that has to be looked for.
-      final positions = <double>[];
+      // Twice adjusted, twice "still not in the corner": a padded row can
+      // only approach a corner. The close is pinned to the screen's own
+      // corner now, so the header must not carry one — two close buttons is
+      // the only thing worse than a wandering one.
+      await pump(tester, width: 393, adsRemaining: 3, caption: 1);
+      expect(find.byIcon(Icons.close), findsNothing);
 
-      for (final caption in const [0.0, 1.0]) {
-        await pump(
-          tester,
-          width: 393,
-          adsRemaining: 3,
-          caption: caption,
-        );
-        positions.add(
-          tester.getTopRight(find.byIcon(Icons.close)).dx,
-        );
-      }
-
-      expect(positions.first, positions.last);
+      // And the screen pins it with no padding of its own in the way.
+      final screen = File(
+        'lib/features/premium/presentation/daily_rewards_screen.dart',
+      ).readAsStringSync();
+      expect(screen, contains('top: 0,'));
+      expect(screen, contains('GlassCloseButton('));
     });
 
     testWidgets('the title does not move when the caption opens',

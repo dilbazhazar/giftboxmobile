@@ -1,3 +1,5 @@
+import 'dart:convert';
+import '../../profile/data/avatar_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,10 +51,11 @@ class AuthState {
 }
 
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._repository) : super(const AuthState()) {
+  AuthController(this._ref, this._repository) : super(const AuthState()) {
     _restore();
   }
 
+  final Ref _ref;
   final AuthRepository _repository;
 
   Future<void> _restore() async {
@@ -123,6 +126,28 @@ class AuthController extends StateNotifier<AuthState> {
         referralCode: referralCode,
       );
       state = AuthState(status: AuthStatus.authenticated, user: session.user);
+
+      // The photo travels after the account. Registration itself only
+      // records the provider's URL — the server was quietly dropping the
+      // encoded photo, so a hand-picked one vanished and an Apple account,
+      // which has no URL at all, ended up with initials. Uploading it here,
+      // through the same pipeline the profile screen uses, is the first
+      // moment there is an account for the photo to belong to.
+      //
+      // And never fatally: the person is signed up. A photo that failed to
+      // stick can be set again from the profile; a registration undone by
+      // its own decoration cannot.
+      final avatar = avatarBase64 ?? pending.avatarBase64;
+      if (avatar != null) {
+        try {
+          await _ref
+              .read(avatarRepositoryProvider)
+              .update(base64Decode(avatar));
+          await refreshUser();
+        } catch (e) {
+          debugPrint('registration avatar upload failed: $e');
+        }
+      }
     } on AppException catch (e) {
       state = AuthState(
         status: AuthStatus.pendingRegistration,
@@ -216,7 +241,7 @@ class AuthController extends StateNotifier<AuthState> {
 }
 
 final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
-  (ref) => AuthController(ref.watch(authRepositoryProvider)),
+  (ref) => AuthController(ref, ref.watch(authRepositoryProvider)),
 );
 
 /// The signed-in user, or `null` when there is no session.

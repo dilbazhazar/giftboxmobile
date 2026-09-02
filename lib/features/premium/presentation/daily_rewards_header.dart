@@ -27,7 +27,6 @@ class DailyRewardsHeader extends StatelessWidget {
     required this.onWatchAd,
     required this.onDiagnose,
     required this.onBuyCoins,
-    required this.onClose,
   });
 
   final int balance;
@@ -51,8 +50,6 @@ class DailyRewardsHeader extends StatelessWidget {
   /// A callback rather than a `context.push`, so the header can be built in a
   /// test without a router under it.
   final VoidCallback onBuyCoins;
-
-  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -114,12 +111,13 @@ class DailyRewardsHeader extends StatelessWidget {
                   semanticLabel: caption,
                 ),
               ],
-              // Everything in this row has a fixed width, so the close button
-              // sits at the same point whatever else is on screen. It used to
-              // share the row with the caption and moved every time the words
-              // opened and closed.
               const Spacer(),
-              _GlassClose(onTap: onClose, label: l10n.premiumClose),
+              // Room for the close button, which no longer lives in this row
+              // at all: twice adjusted, twice "still not in the corner",
+              // because a padded row can only approach a corner. It is now
+              // pinned to the screen's own corner by the screen, and this gap
+              // only keeps the ad circle from sliding underneath it.
+              const SizedBox(width: 44),
             ],
           ),
           const SizedBox(height: 10),
@@ -188,8 +186,10 @@ class _AddCoins extends StatelessWidget {
   }
 }
 
-class _GlassClose extends StatelessWidget {
-  const _GlassClose({required this.onTap, required this.label});
+/// The frosted close circle. Public because the screen pins it to the
+/// corner itself — a padded row can only approach a corner, never reach it.
+class GlassCloseButton extends StatelessWidget {
+  const GlassCloseButton({super.key, required this.onTap, required this.label});
 
   final VoidCallback onTap;
   final String label;
