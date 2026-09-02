@@ -238,3 +238,26 @@ TestFlight'ta build "Processing" durumundan çıkması 5–30 dakika sürer. Son
    değil (§3).
 4. Giriş çalışmıyorsa: `GoogleService-Info.plist` içindeki `CLIENT_ID` ile
    `Info.plist`'teki `GIDClientID` ve URL şeması birbirini tutmalı.
+
+## Sürüm numarası nereden geliyor
+
+`pubspec.yaml`'daki `version: 1.0.0+1` satırı iki ayrı şeye bölünüyor:
+
+| pubspec | iOS anahtarı | Nerede görünür |
+|---|---|---|
+| `1.0.0` | `CFBundleShortVersionString` | App Store'da ve TestFlight'ta yazan sürüm |
+| `+1` | `CFBundleVersion` | Aynı sürümün kaçıncı derlemesi |
+
+**App Store Connect'te oluşturduğun sürüm numarası bununla birebir aynı
+olmalı.** ASC'de "1.0" yazıp derlemeden "1.0.0" gelirse Apple ikisini farklı
+sürüm sayar ve derleme o sürüme takılmaz — hata vermez, sadece listede
+çıkmaz. Bu yüzden ASC'de de **1.0.0** yaz.
+
+Kısa bir "1.0" gerçekten isteniyorsa pubspec değil derleme komutu değişir:
+`flutter build ipa --build-name=1.0`. Ama o zaman sürüm iki yerde yazılı olur
+ve biri unutulur; tek kaynak daha iyi.
+
+`+1` iOS'ta zaten kullanılmıyor: Codemagic derleme numarasını App Store
+Connect'teki son değerin bir fazlası olarak hesaplayıp `--build-number` ile
+geçiyor. Play tarafında ise `+1` sayaç olarak kullanılır ve her yüklemede
+artması gerekir.
