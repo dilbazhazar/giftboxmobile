@@ -1,3 +1,4 @@
+using Giftbox.Contracts;
 using System.Text.Json;
 using Giftbox.Domain.Entities;
 
@@ -849,6 +850,45 @@ public interface IAdSsvVerifier
         string signature,
         string keyId,
         CancellationToken ct);
+}
+
+/// <summary>The management panel's data access, kept out of app queries.</summary>
+public interface IAdminRepository
+{
+    Task<AdminUser?> FindByUsernameAsync(string username, CancellationToken ct);
+
+    Task<AdminStatsResponse> StatsAsync(CancellationToken ct);
+
+    Task<(IReadOnlyList<User> Rows, int Total)> UsersAsync(
+        string? query, int page, int pageSize, CancellationToken ct);
+
+    Task<(List<AdminGiftboxRow> Rows, int Total)> GiftboxesAsync(
+        string? query, int page, int pageSize, CancellationToken ct);
+
+    Task ExpireGiftboxAsync(Guid giftboxId, CancellationToken ct);
+
+    Task<(List<AdminReportRow> Rows, int Total)> ReportsAsync(
+        bool openOnly, int page, int pageSize, CancellationToken ct);
+
+    Task ResolveReportAsync(Guid reportId, bool actionTaken, CancellationToken ct);
+
+    /// <summary>The audit trail. Every mutating panel action lands here.</summary>
+    Task RecordAsync(
+        Guid adminId, string action, Guid? targetId, string? detail,
+        CancellationToken ct);
+}
+
+/// <summary>
+/// Sends one email to one person.
+/// </summary>
+/// <remarks>
+/// An interface because SMTP lives in Infrastructure with its credentials,
+/// and because the one caller — the ban — must be able to survive the mail
+/// failing without the ban failing with it.
+/// </remarks>
+public interface IEmailSender
+{
+    Task SendAsync(string to, string subject, string body, CancellationToken ct);
 }
 
 /// <summary>Referrals: the settings row, and who brought whom.</summary>

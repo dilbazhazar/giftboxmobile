@@ -61,6 +61,8 @@ public static class ErrorCodes
     public const string AdTooFast = "AD_TOO_FAST";
     public const string AdNotVerified = "AD_NOT_VERIFIED";
 
+    public const string BanReasonRequired = "BAN_REASON_REQUIRED";
+
     public const string ReauthRequired = "REAUTH_REQUIRED";
     public const string ReauthMismatch = "REAUTH_MISMATCH";
 

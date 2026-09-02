@@ -99,3 +99,6 @@ wiztree_*.exe
 # Build logs pasted in for diagnosis. Useful for an hour, noise for ever.
 /codemagic.txt
 /*.log
+
+# indirilen skill arsivi; ozu .claude/skills/apple-white-admin icine damitildi
+/ux-ui-agent-skills-main/

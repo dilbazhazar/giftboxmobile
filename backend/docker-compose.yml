@@ -60,6 +60,13 @@ services:
       # has been seen. KeysUrl is where Google publishes the keys it signs
       # those callbacks with — a variable rather than a constant so the
       # signature path can be tested against a key we generated. docs/ADS.md.
+      # The management panel's one outgoing mail (the ban notice). The
+      # password lives only in /opt/giftbox/.env, like every other secret.
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__From: ${SMTP_FROM:-}
       Ads__RequireVerification: ${ADS_REQUIRE_VERIFICATION:-false}
       Ads__KeysUrl: ${ADS_KEYS_URL:-https://gstatic.com/admob/reward/verifier-keys.json}
       # Push. The project id is public; the key beside it is not, which is

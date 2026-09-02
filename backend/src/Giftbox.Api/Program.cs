@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using Giftbox.Api.Extensions;
+using Giftbox.Application.Admin;
 using Giftbox.Infrastructure.Ads;
 using Giftbox.Api.Middleware;
 using Giftbox.Application.Abstractions;
@@ -100,6 +101,17 @@ builder.Services.AddScoped<DailyRewardService>();
 builder.Services.AddScoped<RewardedAdService>();
 builder.Services.AddScoped<Giftbox.Application.Referrals.ReferralService>();
 
+// The management panel. Credentials for its single mail come from the
+// environment; the admin row itself is inserted by hand on the server and
+// exists nowhere in this repository.
+builder.Services.Configure<SmtpOptions>(
+    builder.Configuration.GetSection(SmtpOptions.SectionName));
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddSingleton<IAdminTokenIssuer, AdminTokenIssuer>();
+builder.Services.AddSingleton<IEmailSender, Giftbox.Infrastructure.Mail.SmtpEmailSender>();
+builder.Services.AddScoped<Giftbox.Application.Admin.AdminAuthService>();
+builder.Services.AddScoped<Giftbox.Application.Admin.AdminService>();
+
 // Google's server-to-server confirmation that an advert was watched. The flag
 // is what decides whether the phone's word counts on its own; see docs/ADS.md
 // for why it starts off and what has to be true before it is turned on.
@@ -185,8 +197,38 @@ builder.Services
                 return Task.CompletedTask;
             }
         };
+    })
+    // The management panel's scheme. Same key, different audience: the app's
+    // tokens and the panel's are worthless to each other by construction, and
+    // "worthless by construction" beats "checked by a role claim" — a role is
+    // one forgotten [Authorize] away from meaning nothing.
+    .AddJwtBearer("AdminScheme", options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = Giftbox.Infrastructure.Auth.AdminTokenIssuer.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ClockSkew = TimeSpan.Zero
+        };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // The only policy the panel's endpoints accept, and it only accepts the
+    // panel's scheme. An app token at an admin endpoint fails the audience
+    // before anything else is looked at.
+    options.AddPolicy("AdminOnly", policy => policy
+        .AddAuthenticationSchemes("AdminScheme")
+        .RequireAuthenticatedUser()
+        .RequireClaim("role", "admin"));
+});
 
 // ------------------------------------------------------------------- http ---
 builder.Services.AddScoped<AccountStatusFilter>();

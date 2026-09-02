@@ -32,6 +32,8 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<RewardedAdView> RewardedAdViews => Set<RewardedAdView>();
     public DbSet<Referral> Referrals => Set<Referral>();
     public DbSet<ReferralSettings> ReferralSettings => Set<ReferralSettings>();
+    public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
+    public DbSet<AdminAction> AdminActions => Set<AdminAction>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -318,6 +320,28 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
                 .WithMany()
                 .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<AdminUser>(entity =>
+        {
+            entity.ToTable("admin_users");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Username).HasMaxLength(64).IsRequired();
+            entity.Property(a => a.PasswordHash).HasMaxLength(256).IsRequired();
+            entity.HasIndex(a => a.Username).IsUnique();
+        });
+
+        builder.Entity<AdminAction>(entity =>
+        {
+            entity.ToTable("admin_actions");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Action).HasMaxLength(64).IsRequired();
+            entity.Property(a => a.Detail).HasMaxLength(1000);
+            entity.HasIndex(a => a.CreatedAt);
+            entity.HasOne(a => a.Admin)
+                .WithMany()
+                .HasForeignKey(a => a.AdminId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<Referral>(entity =>

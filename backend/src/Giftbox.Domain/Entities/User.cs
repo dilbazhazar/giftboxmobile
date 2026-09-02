@@ -192,6 +192,12 @@ public class User
 
     public UserStatus Status { get; set; } = UserStatus.Active;
 
+    /// <summary>Why, when a ban was the answer. Shown to nobody but admins
+    /// and quoted in the email the person receives.</summary>
+    public string? BanReason { get; set; }
+
+    public DateTimeOffset? BannedAt { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 

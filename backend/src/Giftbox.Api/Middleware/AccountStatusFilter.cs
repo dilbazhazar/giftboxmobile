@@ -43,6 +43,17 @@ public sealed class AccountStatusFilter(IUserRepository users) : IAsyncActionFil
             return;
         }
 
+        // The management panel's principal lives in admin_users, not users —
+        // a lookup here would read "no such account" and suspend the admin.
+        // The app's issuer never mints this claim, so it cannot be spoofed
+        // from the app side, and admin endpoints still demand the admin
+        // audience on top.
+        if (context.HttpContext.User.HasClaim("role", "admin"))
+        {
+            await next();
+            return;
+        }
+
         var raw = context.HttpContext.User.FindFirstValue("sub");
         if (!Guid.TryParse(raw, out var userId))
         {
