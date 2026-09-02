@@ -95,6 +95,14 @@
             <!-- What the QR on a profile encodes. Without this Android has no
                  idea what giftbox:// means and a scan does nothing, which
                  looks exactly like a broken feature. -->
+            <!-- Flutter's own deep linking, off: the engine would hand
+                 the incoming URI straight to GoRouter as a location, and
+                 giftbox://friend/AB12CD is not a route. app_links reads it
+                 instead and resolves the code before navigating. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false"/>
+
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

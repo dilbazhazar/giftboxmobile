@@ -806,5 +806,9 @@
   "streakDay": "Day {day}",
   "@streakDay": {"placeholders": {"day": {"type": "int"}}},
   "watchAdPending": "Your reward will land in a moment",
-  "@watchAdPending": {}
+  "@watchAdPending": {},
+  "linkProfileMissing": "Account not found",
+  "@linkProfileMissing": {},
+  "linkProfileMissingBody": "This code no longer opens an account. It may have changed, or the account may be gone.",
+  "@linkProfileMissingBody": {}
 }

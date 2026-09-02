@@ -62,6 +62,15 @@
 	<string>Giftbox&apos;ına ve gönderilerine fotoğraf ekleyebilmen için kameraya erişim gerekir.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Giftbox&apos;ına, gönderilerine ve profil fotoğrafına fotoğraf seçebilmen için galerine erişim gerekir.</string>
+	<!-- Flutter's own deep linking, off.
+	     Left on, the engine hands the incoming URI straight to GoRouter
+	     as a location — and giftbox://friend/AB12CD is not a route, so
+	     the app opened on "no routes for location". The link is read by
+	     app_links instead, which resolves the friend code first and then
+	     navigates somewhere that exists. Two readers of one link is one
+	     too many. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<!-- What the QR on a profile encodes. Without this the phone has

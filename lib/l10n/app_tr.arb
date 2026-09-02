@@ -806,5 +806,9 @@
   "streakDay": "{day}. gün",
   "@streakDay": {"placeholders": {"day": {"type": "int"}}},
   "watchAdPending": "Ödülün birazdan hesabına geçecek",
-  "@watchAdPending": {}
+  "@watchAdPending": {},
+  "linkProfileMissing": "Hesap bulunamadı",
+  "@linkProfileMissing": {},
+  "linkProfileMissingBody": "Bu kod artık bir hesaba açılmıyor. Kod değişmiş ya da hesap kapanmış olabilir.",
+  "@linkProfileMissingBody": {}
 }

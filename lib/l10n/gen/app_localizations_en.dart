@@ -1646,4 +1646,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get watchAdPending => 'Your reward will land in a moment';
+
+  @override
+  String get linkProfileMissing => 'Account not found';
+
+  @override
+  String get linkProfileMissingBody =>
+      'This code no longer opens an account. It may have changed, or the account may be gone.';
 }

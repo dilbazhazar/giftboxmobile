@@ -27,16 +27,28 @@ export function detectLang() {
   return DEFAULT_LANG;
 }
 
-export function LangProvider({ children }) {
-  const { lang } = useParams();
+export function LangProvider({ children, lang: chosen }) {
+  const { lang: inPath } = useParams();
+  const lang = chosen ?? inPath;
+
   const value = useMemo(
-    () => ({ lang: lang, t: LANGS[lang] ?? LANGS[DEFAULT_LANG] }),
+    () => ({
+      lang: LANGS[lang] ? lang : DEFAULT_LANG,
+      t: LANGS[lang] ?? LANGS[DEFAULT_LANG],
+    }),
     [lang],
   );
 
-  // An unknown language in the URL is somebody's typo, not a crash: they are
-  // handed the detected language with the rest of their path intact.
-  if (!LANGS[lang]) {
+  // An unknown language in the *path* is somebody's typo, and the fix is a
+  // redirect that keeps the rest of their path.
+  //
+  // A language the page chose for itself is a different thing entirely, and
+  // must never redirect. The invite page lives at /u/<code> with no language
+  // segment at all, so `inPath` is undefined there — and this branch used to
+  // read that as a typo and send a scanned QR to /tr/<code>, where nothing is
+  // routed. The page then said "sayfa bulunamadı" about a code that was
+  // perfectly good.
+  if (!LANGS[lang] && chosen === undefined) {
     return <RedirectKeepingPath />;
   }
 

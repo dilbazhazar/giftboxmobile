@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/friends/data/friendship_repository.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../widgets/app_feedback.dart';
 import 'app_routes.dart';
 
 /// The other half of the QR code.
@@ -97,10 +99,32 @@ class DeepLinks {
       router.push(AppRoutes.person(friend.id));
     } catch (error) {
       // A code for somebody who deleted their account, or a QR from a poster
-      // that outlived them. Silence is the right answer: the person scanned a
-      // picture, they did not ask a question.
+      // that outlived them. Silence was the first answer here and it was the
+      // wrong one: a person who deliberately pointed a camera at something did
+      // ask a question, and an app that opens and does nothing is
+      // indistinguishable from an app that is broken.
       debugPrint('deep link: no profile for "$code": $error');
+      _sayNothingWasFound(router);
     }
+  }
+
+  /// Tells the person, in their language, that the code led nowhere.
+  ///
+  /// The context comes from the router's own navigator, because a link can
+  /// arrive before any screen has been built and there is no `BuildContext`
+  /// to be handed one from.
+  void _sayNothingWasFound(GoRouter router) {
+    final context = router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    _ref
+        .read(appFeedbackProvider.notifier)
+        .show(
+          AppFeedbackVariant.error,
+          l10n.linkProfileMissing,
+          description: l10n.linkProfileMissingBody,
+        );
   }
 
   void dispose() {

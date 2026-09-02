@@ -15,7 +15,7 @@ String _read(String path) => File(path).readAsStringSync();
 void main() {
   group('the legal links', () {
     test('point at pages the site actually routes', () {
-      final router = _read('frontend/src/main.jsx');
+      final router = _read('frontend/src/routes.jsx');
 
       for (final locale in [const Locale('tr'), const Locale('en')]) {
         for (final uri in [

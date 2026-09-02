@@ -3025,6 +3025,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Ödülün birazdan hesabına geçecek'**
   String get watchAdPending;
+
+  /// No description provided for @linkProfileMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap bulunamadı'**
+  String get linkProfileMissing;
+
+  /// No description provided for @linkProfileMissingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kod artık bir hesaba açılmıyor. Kod değişmiş ya da hesap kapanmış olabilir.'**
+  String get linkProfileMissingBody;
 }
 
 class _AppLocalizationsDelegate

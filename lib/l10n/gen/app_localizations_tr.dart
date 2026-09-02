@@ -1648,4 +1648,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get watchAdPending => 'Ödülün birazdan hesabına geçecek';
+
+  @override
+  String get linkProfileMissing => 'Hesap bulunamadı';
+
+  @override
+  String get linkProfileMissingBody =>
+      'Bu kod artık bir hesaba açılmıyor. Kod değişmiş ya da hesap kapanmış olabilir.';
 }
