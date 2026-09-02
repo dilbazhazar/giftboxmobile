@@ -96,4 +96,26 @@ post_install do |installer|
     kept = lines.reject { |line| line.include?('PrivacyInfo.xcprivacy') }
     File.write(list, kept.join) if kept.length != lines.length
   end
+
+  # ITMS-91064, the real mechanism. Apple validates EVERY privacy manifest in
+  # the built product — all thirty-seven of them — and its error names only
+  # the file, never the folder, which made it read like a problem with our
+  # own root manifest. Ours was always valid; the invalid combination
+  # (tracking domains listed, NSPrivacyTracking false) ships inside one of
+  # the vendored SDK resource bundles.
+  #
+  # So: walk every manifest under Pods/, and where domains are declared with
+  # tracking unset or false, set tracking to true — the exact edit Apple's
+  # message asks for, and a truthful one for this app, which prompts ATT and
+  # declares tracking at the app level. Each fix is printed with its path,
+  # so the CI log names the SDK that shipped it.
+  Dir.glob(File.join(__dir__, 'Pods', '**', 'PrivacyInfo.xcprivacy')).each do |manifest|
+    domains = `plutil -extract NSPrivacyTrackingDomains raw -o - "#{manifest}" 2>/dev/null`.strip
+    next if domains.empty? || domains == '0'
+    tracking = `plutil -extract NSPrivacyTracking raw -o - "#{manifest}" 2>/dev/null`.strip
+    next if tracking == 'true'
+    puts "GiftBox: ITMS-91064 duzeltildi (#{domains} domain, tracking=#{tracking.empty? ? 'yok' : tracking}) -> #{manifest.sub(__dir__ + '/', '')}"
+    system('plutil', '-replace', 'NSPrivacyTracking', '-bool', 'true', manifest) \
+      or raise "plutil could not rewrite #{manifest}"
+  end
 end

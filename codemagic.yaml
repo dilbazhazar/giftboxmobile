@@ -231,33 +231,53 @@ workflows:
         # kapalı ise derleme BURADA kırmızı olur ve IPA içindeki bütün
         # manifest yolları dökülür — suçlu, logda adıyla görünür.
         script: |
-          # Mutlak yol: bir onceki surum cd sonrasi goreli yolu acamadi ve
-          # icerige hic bakamadan kirmizi oldu.
+          # Apple ITMS-91064'u pakettteki HER manifest icin uygular ve hatada
+          # yalniz dosya adini soyler — build 37'de kok temizken nested bir
+          # SDK manifesti yuzunden ret gelmisti. Bu kapi 37 dosyanin hepsini
+          # tek tek dogrular; biri bile kurali bozarsa yukleme olmaz.
           IPA=$(find "$PWD/build/ios/ipa" -name '*.ipa' | head -1)
           echo "IPA: $IPA"
-          echo "--- IPA icindeki tum PrivacyInfo dosyalari ---"
-          unzip -l "$IPA" | grep -i 'privacyinfo' || echo "(hic yok!)"
           rm -rf /tmp/ipacheck && mkdir -p /tmp/ipacheck
-          unzip -o -q "$IPA" 'Payload/Runner.app/PrivacyInfo.xcprivacy' -d /tmp/ipacheck
+          unzip -o -q "$IPA" -d /tmp/ipacheck
           cd /tmp/ipacheck
-          echo "--- kok manifest (Xcode binary plist'e cevirir, plutil okur) ---"
-          plutil -p Payload/Runner.app/PrivacyInfo.xcprivacy
           python3 - << 'PY'
-          import plistlib, sys
-          with open('Payload/Runner.app/PrivacyInfo.xcprivacy', 'rb') as f:
-              p = plistlib.load(f)
-          tracking = p.get('NSPrivacyTracking')
-          domains = p.get('NSPrivacyTrackingDomains') or []
-          print('NSPrivacyTracking =', tracking)
-          print('NSPrivacyTrackingDomains =', len(domains), 'adet')
-          if domains and tracking is not True:
-              print('GECERSIZ: ITMS-91064 kombinasyonu — kok manifest bizim degil.')
-              sys.exit(1)
-          if tracking is not True:
-              print('GECERSIZ: NSPrivacyTracking true degil; bu dosya bizimki olamaz.')
-              sys.exit(1)
-          print('kok manifest gecerli, Apple gonderimine uygun')
+          import os, plistlib, sys
+          bad = 0
+          total = 0
+          for root, _, files in os.walk('Payload'):
+              for name in files:
+                  if name != 'PrivacyInfo.xcprivacy':
+                      continue
+                  total += 1
+                  path = os.path.join(root, name)
+                  short = path.replace('Payload/Runner.app/', '')
+                  try:
+                      with open(path, 'rb') as f:
+                          p = plistlib.load(f)
+                  except Exception as e:
+                      print(f'PARSE HATASI {short}: {e}')
+                      bad += 1
+                      continue
+                  tracking = p.get('NSPrivacyTracking')
+                  domains = p.get('NSPrivacyTrackingDomains') or []
+                  ok = not (domains and tracking is not True)
+                  mark = 'ok  ' if ok else 'ITMS-91064!'
+                  print(f'{mark} tracking={tracking!r:6} domains={len(domains):2} {short}')
+                  if not ok:
+                      bad += 1
+          root_file = 'Payload/Runner.app/PrivacyInfo.xcprivacy'
+          if not os.path.exists(root_file):
+              print('GECERSIZ: kok manifest hic yok.')
+              bad += 1
+          else:
+              with open(root_file, 'rb') as f:
+                  if plistlib.load(f).get('NSPrivacyTracking') is not True:
+                      print('GECERSIZ: kok manifest bizim degil (tracking true olmali).')
+                      bad += 1
+          print(f'{total} manifest tarandi, {bad} sorunlu')
+          sys.exit(1 if bad else 0)
           PY
+          echo "tum manifestler gecerli, Apple gonderimine uygun"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -314,24 +334,49 @@ workflows:
         # Ayni ITMS-91064 kapisi, ucuz yoldan: imza ve ASC anahtari olmadan
         # "kok manifesti kim eziyor" sorusuna cevap veren tek adim.
         script: |
-          APP=build/ios/iphoneos/Runner.app
-          echo "--- .app icindeki tum PrivacyInfo dosyalari ---"
-          find "$APP" -name 'PrivacyInfo.xcprivacy' | sed "s|$APP/||"
-          echo "--- kok manifest (Xcode binary plist'e cevirir, plutil okur) ---"
-          plutil -p "$APP/PrivacyInfo.xcprivacy"
-          python3 - "$APP/PrivacyInfo.xcprivacy" << 'PY'
-          import plistlib, sys
-          with open(sys.argv[1], 'rb') as f:
-              p = plistlib.load(f)
-          tracking = p.get('NSPrivacyTracking')
-          domains = p.get('NSPrivacyTrackingDomains') or []
-          print('NSPrivacyTracking =', tracking)
-          print('NSPrivacyTrackingDomains =', len(domains), 'adet')
-          if (domains and tracking is not True) or tracking is not True:
-              print('GECERSIZ: kok manifest bizim degil — ITMS-91064 burada yakalandi.')
-              sys.exit(1)
-          print('kok manifest gecerli')
+          # Ayni tam tarama, ucuz yoldan: imzasiz .app uzerinde, ASC anahtari
+          # olmadan. Hangi SDK'nin manifesti kurali bozuyorsa burada adiyla
+          # gorunur.
+          APP=$PWD/build/ios/iphoneos/Runner.app
+          python3 - "$APP" << 'PY'
+          import os, plistlib, sys
+          app = sys.argv[1]
+          bad = 0
+          total = 0
+          for root, _, files in os.walk(app):
+              for name in files:
+                  if name != 'PrivacyInfo.xcprivacy':
+                      continue
+                  total += 1
+                  path = os.path.join(root, name)
+                  short = os.path.relpath(path, app)
+                  try:
+                      with open(path, 'rb') as f:
+                          p = plistlib.load(f)
+                  except Exception as e:
+                      print(f'PARSE HATASI {short}: {e}')
+                      bad += 1
+                      continue
+                  tracking = p.get('NSPrivacyTracking')
+                  domains = p.get('NSPrivacyTrackingDomains') or []
+                  ok = not (domains and tracking is not True)
+                  mark = 'ok  ' if ok else 'ITMS-91064!'
+                  print(f'{mark} tracking={tracking!r:6} domains={len(domains):2} {short}')
+                  if not ok:
+                      bad += 1
+          root_file = os.path.join(app, 'PrivacyInfo.xcprivacy')
+          if not os.path.exists(root_file):
+              print('GECERSIZ: kok manifest hic yok.')
+              bad += 1
+          else:
+              with open(root_file, 'rb') as f:
+                  if plistlib.load(f).get('NSPrivacyTracking') is not True:
+                      print('GECERSIZ: kok manifest bizim degil (tracking true olmali).')
+                      bad += 1
+          print(f'{total} manifest tarandi, {bad} sorunlu')
+          sys.exit(1 if bad else 0)
           PY
+          echo "tum manifestler gecerli"
       - name: Create unsigned IPA
         script: |
           cd build/ios/iphoneos
