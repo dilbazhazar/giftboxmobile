@@ -485,6 +485,50 @@ void main() {
       expect(manifest, contains('CA92.1'));
     });
 
+    test('the manifest and the App Privacy answers are one story', () {
+      // Apple generates a privacy report from the manifest and shows the
+      // label from the App Store Connect answers. Two different stories about
+      // the same app is the kind of thing that gets asked about, so the
+      // answer sheet lives beside the manifest and names the same types.
+      final manifest = File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
+      final sheet = File('docs/APP_PRIVACY.md').readAsStringSync();
+
+      const types = {
+        'EmailAddress': 'Email Address',
+        'PhoneNumber': 'Phone Number',
+        'PreciseLocation': 'Precise Location',
+        'CoarseLocation': 'Coarse Location',
+        'PhotosorVideos': 'Photos or Videos',
+        'EmailsorTextMessages': 'Emails or Text Messages',
+        'ProductInteraction': 'Product Interaction',
+        'PurchaseHistory': 'Purchase History',
+        'DeviceID': 'Device ID',
+      };
+
+      types.forEach((manifestName, humanName) {
+        expect(
+          manifest,
+          contains('NSPrivacyCollectedDataType$manifestName'),
+          reason: '$humanName is on the answer sheet but not in the manifest',
+        );
+        expect(
+          sheet,
+          contains(humanName),
+          reason: '$humanName is in the manifest but not on the answer sheet',
+        );
+      });
+
+      // The two entries that are tracking, and the only two.
+      final tracking = RegExp(
+        r'NSPrivacyCollectedDataTypeTracking</key>\s*<true/>',
+      ).allMatches(manifest).length;
+      expect(
+        tracking,
+        2,
+        reason: 'only the advertising identifier and coarse location track',
+      );
+    });
+
     test('the manifest is actually copied into the bundle', () {
       // A file sitting in ios/Runner is a file Xcode ignores. It has to be
       // referenced, grouped and listed in the resources phase — three
