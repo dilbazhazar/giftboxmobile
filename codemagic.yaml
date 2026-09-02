@@ -223,6 +223,37 @@ workflows:
           --dart-define=ADMOB_ALLOW_TEST_ADS=$ADMOB_ALLOW_TEST_ADS
           --dart-define=ADMOB_TEST_DEVICE_IDS=$ADMOB_TEST_DEVICE_IDS
           --export-options-plist=/Users/builder/export_options.plist
+      - name: Verify the privacy manifest survived packaging
+        # ITMS-91064, build 35 ve 36. Kök manifesti bir pod'un kopyası ezerse
+        # Apple bunu YÜKLEMEDEN SONRA söylüyor ve her turu bir gün sürüyor.
+        # Bu adım aynı kontrolü yükleme olmadan yapar: IPA'daki kök
+        # PrivacyInfo.xcprivacy bizimki değilse ya da domain-dolu/tracking-
+        # kapalı ise derleme BURADA kırmızı olur ve IPA içindeki bütün
+        # manifest yolları dökülür — suçlu, logda adıyla görünür.
+        script: |
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          echo "--- IPA icindeki tum PrivacyInfo dosyalari ---"
+          unzip -l "$IPA" | grep -i 'privacyinfo' || echo "(hic yok!)"
+          rm -rf /tmp/ipacheck && mkdir -p /tmp/ipacheck && cd /tmp/ipacheck
+          unzip -o -q "$IPA" 'Payload/Runner.app/PrivacyInfo.xcprivacy'
+          echo "--- kok manifest, oldugu gibi ---"
+          cat Payload/Runner.app/PrivacyInfo.xcprivacy
+          python3 - << 'PY'
+          import plistlib, sys
+          with open('Payload/Runner.app/PrivacyInfo.xcprivacy', 'rb') as f:
+              p = plistlib.load(f)
+          tracking = p.get('NSPrivacyTracking')
+          domains = p.get('NSPrivacyTrackingDomains') or []
+          print('NSPrivacyTracking =', tracking)
+          print('NSPrivacyTrackingDomains =', len(domains), 'adet')
+          if domains and tracking is not True:
+              print('GECERSIZ: ITMS-91064 kombinasyonu — kok manifest bizim degil.')
+              sys.exit(1)
+          if tracking is not True:
+              print('GECERSIZ: NSPrivacyTracking true degil; bu dosya bizimki olamaz.')
+              sys.exit(1)
+          print('kok manifest gecerli, Apple gonderimine uygun')
+          PY
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -275,6 +306,28 @@ workflows:
           flutter build ios --release --no-codesign
           --dart-define=ADMOB_ALLOW_TEST_ADS=$ADMOB_ALLOW_TEST_ADS
           --dart-define=ADMOB_TEST_DEVICE_IDS=$ADMOB_TEST_DEVICE_IDS
+      - name: Verify the privacy manifest survived packaging
+        # Ayni ITMS-91064 kapisi, ucuz yoldan: imza ve ASC anahtari olmadan
+        # "kok manifesti kim eziyor" sorusuna cevap veren tek adim.
+        script: |
+          APP=build/ios/iphoneos/Runner.app
+          echo "--- .app icindeki tum PrivacyInfo dosyalari ---"
+          find "$APP" -name 'PrivacyInfo.xcprivacy' | sed "s|$APP/||"
+          echo "--- kok manifest, oldugu gibi ---"
+          cat "$APP/PrivacyInfo.xcprivacy"
+          python3 - "$APP/PrivacyInfo.xcprivacy" << 'PY'
+          import plistlib, sys
+          with open(sys.argv[1], 'rb') as f:
+              p = plistlib.load(f)
+          tracking = p.get('NSPrivacyTracking')
+          domains = p.get('NSPrivacyTrackingDomains') or []
+          print('NSPrivacyTracking =', tracking)
+          print('NSPrivacyTrackingDomains =', len(domains), 'adet')
+          if (domains and tracking is not True) or tracking is not True:
+              print('GECERSIZ: kok manifest bizim degil — ITMS-91064 burada yakalandi.')
+              sys.exit(1)
+          print('kok manifest gecerli')
+          PY
       - name: Create unsigned IPA
         script: |
           cd build/ios/iphoneos
