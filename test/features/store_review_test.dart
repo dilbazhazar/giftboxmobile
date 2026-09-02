@@ -543,6 +543,46 @@ void main() {
       expect(project, contains('PrivacyInfo.xcprivacy in Resources */,'));
     });
 
+    test('the listing fits, and says what the code does', () {
+      // Every figure in the listing is a figure in the code. A description
+      // that is wrong about what the app does is the metadata rejection, and
+      // it is earned quietly, months later, by somebody changing a constant.
+      final listing = _read('docs/STORE_LISTING.md');
+
+      final radius = _read(
+        'backend/src/Giftbox.Application/Giftboxes/GiftboxService.cs',
+      );
+      expect(radius, contains('Free = 1000'));
+      expect(radius, contains('Premium = 30_000'));
+      expect(listing, contains('1 kilometre'));
+      expect(listing, contains('30 km'));
+
+      final ads = _read('backend/src/Giftbox.Domain/Entities/RewardedAdView.cs');
+      expect(ads, contains('DailyLimit = 5'));
+      expect(listing, contains('günde en fazla beş kez'));
+      expect(listing, contains('five times a day at most'));
+
+      final auth = _read(
+        'backend/src/Giftbox.Application/Auth/AuthService.cs',
+      );
+      expect(auth, contains('MinimumAge = 18'));
+      expect(listing, contains('18 yaş ve üzeri'));
+      expect(listing, contains('aged 18 and over'));
+
+      // Guideline 3.1.2: renewal terms and both legal links, in both
+      // languages, where somebody can read them before buying.
+      for (final needed in [
+        'https://dropgiftbox.com/tr/terms',
+        'https://dropgiftbox.com/tr/privacy',
+        'https://dropgiftbox.com/en/terms',
+        'https://dropgiftbox.com/en/privacy',
+        'en az 24 saat önce iptal edilmezse',
+        'at least 24 hours before the end',
+      ]) {
+        expect(listing, contains(needed));
+      }
+    });
+
     test('the name on the home screen is the name in the store', () {
       // Apple wants the App Store name and the installed name to be the same
       // app. They were "GiftBox" and "Giftbox" — close enough to pass and
