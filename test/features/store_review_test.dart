@@ -499,6 +499,21 @@ void main() {
       expect(project, contains('PrivacyInfo.xcprivacy in Resources */,'));
     });
 
+    test('the name on the home screen is the name in the store', () {
+      // Apple wants the App Store name and the installed name to be the same
+      // app. They were "GiftBox" and "Giftbox" — close enough to pass and
+      // wrong enough to look like nobody read it. The brand is written
+      // GiftBox in the app, on the website and in both legal documents.
+      expect(
+        _read('ios/Runner/Info.plist'),
+        contains('<string>GiftBox</string>'),
+      );
+      expect(
+        _read('android/app/src/main/AndroidManifest.xml'),
+        contains('android:label="GiftBox"'),
+      );
+    });
+
     test('the app is iPhone only, so no iPad screenshots are owed', () {
       // Apple requires iPad screenshots for any app that runs on iPad, and
       // would review it there. This one is a map, a camera and a location:
