@@ -1,4 +1,5 @@
 import 'package:app_settings/app_settings.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,13 @@ class LaunchPrompts {
   /// Whether the phone would currently show this app's banners.
   Future<bool> _notificationsOff() async {
     try {
+      // Firebase starts inside the push service, which runs after sign-in —
+      // and this runs on the map's first frame, which is usually earlier.
+      // Asking FirebaseMessaging before core exists throws, the catch below
+      // swallowed it, and the card silently never appeared. Starting it here
+      // is idempotent: whoever gets there first wins, the other reuses it.
+      if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+
       final settings =
           await FirebaseMessaging.instance.getNotificationSettings();
       // Only a firm no. `notDetermined` means the system prompt has not run

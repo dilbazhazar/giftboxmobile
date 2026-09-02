@@ -154,6 +154,12 @@ void main() {
       expect(source, contains('AuthorizationStatus.denied'));
       expect(source, isNot(contains('notDetermined ||')));
 
+      // And the question can actually be asked: Firebase starts inside the
+      // push service, after sign-in, while this runs on the map's first
+      // frame. Without its own initialize the status check threw, the catch
+      // swallowed it, and the card never appeared on any cold start.
+      expect(source, contains('Firebase.apps.isEmpty'));
+
       // Straight to this app's notification switch, not the Settings front
       // page.
       expect(source, contains('AppSettingsType.notification'));
