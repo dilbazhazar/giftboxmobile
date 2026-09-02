@@ -30,6 +30,8 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<GiftCoinEntry> GiftCoinEntries => Set<GiftCoinEntry>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<RewardedAdView> RewardedAdViews => Set<RewardedAdView>();
+    public DbSet<Referral> Referrals => Set<Referral>();
+    public DbSet<ReferralSettings> ReferralSettings => Set<ReferralSettings>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -316,6 +318,48 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
                 .WithMany()
                 .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Referral>(entity =>
+        {
+            entity.ToTable("referrals");
+            entity.HasKey(r => r.Id);
+
+            entity.Property(r => r.CodeUsed).HasMaxLength(32).IsRequired();
+
+            // A person is referred once, ever. The index is what makes every
+            // retry of the payment pipeline structural rather than lucky.
+            entity.HasIndex(r => r.InviteeId).IsUnique();
+            entity.HasIndex(r => r.ReferrerId);
+
+            entity.HasOne(r => r.Referrer)
+                .WithMany()
+                .HasForeignKey(r => r.ReferrerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Restrict, not cascade: if the invitee deletes their account the
+            // referrer's page should keep showing that a slot was used — the
+            // coins were paid and the cap was spent either way.
+            entity.HasOne(r => r.Invitee)
+                .WithMany()
+                .HasForeignKey(r => r.InviteeId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<ReferralSettings>(entity =>
+        {
+            entity.ToTable("referral_settings");
+            entity.HasKey(s => s.Id);
+            // Seeded here so a fresh database starts with the campaign on its
+            // defaults and the knob is an UPDATE away from day one.
+            entity.HasData(new ReferralSettings
+            {
+                Id = 1,
+                ReferrerReward = 300,
+                InviteeReward = 300,
+                MaxUses = 5,
+                UpdatedAt = DateTimeOffset.UnixEpoch
+            });
         });
 
         builder.Entity<RewardedAdView>(entity =>

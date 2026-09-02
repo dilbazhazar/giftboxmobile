@@ -29,6 +29,7 @@ abstract final class AppRoutes {
   static const profileSettings = '/settings/profile';
   static const privacySettings = '/settings/privacy';
   static const friendCode = '/profile/friend-code';
+  static const referral = '/settings/referral';
   static const premium = '/premium';
 
   /// The subscription, as the server knows it, and the door to Apple's

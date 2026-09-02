@@ -104,6 +104,7 @@ class AuthController extends StateNotifier<AuthState> {
     required String phoneNumber,
     required Gender gender,
     required String birthDate,
+    String? referralCode,
   }) async {
     final pending = state.pending;
     if (pending == null) return;
@@ -117,6 +118,7 @@ class AuthController extends StateNotifier<AuthState> {
         phoneNumber: phoneNumber,
         gender: gender,
         birthDate: birthDate,
+        referralCode: referralCode,
       );
       state = AuthState(status: AuthStatus.authenticated, user: session.user);
     } on AppException catch (e) {

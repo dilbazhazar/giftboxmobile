@@ -133,6 +133,10 @@ class NotificationRow extends ConsumerWidget {
     NotificationKind.messageRequest => l10n.notifiedMessageRequest,
     NotificationKind.postLiked => l10n.notifiedPostLiked,
     NotificationKind.giftboxOpened => l10n.notifiedGiftboxOpened,
+    // No amount in the sentence: the campaign values change in the database,
+    // and an old row must not claim today's number. The exact figure was in
+    // the push banner, written at the moment it was true.
+    NotificationKind.referralJoined => l10n.notifReferral,
     // An older app meeting a newer server. Saying something vague beats
     // dropping the line, which would leave the badge counting an invisible row.
     NotificationKind.unknown => l10n.notifiedSomething,
@@ -222,6 +226,10 @@ class _KindBadge extends StatelessWidget {
       NotificationKind.giftboxOpened => (
         Icons.card_giftcard,
         palette.primary,
+      ),
+      NotificationKind.referralJoined => (
+        Icons.celebration,
+        palette.success,
       ),
       NotificationKind.unknown => (Icons.notifications, palette.mutedText),
     };

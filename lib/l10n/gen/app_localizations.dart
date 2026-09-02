@@ -3037,6 +3037,126 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu kod artık bir hesaba açılmıyor. Kod değişmiş ya da hesap kapanmış olabilir.'**
   String get linkProfileMissingBody;
+
+  /// No description provided for @referralTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşını Getir'**
+  String get referralTitle;
+
+  /// No description provided for @referralHeadline.
+  ///
+  /// In tr, this message translates to:
+  /// **'{amount} GiftCoin\'e kadar kazan!'**
+  String referralHeadline(int amount);
+
+  /// No description provided for @referralHow.
+  ///
+  /// In tr, this message translates to:
+  /// **'nasıl kazanırım?'**
+  String get referralHow;
+
+  /// No description provided for @referralUsed.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi katıldı'**
+  String referralUsed(int count);
+
+  /// No description provided for @referralRemaining.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} hakkın kaldı'**
+  String referralRemaining(int count);
+
+  /// No description provided for @referralShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu Paylaş'**
+  String get referralShare;
+
+  /// No description provided for @referralCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod kopyalandı'**
+  String get referralCopied;
+
+  /// No description provided for @referralShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'GiftBox\'a gel! Kayıt olurken referans kodumu gir, ikimiz de kazanalım — sana {amount} GiftCoin. Kod: {code} {link}'**
+  String referralShareText(int amount, String code, String link);
+
+  /// No description provided for @referralStepShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodunu arkadaşınla paylaş.'**
+  String get referralStepShare;
+
+  /// No description provided for @referralStepEnter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşın kayıt olurken kodu girsin — ona hemen {amount} GiftCoin.'**
+  String referralStepEnter(int amount);
+
+  /// No description provided for @referralStepEarn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her katılan için sana {amount} GiftCoin, en fazla {max} kişiye kadar.'**
+  String referralStepEarn(int amount, int max);
+
+  /// No description provided for @referralLegalJoin.
+  ///
+  /// In tr, this message translates to:
+  /// **'ve'**
+  String get referralLegalJoin;
+
+  /// No description provided for @referralLegalTail.
+  ///
+  /// In tr, this message translates to:
+  /// **'kampanya için de geçerlidir.'**
+  String get referralLegalTail;
+
+  /// No description provided for @referralField.
+  ///
+  /// In tr, this message translates to:
+  /// **'Referans Kodu'**
+  String get referralField;
+
+  /// No description provided for @referralFieldHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsteğe bağlı'**
+  String get referralFieldHint;
+
+  /// No description provided for @referralFieldBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir arkadaşının kodu varsa buraya yaz: sana {invitee}, ona {referrer} GiftCoin.'**
+  String referralFieldBody(int invitee, int referrer);
+
+  /// No description provided for @referralInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kod bir hesaba ait değil'**
+  String get referralInvalid;
+
+  /// No description provided for @referralExhausted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kodun hakkı dolmuş'**
+  String get referralExhausted;
+
+  /// No description provided for @notifReferral.
+  ///
+  /// In tr, this message translates to:
+  /// **'senin kodunla üye oldu'**
+  String get notifReferral;
+
+  /// No description provided for @referralSettingsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodunu paylaş, ikiniz de GiftCoin kazanın'**
+  String get referralSettingsBody;
 }
 
 class _AppLocalizationsDelegate

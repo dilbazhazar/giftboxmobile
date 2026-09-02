@@ -1655,4 +1655,79 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get linkProfileMissingBody =>
       'Bu kod artık bir hesaba açılmıyor. Kod değişmiş ya da hesap kapanmış olabilir.';
+
+  @override
+  String get referralTitle => 'Arkadaşını Getir';
+
+  @override
+  String referralHeadline(int amount) {
+    return '$amount GiftCoin\'e kadar kazan!';
+  }
+
+  @override
+  String get referralHow => 'nasıl kazanırım?';
+
+  @override
+  String referralUsed(int count) {
+    return '$count kişi katıldı';
+  }
+
+  @override
+  String referralRemaining(int count) {
+    return '$count hakkın kaldı';
+  }
+
+  @override
+  String get referralShare => 'Kodu Paylaş';
+
+  @override
+  String get referralCopied => 'Kod kopyalandı';
+
+  @override
+  String referralShareText(int amount, String code, String link) {
+    return 'GiftBox\'a gel! Kayıt olurken referans kodumu gir, ikimiz de kazanalım — sana $amount GiftCoin. Kod: $code $link';
+  }
+
+  @override
+  String get referralStepShare => 'Kodunu arkadaşınla paylaş.';
+
+  @override
+  String referralStepEnter(int amount) {
+    return 'Arkadaşın kayıt olurken kodu girsin — ona hemen $amount GiftCoin.';
+  }
+
+  @override
+  String referralStepEarn(int amount, int max) {
+    return 'Her katılan için sana $amount GiftCoin, en fazla $max kişiye kadar.';
+  }
+
+  @override
+  String get referralLegalJoin => 've';
+
+  @override
+  String get referralLegalTail => 'kampanya için de geçerlidir.';
+
+  @override
+  String get referralField => 'Referans Kodu';
+
+  @override
+  String get referralFieldHint => 'İsteğe bağlı';
+
+  @override
+  String referralFieldBody(int invitee, int referrer) {
+    return 'Bir arkadaşının kodu varsa buraya yaz: sana $invitee, ona $referrer GiftCoin.';
+  }
+
+  @override
+  String get referralInvalid => 'Bu kod bir hesaba ait değil';
+
+  @override
+  String get referralExhausted => 'Bu kodun hakkı dolmuş';
+
+  @override
+  String get notifReferral => 'senin kodunla üye oldu';
+
+  @override
+  String get referralSettingsBody =>
+      'Kodunu paylaş, ikiniz de GiftCoin kazanın';
 }

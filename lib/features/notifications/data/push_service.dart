@@ -167,6 +167,8 @@ class PushService {
         has(targetId) ? AppRoutes.giftbox(targetId!) : AppRoutes.notifications,
       // The liked post is the reader's own, so their profile is where it is.
       NotificationKind.postLiked => AppRoutes.profile,
+      // The slot that just filled, with the newcomer standing in it.
+      NotificationKind.referralJoined => AppRoutes.referral,
       NotificationKind.unknown => AppRoutes.notifications,
     };
   }

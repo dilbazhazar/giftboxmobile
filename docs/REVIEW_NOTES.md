@@ -24,7 +24,7 @@ private relay address works; we never email the address for any other reason.
 
 Registration asks for a display name, a username, a date of birth, a one-time
 gender choice, and a tick confirming the Turkish data-protection notice. The
-phone number field is optional and can be left empty.
+phone number and referral code fields are optional and can be left empty.
 
 AGE (Guideline 1.1.4 / 5.1.1)
 GiftBox is 18+ and enforces it. The date of birth is checked on the server, not

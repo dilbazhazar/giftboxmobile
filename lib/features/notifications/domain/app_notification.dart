@@ -12,6 +12,7 @@ enum NotificationKind {
   messageRequest('MESSAGEREQUEST'),
   postLiked('POSTLIKED'),
   giftboxOpened('GIFTBOXOPENED'),
+  referralJoined('REFERRALJOINED'),
 
   /// A kind this build does not know. An older app must show something
   /// sensible when the server learns a new one, not crash or drop the row.

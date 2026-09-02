@@ -851,6 +851,32 @@ public interface IAdSsvVerifier
         CancellationToken ct);
 }
 
+/// <summary>Referrals: the settings row, and who brought whom.</summary>
+public interface IReferralRepository
+{
+    /// <summary>The single settings row. Created with defaults if missing.</summary>
+    Task<ReferralSettings> SettingsAsync(CancellationToken ct);
+
+    Task<int> CountByReferrerAsync(Guid referrerId, CancellationToken ct);
+
+    /// <summary>Everyone who came in on this person's code, with faces.</summary>
+    Task<IReadOnlyList<Referral>> ByReferrerAsync(
+        Guid referrerId,
+        CancellationToken ct);
+
+    /// <summary>
+    /// Writes the referral, but only while the referrer is under the cap.
+    /// </summary>
+    /// <returns><c>false</c> when the cap was already reached and nothing was
+    /// written.</returns>
+    /// <remarks>
+    /// The cap lives in the statement's own WHERE clause, so two sign-ups
+    /// racing for the last slot are ordered by the database rather than both
+    /// reading four and both writing.
+    /// </remarks>
+    Task<bool> TryAddAsync(Referral referral, int maxUses, CancellationToken ct);
+}
+
 /// <summary>Rewarded ads, from handed out to paid for.</summary>
 public interface IRewardedAdRepository
 {
@@ -883,12 +909,18 @@ public interface IRewardedAdRepository
 
 public interface IPushSender
 {
+    /// <param name="detail">
+    /// One extra fact for the banner's sentence — a referral's amount. The
+    /// banner is the single place the server writes words, so the single
+    /// place a number decided at send time has to travel to.
+    /// </param>
     Task SendAsync(
         Guid recipientId,
         NotificationType type,
         Guid actorId,
         Guid? targetId,
-        CancellationToken ct);
+        CancellationToken ct,
+        string? detail = null);
 
     /// <summary>A message arriving on a phone nobody is holding.</summary>
     /// <remarks>

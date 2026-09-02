@@ -37,7 +37,8 @@ public sealed class NotificationService(
         Guid actorId,
         NotificationType type,
         Guid? targetId,
-        CancellationToken ct)
+        CancellationToken ct,
+        string? detail = null)
     {
         try
         {
@@ -69,7 +70,7 @@ public sealed class NotificationService(
             // thing itself: the list is read from the API, which is the only
             // place that knows how the lines collapse.
             await realtime.NotificationAsync(recipientId, ct);
-            await push.SendAsync(recipientId, type, actorId, targetId, ct);
+            await push.SendAsync(recipientId, type, actorId, targetId, ct, detail);
         }
         catch (Exception e)
         {

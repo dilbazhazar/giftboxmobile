@@ -1653,4 +1653,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get linkProfileMissingBody =>
       'This code no longer opens an account. It may have changed, or the account may be gone.';
+
+  @override
+  String get referralTitle => 'Bring a Friend';
+
+  @override
+  String referralHeadline(int amount) {
+    return 'Earn up to $amount GiftCoins!';
+  }
+
+  @override
+  String get referralHow => 'how do I earn?';
+
+  @override
+  String referralUsed(int count) {
+    return '$count joined';
+  }
+
+  @override
+  String referralRemaining(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get referralShare => 'Share the Code';
+
+  @override
+  String get referralCopied => 'Code copied';
+
+  @override
+  String referralShareText(int amount, String code, String link) {
+    return 'Come to GiftBox! Enter my referral code when you sign up and we both earn — $amount GiftCoins for you. Code: $code $link';
+  }
+
+  @override
+  String get referralStepShare => 'Share your code with a friend.';
+
+  @override
+  String referralStepEnter(int amount) {
+    return 'They enter it while signing up — $amount GiftCoins for them, right away.';
+  }
+
+  @override
+  String referralStepEarn(int amount, int max) {
+    return '$amount GiftCoins for you per person who joins, up to $max people.';
+  }
+
+  @override
+  String get referralLegalJoin => 'and the';
+
+  @override
+  String get referralLegalTail => 'apply to this campaign too.';
+
+  @override
+  String get referralField => 'Referral Code';
+
+  @override
+  String get referralFieldHint => 'Optional';
+
+  @override
+  String referralFieldBody(int invitee, int referrer) {
+    return 'Have a friend’s code? Enter it here: $invitee GiftCoins for you, $referrer for them.';
+  }
+
+  @override
+  String get referralInvalid => 'This code does not belong to an account';
+
+  @override
+  String get referralExhausted => 'This code has no uses left';
+
+  @override
+  String get notifReferral => 'signed up with your code';
+
+  @override
+  String get referralSettingsBody =>
+      'Share your code, both of you earn GiftCoins';
 }

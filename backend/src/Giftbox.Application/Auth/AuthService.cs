@@ -23,6 +23,7 @@ public sealed partial class AuthService(
     IUserRepository users,
     IRefreshTokenRepository refreshTokens,
     IJwtService jwt,
+    Referrals.ReferralService referralService,
     IUnitOfWork unitOfWork)
 {
     /// <summary>
@@ -175,6 +176,16 @@ public sealed partial class AuthService(
 
         var birthDate = ParseBirthDate(request.BirthDate);
 
+        // Checked before the account exists, so a mistyped code fails the
+        // form field instead of half-creating a user. The field is optional;
+        // present-but-wrong is refused rather than silently ignored, because
+        // silently ignoring it cheats the newcomer of the bonus they were
+        // promised and typed the code to get.
+        if (!string.IsNullOrWhiteSpace(request.ReferralCode))
+        {
+            await referralService.ValidateCodeAsync(request.ReferralCode, ct);
+        }
+
         var user = new User
         {
             // Exactly one of these is set, and which one is simply the door
@@ -197,6 +208,13 @@ public sealed partial class AuthService(
 
         await users.AddAsync(user, ct);
         await unitOfWork.SaveChangesAsync(ct);
+
+        // After the account exists, and never fatal: the person signed up,
+        // and "we could not pay the bonus" is our incident, not their error.
+        if (!string.IsNullOrWhiteSpace(request.ReferralCode))
+        {
+            await referralService.ApplyAsync(user.Id, request.ReferralCode, ct);
+        }
 
         return await IssueSessionAsync(user, ip, ct);
     }

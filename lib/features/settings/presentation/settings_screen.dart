@@ -63,6 +63,12 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => context.push(AppRoutes.profileSettings),
                 ),
                 _PlanTile(isPremium: ref.watch(isPremiumProvider)),
+                SettingsTile(
+                  icon: Icons.card_giftcard_rounded,
+                  title: l10n.referralTitle,
+                  subtitle: l10n.referralSettingsBody,
+                  onTap: () => context.push(AppRoutes.referral),
+                ),
               ],
             ),
 

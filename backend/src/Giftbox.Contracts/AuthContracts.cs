@@ -25,7 +25,30 @@ public record RegisterRequest(
     string? AvatarBase64,
     string? Provider = null,
     string? Gender = null,
-    string? BirthDate = null);
+    string? BirthDate = null,
+    string? ReferralCode = null);
+
+/// <summary>The campaign as it stands. Anonymous: registration shows it.</summary>
+public record ReferralConfigResponse(
+    int ReferrerReward,
+    int InviteeReward,
+    int MaxUses);
+
+/// <summary>One person who came in on the caller's code.</summary>
+public record ReferralInviteeResponse(
+    string Id,
+    string DisplayName,
+    MediaResponse? Avatar,
+    DateTimeOffset JoinedAt);
+
+/// <summary>The caller's own referral page.</summary>
+public record ReferralMineResponse(
+    string Code,
+    int Used,
+    int MaxUses,
+    int ReferrerReward,
+    int InviteeReward,
+    List<ReferralInviteeResponse> Invitees);
 
 public record RefreshRequest(string RefreshToken);
 

@@ -23,6 +23,16 @@ public enum GiftCoinReason
     DiscoverOpen,
 
     /// <summary>
+    /// Brought a friend, or was brought by one.
+    /// </summary>
+    /// <remarks>
+    /// The subject is the referral row, shared by both sides' entries: the
+    /// unique index is (user, reason, subject), so the same event pays each
+    /// person once and nobody twice.
+    /// </remarks>
+    Referral,
+
+    /// <summary>
     /// Watched a rewarded advert through.
     /// </summary>
     /// <remarks>

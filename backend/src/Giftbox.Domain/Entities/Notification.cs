@@ -16,7 +16,10 @@ public enum NotificationType
     PostLiked,
 
     /// <summary>Somebody found and opened one of your Giftboxes.</summary>
-    GiftboxOpened
+    GiftboxOpened,
+
+    /// <summary>Somebody signed up with your code, and you were paid.</summary>
+    ReferralJoined
 }
 
 /// <summary>

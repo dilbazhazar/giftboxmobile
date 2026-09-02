@@ -18,6 +18,7 @@ import '../data/username_service.dart';
 import 'auth_controller.dart';
 import 'country_picker.dart';
 import '../domain/gender.dart';
+import '../../referral/data/referral_repository.dart';
 import 'birth_date_field.dart';
 import 'gender_choice.dart';
 import 'username_field.dart';
@@ -44,6 +45,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   UsernameStatus _usernameStatus = UsernameStatus.idle;
   Gender? _gender;
   final _birthController = TextEditingController();
+  final _referralController = TextEditingController();
   bool _kvkk = false;
   bool _showValidation = false;
   bool _prefilled = false;
@@ -54,6 +56,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     _usernameController.dispose();
     _phoneController.dispose();
     _birthController.dispose();
+    _referralController.dispose();
     super.dispose();
   }
 
@@ -103,6 +106,18 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   }
 
   static const _minimumAge = 18;
+
+  /// The server's verdict on the referral code, shown at the field it
+  /// belongs to rather than in the generic banner.
+  String? get _referralError {
+    final l10n = AppLocalizations.of(context);
+    final error = ref.read(authControllerProvider).error;
+    return switch (error?.code) {
+      'REFERRAL_INVALID' => l10n.referralInvalid,
+      'REFERRAL_EXHAUSTED' => l10n.referralExhausted,
+      _ => null,
+    };
+  }
 
   String? get _birthError {
     if (!_showValidation) return null;
@@ -176,6 +191,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               '${_birthDate!.year.toString().padLeft(4, '0')}-'
               '${_birthDate!.month.toString().padLeft(2, '0')}-'
               '${_birthDate!.day.toString().padLeft(2, '0')}',
+          referralCode: _referralController.text.trim().isEmpty
+              ? null
+              : _referralController.text.trim(),
         );
   }
 
@@ -369,6 +387,45 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                           ).textTheme.bodySmall?.copyWith(color: palette.error),
                         ),
                       ],
+
+                      const SizedBox(height: AppSpacing.xl),
+
+                      // A friend's code, optional. The two amounts under it
+                      // come from the server: they are a campaign knob turned
+                      // in the database, and a number typed here would keep
+                      // promising the old campaign in every unupdated app.
+                      _FieldLabel(l10n.referralField),
+                      TextField(
+                        controller: _referralController,
+                        enabled: !busy,
+                        textCapitalization: TextCapitalization.characters,
+                        decoration: InputDecoration(
+                          hintText: l10n.referralFieldHint,
+                          errorText: _referralError,
+                        ),
+                        onChanged: (_) {
+                          if (_showValidation) setState(() {});
+                        },
+                      ),
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final config = ref
+                              .watch(referralConfigProvider)
+                              .valueOrNull;
+                          if (config == null) return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              l10n.referralFieldBody(
+                                config.inviteeReward,
+                                config.referrerReward,
+                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: palette.mutedText),
+                            ),
+                          );
+                        },
+                      ),
 
                       const SizedBox(height: AppSpacing.xl),
                       _KvkkConsent(

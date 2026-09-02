@@ -28,7 +28,8 @@ public static class PushWording
     public static (string Title, string Body) For(
         NotificationType type,
         string actorName,
-        string language)
+        string language,
+        string? detail = null)
     {
         var turkish = language.StartsWith("tr", StringComparison.OrdinalIgnoreCase);
 
@@ -49,6 +50,15 @@ public static class PushWording
             NotificationType.PostLiked => turkish
                 ? ("Yeni beğeni", $"{actorName} gönderini beğendi.")
                 : ("New like", $"{actorName} liked your post."),
+
+            // The one banner whose news is a number, and the number is a
+            // campaign knob in the database — so it arrives with the event
+            // rather than being hardcoded into a sentence here.
+            NotificationType.ReferralJoined => turkish
+                ? ("Kodun kullanıldı 🫂",
+                   $"{actorName} senin kodunla üye oldu — {detail} GiftCoin kazandın!")
+                : ("Your code was used 🫂",
+                   $"{actorName} signed up with your code — you earned {detail} GiftCoins!"),
 
             NotificationType.GiftboxOpened => turkish
                 ? ("Giftbox açıldı 🎁", $"{actorName} giftbox'ını açtı.")

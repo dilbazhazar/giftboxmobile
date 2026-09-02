@@ -69,7 +69,8 @@ public sealed class FirebasePushSender(
         NotificationType type,
         Guid actorId,
         Guid? targetId,
-        CancellationToken ct) =>
+        CancellationToken ct,
+        string? detail = null) =>
         DeliverAsync(
             recipientId,
             actorId,
@@ -84,7 +85,7 @@ public sealed class FirebasePushSender(
                 ["targetId"] = targetId?.ToString() ?? string.Empty
             },
             wording: (actorName, language) =>
-                PushWording.For(type, actorName, language),
+                PushWording.For(type, actorName, language, detail),
             ct);
 
     public Task SendMessageAsync(

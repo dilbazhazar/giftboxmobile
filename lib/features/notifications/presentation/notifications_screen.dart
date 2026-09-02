@@ -89,6 +89,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       case NotificationKind.giftboxOpened:
         final id = notification.targetId;
         if (id != null) context.push(AppRoutes.giftbox(id));
+      case NotificationKind.referralJoined:
+        // To the page that shows the slot filling up — the news is the
+        // progress, and the person who caused it is standing in it.
+        context.push(AppRoutes.referral);
       case NotificationKind.unknown:
         break;
     }

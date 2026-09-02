@@ -75,6 +75,7 @@ builder.Services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
 builder.Services.AddScoped<IProfileViewRepository, ProfileViewRepository>();
 builder.Services.AddScoped<IQuotaRepository, QuotaRepository>();
 builder.Services.AddScoped<IRewardedAdRepository, RewardedAdRepository>();
+builder.Services.AddScoped<IReferralRepository, ReferralRepository>();
 builder.Services.AddScoped<IDailyRewardRepository, DailyRewardRepository>();
 builder.Services.AddScoped<IGiftCoinRepository, GiftCoinRepository>();
 builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
@@ -97,6 +98,7 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<PremiumService>();
 builder.Services.AddScoped<DailyRewardService>();
 builder.Services.AddScoped<RewardedAdService>();
+builder.Services.AddScoped<Giftbox.Application.Referrals.ReferralService>();
 
 // Google's server-to-server confirmation that an advert was watched. The flag
 // is what decides whether the phone's word counts on its own; see docs/ADS.md

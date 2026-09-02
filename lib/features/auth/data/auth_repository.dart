@@ -65,6 +65,10 @@ abstract interface class AuthRepository {
     /// ISO `yyyy-MM-dd`. The server refuses anybody under eighteen; the app
     /// checks first only so nobody fills in a form to be told at the end.
     required String birthDate,
+
+    /// A friend's code, optional. A valid one pays both sides — the amounts
+    /// come from the server and are shown beside the field, never assumed.
+    String? referralCode,
   });
 
   /// Answers, once, which half of the map this account is listed under.
@@ -146,6 +150,7 @@ class MockAuthRepository implements AuthRepository {
     required String phoneNumber,
     required Gender gender,
     required String birthDate,
+    String? referralCode,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 500));
 
@@ -351,6 +356,7 @@ class ApiAuthRepository implements AuthRepository {
     required String phoneNumber,
     required Gender gender,
     required String birthDate,
+    String? referralCode,
   }) async {
     final avatar =
         pending.avatarBase64 ?? await _avatars.encodeFromUrl(pending.photoUrl);
@@ -368,6 +374,10 @@ class ApiAuthRepository implements AuthRepository {
           'avatarBase64': avatar,
           'gender': gender.wireValue,
           'birthDate': birthDate,
+          // Absent unless filled: an empty string would look like a code and
+          // be refused as one.
+          if (referralCode != null && referralCode.trim().isNotEmpty)
+            'referralCode': referralCode.trim(),
         },
       );
       // Awaited so a failure inside the store still lands in this catch and

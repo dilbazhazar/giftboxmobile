@@ -61,6 +61,9 @@ public static class ErrorCodes
     public const string AdTooFast = "AD_TOO_FAST";
     public const string AdNotVerified = "AD_NOT_VERIFIED";
 
+    public const string ReferralInvalid = "REFERRAL_INVALID";
+    public const string ReferralExhausted = "REFERRAL_EXHAUSTED";
+
     public const string BirthDateInvalid = "BIRTHDATE_INVALID";
     public const string BirthDateTooYoung = "BIRTHDATE_TOO_YOUNG";
 
