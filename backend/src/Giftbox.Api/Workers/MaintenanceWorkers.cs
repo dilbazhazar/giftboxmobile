@@ -189,3 +189,88 @@ public sealed class PremiumExpiryWorker(
         _logger.LogInformation("Premium lapsed for {Count} accounts", lapsed.Count);
     }
 }
+
+/// <summary>
+/// Delivers queued announcements, one FCM request per device.
+/// </summary>
+/// <remarks>
+/// FCM's v1 API has no multicast, so an announcement to everyone is exactly a
+/// loop over the device table — which is why it runs here and not inside the
+/// admin's HTTP request. The loop is sequential on purpose: the scoped
+/// DbContext behind the dead-token cleanup is not safe under parallel sends,
+/// and at this fleet's size a sequential walk finishes in seconds. The OAuth
+/// token is minted once per pass and cached inside the credential.
+/// <para>
+/// A row still marked Sending on pickup is an interrupted fan-out from a
+/// restart; it is resumed from the top, and a device hearing the banner twice
+/// is the accepted cost of nobody missing it.
+/// </para>
+/// </remarks>
+public sealed class AnnouncementWorker(
+    IServiceProvider services,
+    ILogger<AnnouncementWorker> logger)
+    : PeriodicWorker(services, logger, TimeSpan.FromMinutes(1))
+{
+    private readonly ILogger<AnnouncementWorker> _logger = logger;
+
+    private const int BatchSize = 500;
+
+    protected override async Task RunAsync(
+        IServiceProvider scope,
+        CancellationToken ct)
+    {
+        var admins = scope.GetRequiredService<IAdminRepository>();
+        var devices = scope.GetRequiredService<IDeviceTokenRepository>();
+        var push = scope.GetRequiredService<IPushSender>();
+        var unitOfWork = scope.GetRequiredService<IUnitOfWork>();
+
+        var announcement = await admins.ClaimAnnouncementAsync(ct);
+        if (announcement is null) return;
+
+        _logger.LogInformation(
+            "Announcement {Id} fan-out starting: {Title}",
+            announcement.Id,
+            announcement.Title);
+
+        var data = new Dictionary<string, string>
+        {
+            // Old clients route an unknown type to the notification list,
+            // which is a safe place to land.
+            ["type"] = "ANNOUNCEMENT",
+            ["targetId"] = announcement.Id.ToString(),
+        };
+
+        int sent = 0, failed = 0;
+        var after = Guid.Empty;
+
+        while (!ct.IsCancellationRequested)
+        {
+            var page = await devices.PageAsync(after, BatchSize, ct);
+            if (page.Count == 0) break;
+            after = page[^1].Id;
+
+            foreach (var device in page)
+            {
+                var ok = await push.SendRawAsync(
+                    device.Token,
+                    announcement.Title,
+                    announcement.Body,
+                    data,
+                    ct);
+                if (ok) sent++; else failed++;
+            }
+        }
+
+        announcement.Status = Giftbox.Domain.Entities.AnnouncementStatus.Done;
+        announcement.FinishedAt = DateTimeOffset.UtcNow;
+        announcement.SentCount = sent;
+        announcement.FailedCount = failed;
+        await unitOfWork.SaveChangesAsync(ct);
+
+        _logger.LogInformation(
+            "Announcement {Id} done: {Sent} sent, {Failed} failed",
+            announcement.Id,
+            sent,
+            failed);
+    }
+}

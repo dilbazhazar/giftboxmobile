@@ -107,6 +107,7 @@ builder.Services.AddScoped<Giftbox.Application.Referrals.ReferralService>();
 builder.Services.Configure<SmtpOptions>(
     builder.Configuration.GetSection(SmtpOptions.SectionName));
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IIdentityArchive, AdminRepository>();
 builder.Services.AddSingleton<IAdminTokenIssuer, AdminTokenIssuer>();
 builder.Services.AddSingleton<IEmailSender, Giftbox.Infrastructure.Mail.SmtpEmailSender>();
 builder.Services.AddScoped<Giftbox.Application.Admin.AdminAuthService>();
@@ -137,6 +138,7 @@ builder.Services.AddScoped<IPushSender, FirebasePushSender>();
 builder.Services.AddHostedService<GiftboxExpiryWorker>();
 builder.Services.AddHostedService<MediaCleanupWorker>();
 builder.Services.AddHostedService<PremiumExpiryWorker>();
+builder.Services.AddHostedService<AnnouncementWorker>();
 
 // Realtime is delivery only; the writes stay on REST.
 builder.Services.AddSignalR();

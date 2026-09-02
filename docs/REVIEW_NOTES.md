@@ -55,6 +55,14 @@ The map only shows Giftboxes near you, so what you see depends on location:
 • The "Discover" tab always has content regardless of where you are: it deals
   Giftboxes from cities more than 30 km away.
 
+SCREENSHOTS AND DEMO IMAGERY
+The people shown in our App Store screenshots and previews are not real
+persons: every human figure is an AI-generated image created for GiftBox. No
+real person is depicted and no photograph of a real person was used as source
+material. We hold full commercial rights to use this imagery in the app and
+its store listing. The same applies to the photos inside the seeded demo
+Giftboxes described above.
+
 IN-APP PURCHASES
 Premium is an auto-renewing subscription (weekly / monthly / yearly).
 GiftCoins are consumables used to open distant Giftboxes in Discover.
@@ -103,6 +111,11 @@ sürüyor, o yüzden "gerek yok" demek, hazır bir hesabın süresi dolduğunda
 (Guideline 2.1) riski bu: harita yalnızca yakındakini gösterir, incelemeci
 Cupertino'dadır ve orada içerik yoksa boş bir ürün görür. Notun yarısı bunu
 önlemek için.
+
+**Görsellerdeki insanlar için AI beyanı var** çünkü ekran görüntülerinde ve
+ekili demo kutularında görünen kadın yüzleri gerçek kişi sanılabilir; gerçek
+bir kişinin izinsiz fotoğrafı 1.2 (kişilik hakları) sorusu doğurur. Beyan,
+soruyu sorulmadan cevaplar: kimse gerçek değil, ticari kullanım hakkı bizde.
 
 **Her madde bir kılavuz numarası karşılıyor** — incelemeci bir maddeyi
 kontrol ederken cevabı aramak zorunda kalmasın diye. 1.2 (moderasyon),

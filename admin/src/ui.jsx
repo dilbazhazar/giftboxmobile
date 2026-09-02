@@ -1,5 +1,14 @@
 // Sayfaların ortak küçük parçaları.
 
+// Sunucu 'Active' der ama 24 saati geçmiş bir kutu artık yayında değildir;
+// süre bilgisini durumla birleştirip rozete tek kelime veriyoruz.
+export function liveStatus(g) {
+  if (g.status === 'Active') {
+    return new Date(g.expiresAt) > new Date() ? 'Live' : 'Expired'
+  }
+  return g.status
+}
+
 export function fmtDate(value) {
   if (!value) return '—';
   const d = new Date(value);

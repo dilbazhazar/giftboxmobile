@@ -1,4 +1,5 @@
 using Giftbox.Application.Abstractions;
+using Giftbox.Application.MediaAssets;
 using Giftbox.Contracts;
 using Giftbox.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Giftbox.Infrastructure.Persistence;
 
 /// <summary>The panel's queries, in SQL.</summary>
-public sealed class AdminRepository(GiftboxDbContext db) : IAdminRepository
+public sealed class AdminRepository(GiftboxDbContext db)
+    : IAdminRepository, IIdentityArchive
 {
     public Task<AdminUser?> FindByUsernameAsync(
         string username,
@@ -34,11 +36,20 @@ public sealed class AdminRepository(GiftboxDbContext db) : IAdminRepository
 
     public async Task<(IReadOnlyList<User> Rows, int Total)> UsersAsync(
         string? query,
+        string? filter,
         int page,
         int pageSize,
         CancellationToken ct)
     {
         var rows = db.Users.AsNoTracking().Include(u => u.Avatar).AsQueryable();
+
+        rows = filter switch
+        {
+            "banned" => rows.Where(u =>
+                u.Status == UserStatus.Banned && u.DeletedAt == null),
+            "deleted" => rows.Where(u => u.DeletedAt != null),
+            _ => rows,
+        };
 
         if (!string.IsNullOrWhiteSpace(query))
         {
@@ -58,6 +69,15 @@ public sealed class AdminRepository(GiftboxDbContext db) : IAdminRepository
 
         return (list, total);
     }
+
+    public async Task<(int Giftboxes, int Posts, int Friends, int TimesReported)>
+        UserCountersAsync(Guid userId, CancellationToken ct) =>
+        (await db.Giftboxes.CountAsync(g => g.CreatorId == userId, ct),
+         await db.Posts.CountAsync(p => p.AuthorId == userId, ct),
+         await db.Friendships.CountAsync(
+             f => f.Status == FriendshipStatus.Accepted &&
+                  (f.UserAId == userId || f.UserBId == userId), ct),
+         await db.Reports.CountAsync(r => r.TargetOwnerId == userId, ct));
 
     public async Task<(List<AdminGiftboxRow> Rows, int Total)> GiftboxesAsync(
         string? query,
@@ -84,30 +104,280 @@ public sealed class AdminRepository(GiftboxDbContext db) : IAdminRepository
         }
 
         var total = await rows.CountAsync(ct);
-        var list = await rows
-            .OrderByDescending(g => g.CreatedAt)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(g => new AdminGiftboxRow(
-                g.Id.ToString(),
-                g.Caption ?? "",
-                g.City,
-                g.Status.ToString(),
-                g.Creator != null ? g.Creator.Username : "",
-                g.CreatorId.ToString(),
-                g.Views.Count,
-                g.CreatedAt,
-                g.ExpiresAt,
-                g.Media
-                    .OrderBy(m => m.Position)
-                    .Select(m => m.Media != null && m.Media.StorageKey != null
-                        ? "/media/" + m.Media.StorageKey
-                        : null)
-                    .FirstOrDefault()))
+        var list = await ProjectGiftboxes(rows
+                .OrderByDescending(g => g.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize))
             .ToListAsync(ct);
 
         return (list, total);
     }
+
+    public async Task<(List<AdminGiftboxRow> Rows, int Total)> UserGiftboxesAsync(
+        Guid userId,
+        int page,
+        int pageSize,
+        CancellationToken ct)
+    {
+        var rows = db.Giftboxes.AsNoTracking().Where(g => g.CreatorId == userId);
+
+        var total = await rows.CountAsync(ct);
+        var list = await ProjectGiftboxes(rows
+                .OrderByDescending(g => g.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize))
+            .ToListAsync(ct);
+
+        return (list, total);
+    }
+
+    private static IQueryable<AdminGiftboxRow> ProjectGiftboxes(
+        IQueryable<Domain.Entities.Giftbox> rows) =>
+        rows.Select(g => new AdminGiftboxRow(
+            g.Id.ToString(),
+            g.Caption ?? "",
+            g.City,
+            g.Status.ToString(),
+            g.Creator != null ? g.Creator.Username : "",
+            g.CreatorId.ToString(),
+            g.Views.Count,
+            g.CreatedAt,
+            g.ExpiresAt,
+            g.Media
+                .OrderBy(m => m.Position)
+                .Select(m => m.Media != null && m.Media.StorageKey != null
+                    ? "/media/" + m.Media.StorageKey
+                    : null)
+                .FirstOrDefault()));
+
+    public async Task<AdminGiftboxDetailResponse?> GiftboxDetailAsync(
+        Guid giftboxId,
+        CancellationToken ct)
+    {
+        var box = await db.Giftboxes
+            .AsNoTracking()
+            .Include(g => g.Creator)
+            .Include(g => g.Media).ThenInclude(m => m.Media)
+            .Include(g => g.Views).ThenInclude(v => v.Viewer)
+                .ThenInclude(u => u!.Avatar)
+            .FirstOrDefaultAsync(g => g.Id == giftboxId, ct);
+
+        if (box is null) return null;
+
+        var row = new AdminGiftboxRow(
+            box.Id.ToString(),
+            box.Caption ?? "",
+            box.City,
+            box.Status.ToString(),
+            box.Creator?.Username ?? "",
+            box.CreatorId.ToString(),
+            box.Views.Count,
+            box.CreatedAt,
+            box.ExpiresAt,
+            box.Media
+                .OrderBy(m => m.Position)
+                .Select(m => m.Media?.StorageKey is { } key ? "/media/" + key : null)
+                .FirstOrDefault(k => k != null));
+
+        return new AdminGiftboxDetailResponse(
+            row,
+            box.Location.Y,
+            box.Location.X,
+            box.CreatorGender?.ToString(),
+            box.Media
+                .OrderBy(m => m.Position)
+                .Select(m => m.Media?.StorageKey)
+                .Where(k => k != null)
+                .Select(k => "/media/" + k)
+                .ToList(),
+            box.Views
+                .OrderByDescending(v => v.OpenedAt)
+                .Select(v => new AdminGiftboxOpener(
+                    v.ViewerId.ToString(),
+                    v.Viewer?.Username ?? "",
+                    v.Viewer?.DisplayName ?? "",
+                    MediaMapper.ToResponse(v.Viewer),
+                    v.OpenedAt))
+                .ToList());
+    }
+
+    public async Task<(List<AdminPostRow> Rows, int Total)> UserPostsAsync(
+        Guid userId,
+        int page,
+        int pageSize,
+        CancellationToken ct)
+    {
+        var rows = db.Posts.AsNoTracking().Where(p => p.AuthorId == userId);
+
+        var total = await rows.CountAsync(ct);
+        var list = await ProjectPosts(rows
+                .OrderByDescending(p => p.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize))
+            .ToListAsync(ct);
+
+        return (list, total);
+    }
+
+    public Task<AdminPostRow?> PostAsync(Guid postId, CancellationToken ct) =>
+        ProjectPosts(db.Posts.AsNoTracking().Where(p => p.Id == postId))
+            .FirstOrDefaultAsync(ct);
+
+    private static IQueryable<AdminPostRow> ProjectPosts(IQueryable<Post> rows) =>
+        rows.Select(p => new AdminPostRow(
+            p.Id.ToString(),
+            p.Caption,
+            p.Status.ToString(),
+            p.Likes.Count,
+            p.CreatedAt,
+            p.Media
+                .OrderBy(m => m.Position)
+                .Where(m => m.Media != null && m.Media.StorageKey != null)
+                .Select(m => "/media/" + m.Media!.StorageKey)
+                .ToList()));
+
+    public async Task<(List<AdminConversationRow> Rows, int Total)>
+        UserConversationsAsync(
+            Guid userId,
+            int page,
+            int pageSize,
+            CancellationToken ct)
+    {
+        var rows = db.Conversations
+            .AsNoTracking()
+            .Where(c => c.UserAId == userId || c.UserBId == userId);
+
+        var total = await rows.CountAsync(ct);
+
+        var list = await rows
+            .OrderByDescending(c => c.LastMessageAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(c => new
+            {
+                c.Id,
+                c.State,
+                c.LastMessageAt,
+                OtherId = c.UserAId == userId ? c.UserBId : c.UserAId,
+                MessageCount = c.Messages.Count,
+                LastText = c.Messages
+                    .OrderByDescending(m => m.Id)
+                    .Select(m => m.Text)
+                    .FirstOrDefault(),
+            })
+            .ToListAsync(ct);
+
+        // Faces in a second query, so the avatar navigation is actually
+        // loaded rather than silently null inside a projection.
+        var otherIds = list.Select(x => x.OtherId).ToList();
+        var others = await db.Users
+            .AsNoTracking()
+            .Include(u => u.Avatar)
+            .Where(u => otherIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, ct);
+
+        return (list.Select(x =>
+            {
+                var other = others.GetValueOrDefault(x.OtherId);
+                return new AdminConversationRow(
+                    x.Id.ToString(),
+                    x.OtherId.ToString(),
+                    other?.Username ?? "",
+                    other?.DisplayName ?? "",
+                    MediaMapper.ToResponse(other),
+                    x.State.ToString(),
+                    x.LastText,
+                    x.LastMessageAt,
+                    x.MessageCount);
+            })
+            .ToList(), total);
+    }
+
+    public async Task<List<AdminMessageRow>?> ConversationMessagesAsync(
+        Guid conversationId,
+        Guid? before,
+        int limit,
+        CancellationToken ct)
+    {
+        var exists = await db.Conversations
+            .AnyAsync(c => c.Id == conversationId, ct);
+        if (!exists) return null;
+
+        // No DeletedAt filter and no ClearedAt: review sees the thread as it
+        // happened, with deletions marked rather than hidden.
+        var query = db.Messages
+            .AsNoTracking()
+            .Include(m => m.Sender)
+            .Include(m => m.Media)
+            .Where(m => m.ConversationId == conversationId);
+
+        if (before is { } cursor)
+        {
+            query = query.Where(m => m.Id.CompareTo(cursor) < 0);
+        }
+
+        var rows = await query
+            .OrderByDescending(m => m.Id)
+            .Take(limit)
+            .ToListAsync(ct);
+
+        return rows.Select(ToMessageRow).ToList();
+    }
+
+    public async Task<(AdminMessageRow Message, Guid ConversationId,
+        List<AdminMessageRow> Context)?> MessageWithContextAsync(
+            Guid messageId,
+            CancellationToken ct)
+    {
+        var target = await db.Messages
+            .AsNoTracking()
+            .Include(m => m.Sender)
+            .Include(m => m.Media)
+            .FirstOrDefaultAsync(m => m.Id == messageId, ct);
+
+        if (target is null) return null;
+
+        // The thread around the reported line: ten either side, by the v7 id
+        // ordering the whole history already uses.
+        var beforeRows = await db.Messages
+            .AsNoTracking()
+            .Include(m => m.Sender)
+            .Include(m => m.Media)
+            .Where(m => m.ConversationId == target.ConversationId &&
+                        m.Id.CompareTo(messageId) < 0)
+            .OrderByDescending(m => m.Id)
+            .Take(10)
+            .ToListAsync(ct);
+
+        var afterRows = await db.Messages
+            .AsNoTracking()
+            .Include(m => m.Sender)
+            .Include(m => m.Media)
+            .Where(m => m.ConversationId == target.ConversationId &&
+                        m.Id.CompareTo(messageId) > 0)
+            .OrderBy(m => m.Id)
+            .Take(10)
+            .ToListAsync(ct);
+
+        var context = beforeRows
+            .OrderBy(m => m.Id)
+            .Concat([target])
+            .Concat(afterRows)
+            .Select(ToMessageRow)
+            .ToList();
+
+        return (ToMessageRow(target), target.ConversationId, context);
+    }
+
+    private static AdminMessageRow ToMessageRow(Message m) => new(
+        m.Id.ToString(),
+        m.SenderId.ToString(),
+        m.Sender?.Username ?? "",
+        m.Kind.ToString(),
+        m.Text,
+        MediaMapper.ToResponse(m.Media),
+        m.DeletedAt is not null,
+        m.CreatedAt);
 
     public Task ExpireGiftboxAsync(Guid giftboxId, CancellationToken ct) =>
         db.Database.ExecuteSqlInterpolatedAsync(
@@ -156,9 +426,23 @@ public sealed class AdminRepository(GiftboxDbContext db) : IAdminRepository
             .ToList(), total);
     }
 
+    public Task<Report?> ReportAsync(Guid reportId, CancellationToken ct) =>
+        db.Reports
+            .AsNoTracking()
+            .Include(r => r.Reporter)
+            .FirstOrDefaultAsync(r => r.Id == reportId, ct);
+
+    public Task<string?> AdminUsernameAsync(Guid adminId, CancellationToken ct) =>
+        db.AdminUsers
+            .Where(a => a.Id == adminId)
+            .Select(a => (string?)a.Username)
+            .FirstOrDefaultAsync(ct);
+
     public Task ResolveReportAsync(
         Guid reportId,
         bool actionTaken,
+        string? resolutionNote,
+        Guid adminId,
         CancellationToken ct) =>
         db.Database.ExecuteSqlInterpolatedAsync(
             $"""
@@ -166,10 +450,108 @@ public sealed class AdminRepository(GiftboxDbContext db) : IAdminRepository
             SET "Status" = {(actionTaken
                 ? ReportStatus.ActionTaken.ToString()
                 : ReportStatus.Dismissed.ToString())},
-                "ResolvedAt" = now()
+                "ResolvedAt" = now(),
+                "ResolutionNote" = {resolutionNote},
+                "ResolvedByAdminId" = {adminId}
             WHERE "Id" = {reportId}
             """,
             ct);
+
+    // ---------------------------------------------------------- announcements
+
+    public async Task AddAnnouncementAsync(
+        Announcement announcement,
+        CancellationToken ct) =>
+        await db.Announcements.AddAsync(announcement, ct);
+
+    public async Task<(List<AdminAnnouncementRow> Rows, int Total)>
+        AnnouncementsAsync(int page, int pageSize, CancellationToken ct)
+    {
+        var rows = db.Announcements.AsNoTracking();
+
+        var total = await rows.CountAsync(ct);
+        var list = await rows
+            .OrderByDescending(a => a.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(a => new AdminAnnouncementRow(
+                a.Id.ToString(),
+                a.Title,
+                a.Body,
+                a.Status.ToString(),
+                a.CreatedByAdmin != null ? a.CreatedByAdmin.Username : "",
+                a.CreatedAt,
+                a.FinishedAt,
+                a.SentCount,
+                a.FailedCount))
+            .ToListAsync(ct);
+
+        return (list, total);
+    }
+
+    public async Task<Announcement?> ClaimAnnouncementAsync(CancellationToken ct)
+    {
+        // Sending counts too: a row still marked Sending after a restart is
+        // an interrupted fan-out, and finishing it beats abandoning it.
+        var next = await db.Announcements
+            .Where(a => a.Status != AnnouncementStatus.Done)
+            .OrderBy(a => a.Id)
+            .FirstOrDefaultAsync(ct);
+
+        if (next is null) return null;
+
+        next.Status = AnnouncementStatus.Sending;
+        next.StartedAt ??= DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return next;
+    }
+
+    public async Task<(List<AdminAuditRow> Rows, int Total)> AuditAsync(
+        int page,
+        int pageSize,
+        CancellationToken ct)
+    {
+        var rows = db.AdminActions.AsNoTracking();
+
+        var total = await rows.CountAsync(ct);
+        var list = await rows
+            .OrderByDescending(a => a.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(a => new
+            {
+                a.Id,
+                Username = a.Admin != null ? a.Admin.Username : "",
+                a.Action,
+                a.TargetId,
+                a.Detail,
+                a.CreatedAt,
+            })
+            .ToListAsync(ct);
+
+        return (list.Select(a => new AdminAuditRow(
+                a.Id.ToString(),
+                a.Username,
+                a.Action,
+                a.TargetId?.ToString(),
+                a.Detail,
+                a.CreatedAt))
+            .ToList(), total);
+    }
+
+    // ------------------------------------------------------- identity archive
+
+    public async Task AddAsync(UserIdentityArchive row, CancellationToken ct) =>
+        await db.UserIdentityArchives.AddAsync(row, ct);
+
+    public async Task<IReadOnlyList<UserIdentityArchive>> ForUserAsync(
+        Guid userId,
+        CancellationToken ct) =>
+        await db.UserIdentityArchives
+            .AsNoTracking()
+            .Where(a => a.UserId == userId)
+            .OrderByDescending(a => a.CreatedAt)
+            .ToListAsync(ct);
 
     public async Task RecordAsync(
         Guid adminId,

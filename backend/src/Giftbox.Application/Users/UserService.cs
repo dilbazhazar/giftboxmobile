@@ -16,6 +16,7 @@ public sealed class UserService(
     IFriendshipRepository friendships,
     IGiftboxRepository giftboxes,
     IPostRepository posts,
+    IIdentityArchive identityArchive,
     IUnitOfWork unitOfWork,
     ILogger<UserService> logger)
 {
@@ -93,6 +94,15 @@ public sealed class UserService(
             await users.UsernameExistsAsync(username, userId, ct))
         {
             throw AppException.Conflict(ErrorCodes.UsernameTaken);
+        }
+
+        if (username != user.Username)
+        {
+            // The old handle, written down before it is overwritten — the
+            // only record of it there will ever be. Same SaveChanges as the
+            // rename itself, so the archive cannot miss what the update
+            // succeeded in erasing.
+            await identityArchive.AddAsync(SnapshotOf(user, "username-change"), ct);
         }
 
         user.Username = username;
@@ -248,6 +258,10 @@ public sealed class UserService(
         var now = DateTimeOffset.UtcNow;
         var tombstone = user.Id.ToString("N")[..12];
 
+        // Who this account was, before the scrub below rewrites it. Rides the
+        // same transaction as the scrub: either both happen or neither.
+        await identityArchive.AddAsync(SnapshotOf(user, "delete"), ct);
+
         user.DeletedAt = now;
         user.UpdatedAt = now;
         user.Status = UserStatusForDeleted;
@@ -291,6 +305,20 @@ public sealed class UserService(
             giftboxCount,
             postCount);
     }
+
+    private static UserIdentityArchive SnapshotOf(
+        Domain.Entities.User user,
+        string reason) => new()
+    {
+        UserId = user.Id,
+        Username = user.Username,
+        DisplayName = user.DisplayName,
+        Email = user.Email,
+        PhoneNumber = user.PhoneNumber,
+        GoogleSubject = user.GoogleSubject,
+        AppleSubject = user.AppleSubject,
+        Reason = reason,
+    };
 
     /// <summary>
     /// Puts a provider subject beyond reuse without letting two retirements

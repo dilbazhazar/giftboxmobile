@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../api.js'
 import { Empty, Pager, StatusBadge, fmtDate } from '../ui.jsx'
+import { useContextMenu } from '../components/context_menu.jsx'
 
-const REASONS = {
+export const REASONS = {
   Spam: 'İstenmeyen içerik',
   Nudity: 'Çıplaklık',
   Harassment: 'Taciz',
@@ -15,7 +17,7 @@ const REASONS = {
   Other: 'Diğer',
 }
 
-const TARGETS = {
+export const TARGETS = {
   User: 'Kullanıcı',
   Giftbox: 'GiftBox',
   Message: 'Mesaj',
@@ -23,6 +25,8 @@ const TARGETS = {
 }
 
 export default function Reports() {
+  const navigate = useNavigate()
+  const menu = useContextMenu()
   const [open, setOpen] = useState(true)
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
@@ -35,16 +39,19 @@ export default function Reports() {
 
   useEffect(load, [load])
 
-  async function resolve(report, actionTaken) {
-    try {
-      await api('/reports/' + report.id + '/resolve', {
-        method: 'POST',
-        body: JSON.stringify({ actionTaken }),
-      })
-      load()
-    } catch (e) {
-      setError(e.message)
+  function itemsFor(r) {
+    const items = [
+      { label: "Ticket'ı Aç", run: () => navigate('/reports/' + r.id) },
+    ]
+    if (r.targetOwnerId) {
+      items.push({ label: 'İçerik Sahibine Git', run: () => navigate('/users/' + r.targetOwnerId) })
     }
+    if (r.targetType === 'Giftbox') {
+      items.push({ label: 'İçeriğe Git', run: () => navigate('/giftboxes/' + r.targetId) })
+    }
+    items.push('-')
+    items.push({ label: 'ID Kopyala', run: () => navigator.clipboard.writeText(r.id) })
+    return items
   }
 
   return (
@@ -66,12 +73,13 @@ export default function Reports() {
               <th>Bildiren</th>
               <th>Tarih</th>
               <th>Durum</th>
-              <th></th>
             </tr>
           </thead>
           <tbody>
             {data?.reports.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} className="row-link"
+                onClick={() => navigate('/reports/' + r.id)}
+                onContextMenu={menu.open(itemsFor(r))}>
                 <td>
                   <div>{TARGETS[r.targetType] ?? r.targetType}
                     {r.targetOwnerUsername && <span className="muted"> · @{r.targetOwnerUsername}</span>}
@@ -85,16 +93,6 @@ export default function Reports() {
                 <td className="muted">@{r.reporterUsername}</td>
                 <td className="muted">{fmtDate(r.createdAt)}</td>
                 <td><StatusBadge status={r.status} /></td>
-                <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                  {r.status === 'Open' && (
-                    <>
-                      <button className="btn small" style={{ marginRight: 8 }}
-                        onClick={() => resolve(r, true)}>İşlem Yapıldı</button>
-                      <button className="btn quiet small"
-                        onClick={() => resolve(r, false)}>Yoksay</button>
-                    </>
-                  )}
-                </td>
               </tr>
             ))}
           </tbody>
@@ -104,6 +102,7 @@ export default function Reports() {
         )}
       </div>
       {data && <Pager page={data.page} total={data.total} pageSize={data.pageSize} onPage={setPage} />}
+      {menu.element}
     </>
   )
 }

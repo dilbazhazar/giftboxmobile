@@ -82,12 +82,28 @@ public class Report
 
     public ReportStatus Status { get; set; } = ReportStatus.Open;
 
+    /// <summary>
+    /// The reported text as it read at report time — a message's words, a
+    /// caption. The live row can be deleted or edited between report and
+    /// review; this copy is what makes the review possible anyway, and the
+    /// decision defensible afterwards.
+    /// </summary>
+    public string? ContentSnapshot { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? ResolvedAt { get; set; }
+
+    /// <summary>What the reviewer wrote when closing this — their own words,
+    /// not the three-valued status.</summary>
+    public string? ResolutionNote { get; set; }
+
+    public Guid? ResolvedByAdminId { get; set; }
 
     public User? Reporter { get; set; }
 
     public const int MaxNoteLength = 500;
+    public const int MaxSnapshotLength = 1000;
+    public const int MaxResolutionNoteLength = 500;
 
     /// <summary>
     /// How many separate people must report one piece of content before it

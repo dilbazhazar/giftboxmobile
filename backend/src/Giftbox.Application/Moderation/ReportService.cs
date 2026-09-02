@@ -66,7 +66,10 @@ public sealed class ReportService(
             TargetId = targetId,
             TargetOwnerId = ownerId,
             Reason = reason,
-            Note = string.IsNullOrEmpty(note) ? null : note
+            Note = string.IsNullOrEmpty(note) ? null : note,
+            // The words as they read right now. The live row can be deleted
+            // or edited before anyone reviews this; the copy cannot.
+            ContentSnapshot = await SnapshotOfAsync(targetType, targetId, ct),
         };
 
         await reports.AddAsync(report, ct);
@@ -178,6 +181,30 @@ public sealed class ReportService(
             default:
                 throw AppException.BadRequest(ErrorCodes.ReportTargetInvalid);
         }
+    }
+
+    /// <summary>The reported text, at report time. Photos are not copied —
+    /// media rows survive takedowns, only text is rewritten in place.</summary>
+    private async Task<string?> SnapshotOfAsync(
+        ReportTargetType targetType,
+        Guid targetId,
+        CancellationToken ct)
+    {
+        var text = targetType switch
+        {
+            ReportTargetType.Message =>
+                (await messages.FindAsync(targetId, ct))?.Text,
+            ReportTargetType.Giftbox =>
+                (await giftboxes.FindAsync(targetId, ct))?.Caption,
+            ReportTargetType.Post =>
+                (await posts.FindAsync(targetId, Guid.Empty, ct))?.Post.Caption,
+            _ => null,
+        };
+
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        return text.Length <= Report.MaxSnapshotLength
+            ? text
+            : text[..Report.MaxSnapshotLength];
     }
 
     private static TEnum ParseEnum<TEnum>(string? value, string errorCode)

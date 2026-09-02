@@ -17,6 +17,8 @@ public sealed class AdminService(
     IAdminRepository admins,
     IUserRepository users,
     IRefreshTokenRepository refreshTokens,
+    IReferralRepository referrals,
+    IIdentityArchive identityArchive,
     IEmailSender email,
     IUnitOfWork unitOfWork,
     ILogger<AdminService> logger)
@@ -27,10 +29,12 @@ public sealed class AdminService(
 
     public async Task<AdminUserListResponse> UsersAsync(
         string? query,
+        string? filter,
         int page,
         CancellationToken ct)
     {
-        var (rows, total) = await admins.UsersAsync(query, page, PageSize, ct);
+        var (rows, total) = await admins.UsersAsync(
+            query, filter, page, PageSize, ct);
         return new AdminUserListResponse(
             rows.Select(ToAdminUser).ToList(),
             total,
@@ -38,11 +42,83 @@ public sealed class AdminService(
             PageSize);
     }
 
-    public async Task<AdminUserResponse> UserAsync(Guid id, CancellationToken ct)
+    public async Task<AdminUserDetailResponse> UserAsync(
+        Guid id,
+        CancellationToken ct)
     {
         var user = await users.FindByIdAsync(id, ct)
             ?? throw AppException.NotFound(ErrorCodes.UserNotFound);
-        return ToAdminUser(user);
+        var (giftboxes, posts, friends, reported) =
+            await admins.UserCountersAsync(id, ct);
+
+        return new AdminUserDetailResponse(
+            ToAdminUser(user),
+            user.AppleSubject is not null ? "APPLE" : "GOOGLE",
+            giftboxes,
+            posts,
+            friends,
+            reported);
+    }
+
+    public async Task<AdminGiftboxListResponse> UserGiftboxesAsync(
+        Guid userId,
+        int page,
+        CancellationToken ct)
+    {
+        var (rows, total) = await admins.UserGiftboxesAsync(
+            userId, page, PageSize, ct);
+        return new AdminGiftboxListResponse(rows, total, page, PageSize);
+    }
+
+    public async Task<AdminPostListResponse> UserPostsAsync(
+        Guid userId,
+        int page,
+        CancellationToken ct)
+    {
+        var (rows, total) = await admins.UserPostsAsync(userId, page, PageSize, ct);
+        return new AdminPostListResponse(rows, total, page, PageSize);
+    }
+
+    public async Task<AdminConversationListResponse> UserConversationsAsync(
+        Guid userId,
+        int page,
+        CancellationToken ct)
+    {
+        var (rows, total) = await admins.UserConversationsAsync(
+            userId, page, PageSize, ct);
+        return new AdminConversationListResponse(rows, total, page, PageSize);
+    }
+
+    public async Task<AdminMessagePageResponse> ConversationMessagesAsync(
+        Guid conversationId,
+        Guid? before,
+        int limit,
+        CancellationToken ct)
+    {
+        var rows = await admins.ConversationMessagesAsync(
+            conversationId, before, limit, ct)
+            ?? throw AppException.NotFound(ErrorCodes.ConversationNotFound);
+
+        return new AdminMessagePageResponse(
+            rows,
+            rows.Count == limit ? rows[^1].Id : null);
+    }
+
+    public async Task<List<AdminIdentityArchiveRow>> IdentityHistoryAsync(
+        Guid userId,
+        CancellationToken ct)
+    {
+        var rows = await identityArchive.ForUserAsync(userId, ct);
+        return rows
+            .Select(a => new AdminIdentityArchiveRow(
+                a.Id.ToString(),
+                a.Username,
+                a.DisplayName,
+                a.Email,
+                a.PhoneNumber,
+                a.Reason,
+                a.CreatedAt))
+            .ToList();
     }
 
     /// <summary>
@@ -145,20 +221,210 @@ public sealed class AdminService(
         return new AdminReportListResponse(rows, total, page, PageSize);
     }
 
+    /// <summary>The ticket: the report, and the reported thing itself.</summary>
+    /// <remarks>
+    /// Content is resolved at read time by target type. It may be gone by now
+    /// — deleted, taken down, scrubbed — which is exactly when the snapshot
+    /// captured at submit time earns its keep.
+    /// </remarks>
+    public async Task<AdminReportDetailResponse> ReportAsync(
+        Guid reportId,
+        CancellationToken ct)
+    {
+        var report = await admins.ReportAsync(reportId, ct)
+            ?? throw AppException.NotFound(ErrorCodes.ReportNotFound);
+
+        var owner = report.TargetOwnerId is { } ownerId
+            ? await users.FindByIdAsync(ownerId, ct)
+            : null;
+
+        var content = await ContentOfAsync(report, ct);
+
+        var row = new AdminReportRow(
+            report.Id.ToString(),
+            report.TargetType.ToString(),
+            report.TargetId.ToString(),
+            report.Reason.ToString(),
+            report.Note,
+            report.Status.ToString(),
+            report.Reporter?.Username ?? "",
+            owner?.Username,
+            owner?.Id.ToString(),
+            report.CreatedAt);
+
+        return new AdminReportDetailResponse(
+            row,
+            report.ReporterId.ToString(),
+            report.ContentSnapshot,
+            report.ResolutionNote,
+            report.ResolvedByAdminId is { } resolver
+                ? await admins.AdminUsernameAsync(resolver, ct)
+                : null,
+            report.ResolvedAt,
+            content);
+    }
+
+    private async Task<AdminReportContent> ContentOfAsync(
+        Report report,
+        CancellationToken ct)
+    {
+        switch (report.TargetType)
+        {
+            case ReportTargetType.User:
+                var user = await users.FindByIdAsync(report.TargetId, ct);
+                return new AdminReportContent(
+                    user is not null,
+                    user is null ? null : ToAdminUser(user),
+                    null, null, null, null, null);
+
+            case ReportTargetType.Giftbox:
+                var box = await admins.GiftboxDetailAsync(report.TargetId, ct);
+                return new AdminReportContent(
+                    box is not null, null, box, null, null, null, null);
+
+            case ReportTargetType.Post:
+                var post = await admins.PostAsync(report.TargetId, ct);
+                return new AdminReportContent(
+                    post is not null, null, null, post, null, null, null);
+
+            case ReportTargetType.Message:
+                var found = await admins.MessageWithContextAsync(
+                    report.TargetId, ct);
+                return found is { } m
+                    ? new AdminReportContent(
+                        true, null, null, null,
+                        m.Message, m.ConversationId.ToString(), m.Context)
+                    : new AdminReportContent(
+                        false, null, null, null, null, null, null);
+
+            default:
+                return new AdminReportContent(
+                    false, null, null, null, null, null, null);
+        }
+    }
+
     public async Task ResolveReportAsync(
         Guid adminId,
         Guid reportId,
         bool actionTaken,
+        string? resolutionNote,
         CancellationToken ct)
     {
-        await admins.ResolveReportAsync(reportId, actionTaken, ct);
+        var note = string.IsNullOrWhiteSpace(resolutionNote)
+            ? null
+            : resolutionNote.Trim();
+
+        if (note is { Length: > Report.MaxResolutionNoteLength })
+        {
+            throw AppException.BadRequest(ErrorCodes.ReportNoteTooLong);
+        }
+
+        await admins.ResolveReportAsync(
+            reportId, actionTaken, note, adminId, ct);
         await admins.RecordAsync(
             adminId,
             "report-resolve",
             reportId,
-            actionTaken ? "action-taken" : "dismissed",
+            note is null
+                ? (actionTaken ? "action-taken" : "dismissed")
+                : $"{(actionTaken ? "action-taken" : "dismissed")}: {note}",
             ct);
         await unitOfWork.SaveChangesAsync(ct);
+    }
+
+    public async Task<AdminGiftboxDetailResponse> GiftboxAsync(
+        Guid giftboxId,
+        CancellationToken ct) =>
+        await admins.GiftboxDetailAsync(giftboxId, ct)
+            ?? throw AppException.NotFound(ErrorCodes.GiftboxNotFound);
+
+    // ------------------------------------------------------ referral settings
+
+    public async Task<AdminReferralSettingsResponse> ReferralSettingsAsync(
+        CancellationToken ct)
+    {
+        var settings = await referrals.SettingsAsync(ct);
+        return new AdminReferralSettingsResponse(
+            settings.ReferrerReward,
+            settings.InviteeReward,
+            settings.MaxUses,
+            settings.UpdatedAt);
+    }
+
+    /// <summary>Rewrites the campaign. Effective on the next registration —
+    /// the settings row is read uncached on every use.</summary>
+    public async Task<AdminReferralSettingsResponse> UpdateReferralSettingsAsync(
+        Guid adminId,
+        AdminReferralSettingsRequest request,
+        CancellationToken ct)
+    {
+        if (request.ReferrerReward is < 0 or > 100_000 ||
+            request.InviteeReward is < 0 or > 100_000 ||
+            request.MaxUses is < 0 or > 100)
+        {
+            throw AppException.BadRequest(ErrorCodes.ReferralSettingsInvalid);
+        }
+
+        var old = await referrals.SettingsAsync(ct);
+        await referrals.UpdateSettingsAsync(
+            request.ReferrerReward, request.InviteeReward, request.MaxUses, ct);
+        await admins.RecordAsync(
+            adminId,
+            "referral-settings",
+            null,
+            $"{old.ReferrerReward}/{old.InviteeReward}/{old.MaxUses} -> " +
+            $"{request.ReferrerReward}/{request.InviteeReward}/{request.MaxUses}",
+            ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return await ReferralSettingsAsync(ct);
+    }
+
+    // ----------------------------------------------------------- announcements
+
+    /// <summary>Queues a message to every device. The worker sends it.</summary>
+    public async Task AnnounceAsync(
+        Guid adminId,
+        string title,
+        string body,
+        CancellationToken ct)
+    {
+        title = title?.Trim() ?? "";
+        body = body?.Trim() ?? "";
+
+        if (title.Length is 0 or > Announcement.MaxTitleLength ||
+            body.Length is 0 or > Announcement.MaxBodyLength)
+        {
+            throw AppException.BadRequest(ErrorCodes.AnnouncementInvalid);
+        }
+
+        var announcement = new Announcement
+        {
+            Title = title,
+            Body = body,
+            CreatedByAdminId = adminId,
+        };
+
+        await admins.AddAnnouncementAsync(announcement, ct);
+        await admins.RecordAsync(
+            adminId, "announcement", announcement.Id, title, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+    }
+
+    public async Task<AdminAnnouncementListResponse> AnnouncementsAsync(
+        int page,
+        CancellationToken ct)
+    {
+        var (rows, total) = await admins.AnnouncementsAsync(page, PageSize, ct);
+        return new AdminAnnouncementListResponse(rows, total, page, PageSize);
+    }
+
+    public async Task<AdminAuditListResponse> AuditAsync(
+        int page,
+        CancellationToken ct)
+    {
+        var (rows, total) = await admins.AuditAsync(page, PageSize, ct);
+        return new AdminAuditListResponse(rows, total, page, PageSize);
     }
 
     private static AdminUserResponse ToAdminUser(User user) => new(

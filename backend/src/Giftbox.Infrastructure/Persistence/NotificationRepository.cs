@@ -123,6 +123,17 @@ public sealed class DeviceTokenRepository(GiftboxDbContext db) : IDeviceTokenRep
             .Where(t => t.UserId == userId)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<DeviceToken>> PageAsync(
+        Guid afterId,
+        int size,
+        CancellationToken ct) =>
+        await db.DeviceTokens
+            .AsNoTracking()
+            .Where(t => t.Id.CompareTo(afterId) > 0)
+            .OrderBy(t => t.Id)
+            .Take(size)
+            .ToListAsync(ct);
+
     public Task RemoveAsync(string token, CancellationToken ct) =>
         db.DeviceTokens.Where(t => t.Token == token).ExecuteDeleteAsync(ct);
 }

@@ -159,92 +159,145 @@ public sealed class FirebasePushSender(
         foreach (var device in tokens)
         {
             var (title, text) = wording(actorName, device.Language);
+            await PostOneAsync(
+                client, url, accessToken, device.Token, title, text, data, group, ct);
+        }
+    }
 
-            var body = JsonSerializer.Serialize(new
+    /// <summary>One banner to one device, words supplied by the caller —
+    /// the announcement fan-out's unit of work.</summary>
+    public async Task<bool> SendRawAsync(
+        string deviceToken,
+        string title,
+        string body,
+        IReadOnlyDictionary<string, string> data,
+        CancellationToken ct)
+    {
+        var credential = await CredentialAsync(ct);
+        if (credential is null || string.IsNullOrWhiteSpace(_options.ProjectId))
+        {
+            return false;
+        }
+
+        string accessToken;
+        try
+        {
+            // Cached inside the credential and refreshed near expiry, so a
+            // fan-out calling this per device does not mint per device.
+            accessToken = await credential.UnderlyingCredential
+                .GetAccessTokenForRequestAsync(cancellationToken: ct);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Could not mint a Firebase access token.");
+            return false;
+        }
+
+        var client = httpClientFactory.CreateClient(nameof(FirebasePushSender));
+        var url = $"https://fcm.googleapis.com/v1/projects/{_options.ProjectId}/messages:send";
+
+        return await PostOneAsync(
+            client, url, accessToken, deviceToken, title, body,
+            data, "announcement", ct);
+    }
+
+    private async Task<bool> PostOneAsync(
+        HttpClient client,
+        string url,
+        string accessToken,
+        string deviceToken,
+        string title,
+        string text,
+        IReadOnlyDictionary<string, string> data,
+        string group,
+        CancellationToken ct)
+    {
+        var body = JsonSerializer.Serialize(new
+        {
+            message = new
             {
-                message = new
+                token = deviceToken,
+                // Drawn by the operating system, in the language this
+                // device said it reads.
+                notification = new { title, body = text },
+                // Strings only: FCM refuses a data payload with any other
+                // kind of value, and does so per-message at send time.
+                // This is what a tap is routed by.
+                data,
+                apns = new
                 {
-                    token = device.Token,
-                    // Drawn by the operating system, in the language this
-                    // device said it reads.
-                    notification = new { title, body = text },
-                    // Strings only: FCM refuses a data payload with any other
-                    // kind of value, and does so per-message at send time.
-                    // This is what a tap is routed by.
-                    data,
-                    apns = new
+                    headers = new Dictionary<string, string>
                     {
-                        headers = new Dictionary<string, string>
-                        {
-                            ["apns-priority"] = "10"
-                        },
-                        payload = new
-                        {
-                            aps = new Dictionary<string, object>
-                            {
-                                ["sound"] = "default",
-                                // Notifications sharing a thread-id collapse
-                                // into one stack the reader can expand. iOS
-                                // does this on its own; it only needs to be
-                                // told what belongs together.
-                                ["thread-id"] = group,
-                                // Lets a Notification Service Extension rewrite
-                                // the banner before it is shown, which is what
-                                // attaching the sender's picture will need.
-                                // Harmless until then: with no extension
-                                // installed iOS shows the payload as sent.
-                                ["mutable-content"] = 1
-                            }
-                        }
+                        ["apns-priority"] = "10"
                     },
-                    android = new
+                    payload = new
                     {
-                        priority = "HIGH",
-                        notification = new
+                        aps = new Dictionary<string, object>
                         {
-                            // Android 8 and up drop a notification with no
-                            // channel, silently. This is the channel the app
-                            // creates on first run.
-                            channel_id = "giftbox_default",
-                            // Same tag replaces rather than stacks. Six
-                            // messages from one person become one line showing
-                            // the latest, instead of six lines to dismiss.
-                            tag = group
+                            ["sound"] = "default",
+                            // Notifications sharing a thread-id collapse
+                            // into one stack the reader can expand. iOS
+                            // does this on its own; it only needs to be
+                            // told what belongs together.
+                            ["thread-id"] = group,
+                            // Lets a Notification Service Extension rewrite
+                            // the banner before it is shown, which is what
+                            // attaching the sender's picture will need.
+                            // Harmless until then: with no extension
+                            // installed iOS shows the payload as sent.
+                            ["mutable-content"] = 1
                         }
                     }
-                }
-            });
-
-            using var request = new HttpRequestMessage(HttpMethod.Post, url)
-            {
-                Content = new StringContent(body, Encoding.UTF8, "application/json")
-            };
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-
-            try
-            {
-                var response = await client.SendAsync(request, ct);
-                if (response.IsSuccessStatusCode) continue;
-
-                // A token that is gone stays gone. Leaving it in the table
-                // means every future notification pays for a request that
-                // cannot succeed.
-                if (response.StatusCode is System.Net.HttpStatusCode.NotFound
-                    or System.Net.HttpStatusCode.BadRequest)
+                },
+                android = new
                 {
-                    logger.LogInformation("Dropping a Firebase token FCM refused.");
-                    await devices.RemoveAsync(device.Token, ct);
-                    continue;
+                    priority = "HIGH",
+                    notification = new
+                    {
+                        // Android 8 and up drop a notification with no
+                        // channel, silently. This is the channel the app
+                        // creates on first run.
+                        channel_id = "giftbox_default",
+                        // Same tag replaces rather than stacks. Six
+                        // messages from one person become one line showing
+                        // the latest, instead of six lines to dismiss.
+                        tag = group
+                    }
                 }
+            }
+        });
 
-                logger.LogWarning(
-                    "FCM refused a push: {Status}",
-                    response.StatusCode);
-            }
-            catch (Exception e) when (e is not OperationCanceledException)
+        using var request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = new StringContent(body, Encoding.UTF8, "application/json")
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        try
+        {
+            var response = await client.SendAsync(request, ct);
+            if (response.IsSuccessStatusCode) return true;
+
+            // A token that is gone stays gone. Leaving it in the table
+            // means every future notification pays for a request that
+            // cannot succeed.
+            if (response.StatusCode is System.Net.HttpStatusCode.NotFound
+                or System.Net.HttpStatusCode.BadRequest)
             {
-                logger.LogError(e, "Could not reach FCM.");
+                logger.LogInformation("Dropping a Firebase token FCM refused.");
+                await devices.RemoveAsync(deviceToken, ct);
+                return false;
             }
+
+            logger.LogWarning(
+                "FCM refused a push: {Status}",
+                response.StatusCode);
+            return false;
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            logger.LogError(e, "Could not reach FCM.");
+            return false;
         }
     }
 

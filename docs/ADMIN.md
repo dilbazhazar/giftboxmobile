@@ -7,16 +7,53 @@ Arayüz `admin/` (Vite + React, Apple beyaz dili — bkz.
 
 ## Ne yapabilir
 
+Sol tarafta sabit gezinme (sidebar), satırlarda sağ tık menüleri.
+
 - **Genel Bakış** — toplam/bugün aktif/premium kullanıcı, yayında GiftBox,
   açık rapor, yasaklı hesap sayıları.
-- **Kullanıcılar** — kullanıcı adı/isim/e-posta araması; gerekçeli yasaklama
-  (gerekçe zorunlu, kullanıcıya e-postayla gider); yasak kaldırma.
-- **GiftBox'lar** — açıklama/şehir/kullanıcı araması; yayındaki kutuyu
-  kaldırma (Status→Removed).
-- **Raporlar** — açık/kapanmış; "İşlem Yapıldı" veya "Yoksay" ile kapatma.
+- **Kullanıcılar** — arama + Tümü/Yasaklı/Silinmiş filtreleri; gerekçeli
+  yasaklama (gerekçe zorunlu, kullanıcıya e-postayla gider); yasak kaldırma.
+  **Kullanıcı detayı**: sayaçlar (GiftBox/gönderi/arkadaş/rapor edilme) ve
+  sekmeler — GiftBox'ları, gönderileri, **mesajları** (konuşma listesi +
+  chat görünümü, silinmiş mesajlar işaretli görünür) ve **kimlik geçmişi**.
+- **GiftBox'lar** — arama; **detay sayfası**: fotoğraflar, konum (haritada
+  aç), bırakan, açanların tam listesi (kim, ne zaman), kaldırma.
+- **Raporlar** — ticket düzeni: detayda şikâyet edilen içeriğin kendisi
+  (mesajsa ±10 mesajlık konuşma bağlamıyla, kutu/gönderiyse fotoğraflarıyla),
+  şikâyet anında alınan metin kopyası (`ContentSnapshot`), ve kapatırken
+  yazılan **çözüm notu** (`ResolutionNote` + kapatan admin).
+- **Duyurular** — başlık+metin yaz, onayla; arka plandaki worker tüm
+  cihazlara FCM bildirimi olarak dağıtır; geçmişte gönderilen/başarısız
+  sayaçları görünür.
+- **Ayarlar** — Arkadaşını Getir ödülleri (davet eden / davet edilen /
+  kullanım limiti) panelden düzenlenir; kaydedince uygulamada anında
+  geçerli (satır her kullanımda önbelleksiz okunur).
+- **Denetim Kaydı** — `admin_actions` dökümü: kim, ne, hedef, detay, zaman.
 
 Her yazma işlemi `admin_actions` tablosuna iz bırakır (kim, ne, hedef, ne
 zaman).
+
+## Kimlik geçmişi (KVKK notu)
+
+`user_identity_archive`: hesap **silinmeden hemen önce** ve **kullanıcı adı
+değişmeden hemen önce** eski kimlik alanları (kullanıcı adı, e-posta, isim,
+telefon, sağlayıcı kimliği) arşive yazılır — silme akışı bu alanları yerinde
+ezdiği için tek kayıt budur. Amaçla sınırlıdır: moderasyon ve kötüye
+kullanım takibi (hesabını silip kaçan tacizcinin kimliği). Yalnız panel
+okur, hiçbir kullanıcıya dönük özelliğe veri vermez. **2 Eylül 2026'dan
+önceki** silme ve değişiklikler kayıt altında değildir ve geri getirilemez.
+
+## Duyurular nasıl çalışır
+
+`announcements` tablosu hem kuyruk hem geçmiştir. Panel satırı `Pending`
+yazar; `AnnouncementWorker` (60 sn periyot) satırı `Sending`'e çekip
+`device_tokens`'ı 500'lük sayfalarla yürür, cihaz başına bir FCM v1 isteği
+atar (v1'de multicast yok), ölü jetonları düşürür, bitince `Done` +
+sayaçlar. Yeniden başlatmada `Sending` kalan satır baştan alınır — bir
+cihazın banner'ı iki kez görmesi, hiç görmemesinden ucuzdur. **Sınır:**
+o anda uygulaması ön planda açık olan kullanıcı banner görmez (istemci ön
+plan banner'larını bilerek bastırıyor); uygulama içi bildirim listesine
+düşürme istemci sürümü gerektirdiği için bilinçli olarak kapsam dışı.
 
 ## Kimlik ve güvenlik
 

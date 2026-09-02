@@ -62,6 +62,9 @@ public static class ErrorCodes
     public const string AdNotVerified = "AD_NOT_VERIFIED";
 
     public const string BanReasonRequired = "BAN_REASON_REQUIRED";
+    public const string ReportNotFound = "REPORT_NOT_FOUND";
+    public const string AnnouncementInvalid = "ANNOUNCEMENT_INVALID";
+    public const string ReferralSettingsInvalid = "REFERRAL_SETTINGS_INVALID";
 
     public const string ReauthRequired = "REAUTH_REQUIRED";
     public const string ReauthMismatch = "REAUTH_MISMATCH";

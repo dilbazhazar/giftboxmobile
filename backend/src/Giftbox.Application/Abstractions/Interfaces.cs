@@ -741,6 +741,13 @@ public interface IDeviceTokenRepository
 
     Task<IReadOnlyList<DeviceToken>> ForUserAsync(Guid userId, CancellationToken ct);
 
+    /// <summary>
+    /// A page of every device in the system, for an announcement's fan-out.
+    /// Keyset on the token id: pass the last id of the previous page.
+    /// </summary>
+    Task<IReadOnlyList<DeviceToken>> PageAsync(
+        Guid afterId, int size, CancellationToken ct);
+
     /// <summary>Forgets a token Firebase has told us is dead.</summary>
     Task RemoveAsync(string token, CancellationToken ct);
 }
@@ -853,29 +860,110 @@ public interface IAdSsvVerifier
 }
 
 /// <summary>The management panel's data access, kept out of app queries.</summary>
+/// <remarks>
+/// Deliberately its own door into the same tables: the app's repositories are
+/// all scoped to a viewer — participant checks, Active-only filters, premium
+/// gates — and moderation needs exactly the rows those filters exist to hide.
+/// Reusing them would mean threading "unless you are an admin" through every
+/// query in the codebase.
+/// </remarks>
 public interface IAdminRepository
 {
     Task<AdminUser?> FindByUsernameAsync(string username, CancellationToken ct);
 
     Task<AdminStatsResponse> StatsAsync(CancellationToken ct);
 
+    /// <param name="filter"><c>banned</c>, <c>deleted</c>, or null for all.</param>
     Task<(IReadOnlyList<User> Rows, int Total)> UsersAsync(
-        string? query, int page, int pageSize, CancellationToken ct);
+        string? query, string? filter, int page, int pageSize, CancellationToken ct);
+
+    /// <summary>The counters the user detail page opens on.</summary>
+    Task<(int Giftboxes, int Posts, int Friends, int TimesReported)> UserCountersAsync(
+        Guid userId, CancellationToken ct);
 
     Task<(List<AdminGiftboxRow> Rows, int Total)> GiftboxesAsync(
         string? query, int page, int pageSize, CancellationToken ct);
+
+    /// <summary>One user's giftboxes, every status included.</summary>
+    Task<(List<AdminGiftboxRow> Rows, int Total)> UserGiftboxesAsync(
+        Guid userId, int page, int pageSize, CancellationToken ct);
+
+    /// <summary>Everything about one box, viewer gates bypassed.</summary>
+    Task<AdminGiftboxDetailResponse?> GiftboxDetailAsync(
+        Guid giftboxId, CancellationToken ct);
+
+    /// <summary>One user's posts, every status included.</summary>
+    Task<(List<AdminPostRow> Rows, int Total)> UserPostsAsync(
+        Guid userId, int page, int pageSize, CancellationToken ct);
+
+    Task<AdminPostRow?> PostAsync(Guid postId, CancellationToken ct);
+
+    /// <summary>One user's conversations, no participant check.</summary>
+    Task<(List<AdminConversationRow> Rows, int Total)> UserConversationsAsync(
+        Guid userId, int page, int pageSize, CancellationToken ct);
+
+    /// <summary>
+    /// A conversation's history for review: deleted messages included and
+    /// marked, nobody's ClearedAt applied. Null when the conversation does
+    /// not exist.
+    /// </summary>
+    Task<List<AdminMessageRow>?> ConversationMessagesAsync(
+        Guid conversationId, Guid? before, int limit, CancellationToken ct);
+
+    /// <summary>A reported message with the thread around it.</summary>
+    Task<(AdminMessageRow Message, Guid ConversationId, List<AdminMessageRow> Context)?>
+        MessageWithContextAsync(Guid messageId, CancellationToken ct);
 
     Task ExpireGiftboxAsync(Guid giftboxId, CancellationToken ct);
 
     Task<(List<AdminReportRow> Rows, int Total)> ReportsAsync(
         bool openOnly, int page, int pageSize, CancellationToken ct);
 
-    Task ResolveReportAsync(Guid reportId, bool actionTaken, CancellationToken ct);
+    Task<Report?> ReportAsync(Guid reportId, CancellationToken ct);
+
+    Task<string?> AdminUsernameAsync(Guid adminId, CancellationToken ct);
+
+    Task ResolveReportAsync(
+        Guid reportId, bool actionTaken, string? resolutionNote, Guid adminId,
+        CancellationToken ct);
+
+    // ------------------------------------------------------- announcements --
+
+    Task AddAnnouncementAsync(Announcement announcement, CancellationToken ct);
+
+    Task<(List<AdminAnnouncementRow> Rows, int Total)> AnnouncementsAsync(
+        int page, int pageSize, CancellationToken ct);
+
+    /// <summary>
+    /// Claims the oldest announcement still owed a send — Pending, or Sending
+    /// left behind by a restart — and returns it tracked, already flipped to
+    /// Sending. Null when there is nothing to do.
+    /// </summary>
+    Task<Announcement?> ClaimAnnouncementAsync(CancellationToken ct);
+
+    Task<(List<AdminAuditRow> Rows, int Total)> AuditAsync(
+        int page, int pageSize, CancellationToken ct);
 
     /// <summary>The audit trail. Every mutating panel action lands here.</summary>
     Task RecordAsync(
         Guid adminId, string action, Guid? targetId, string? detail,
         CancellationToken ct);
+}
+
+/// <summary>
+/// The identity fields of a user row, written down before they are rewritten.
+/// </summary>
+/// <remarks>
+/// Its own interface rather than a method on <see cref="IAdminRepository"/>
+/// because the writer is <c>UserService</c> — deletion and username changes —
+/// and the app's services should not see the rest of the panel's surface.
+/// </remarks>
+public interface IIdentityArchive
+{
+    Task AddAsync(UserIdentityArchive row, CancellationToken ct);
+
+    Task<IReadOnlyList<UserIdentityArchive>> ForUserAsync(
+        Guid userId, CancellationToken ct);
 }
 
 /// <summary>
@@ -915,6 +1003,13 @@ public interface IReferralRepository
     /// reading four and both writing.
     /// </remarks>
     Task<bool> TryAddAsync(Referral referral, int maxUses, CancellationToken ct);
+
+    /// <summary>
+    /// Rewrites the campaign, effective immediately: <see cref="SettingsAsync"/>
+    /// reads uncached, so the next registration pays the new amounts.
+    /// </summary>
+    Task UpdateSettingsAsync(
+        int referrerReward, int inviteeReward, int maxUses, CancellationToken ct);
 }
 
 /// <summary>Rewarded ads, from handed out to paid for.</summary>
@@ -981,5 +1076,21 @@ public interface IPushSender
         Guid senderId,
         Guid conversationId,
         string? text,
+        CancellationToken ct);
+
+    /// <summary>
+    /// One banner to one device, words supplied by the caller.
+    /// </summary>
+    /// <remarks>
+    /// The announcement path: no recipient lookup, no wording catalog, no
+    /// notification row — the caller is walking the device table itself and
+    /// has already decided what the banner says.
+    /// </remarks>
+    /// <returns><c>true</c> when FCM accepted the message.</returns>
+    Task<bool> SendRawAsync(
+        string deviceToken,
+        string title,
+        string body,
+        IReadOnlyDictionary<string, string> data,
         CancellationToken ct);
 }

@@ -35,6 +35,20 @@ public sealed class ReferralRepository(GiftboxDbContext db) : IReferralRepositor
         return await db.ReferralSettings.AsNoTracking().FirstAsync(s => s.Id == 1, ct);
     }
 
+    /// <inheritdoc />
+    public Task UpdateSettingsAsync(
+        int referrerReward,
+        int inviteeReward,
+        int maxUses,
+        CancellationToken ct) =>
+        db.ReferralSettings
+            .Where(s => s.Id == 1)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.ReferrerReward, referrerReward)
+                .SetProperty(x => x.InviteeReward, inviteeReward)
+                .SetProperty(x => x.MaxUses, maxUses)
+                .SetProperty(x => x.UpdatedAt, DateTimeOffset.UtcNow), ct);
+
     public Task<int> CountByReferrerAsync(Guid referrerId, CancellationToken ct) =>
         db.Referrals.CountAsync(r => r.ReferrerId == referrerId, ct);
 

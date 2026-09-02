@@ -34,6 +34,8 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
     public DbSet<ReferralSettings> ReferralSettings => Set<ReferralSettings>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<AdminAction> AdminActions => Set<AdminAction>();
+    public DbSet<Announcement> Announcements => Set<Announcement>();
+    public DbSet<UserIdentityArchive> UserIdentityArchives => Set<UserIdentityArchive>();
 
     public async Task ExecuteInTransactionAsync(
         Func<Task> work,
@@ -344,6 +346,45 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        builder.Entity<Announcement>(entity =>
+        {
+            entity.ToTable("announcements");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Title)
+                .HasMaxLength(Announcement.MaxTitleLength)
+                .IsRequired();
+            entity.Property(a => a.Body)
+                .HasMaxLength(Announcement.MaxBodyLength)
+                .IsRequired();
+            entity.Property(a => a.Status).HasConversion<string>().HasMaxLength(12);
+
+            // The worker's claim query: anything not Done, oldest first.
+            entity.HasIndex(a => a.Status);
+
+            entity.HasOne(a => a.CreatedByAdmin)
+                .WithMany()
+                .HasForeignKey(a => a.CreatedByAdminId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<UserIdentityArchive>(entity =>
+        {
+            entity.ToTable("user_identity_archive");
+            entity.HasKey(a => a.Id);
+
+            // No FK to users on purpose: the archive answers questions about
+            // rows that deletion has already rewritten.
+            entity.HasIndex(a => a.UserId);
+
+            entity.Property(a => a.Username).HasMaxLength(64).IsRequired();
+            entity.Property(a => a.DisplayName).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.Email).HasMaxLength(256).IsRequired();
+            entity.Property(a => a.PhoneNumber).HasMaxLength(32);
+            entity.Property(a => a.GoogleSubject).HasMaxLength(128);
+            entity.Property(a => a.AppleSubject).HasMaxLength(128);
+            entity.Property(a => a.Reason).HasMaxLength(24).IsRequired();
+        });
+
         builder.Entity<Referral>(entity =>
         {
             entity.ToTable("referrals");
@@ -617,6 +658,10 @@ public sealed class GiftboxDbContext(DbContextOptions<GiftboxDbContext> options)
             entity.Property(r => r.Reason).HasConversion<string>().HasMaxLength(32);
             entity.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
             entity.Property(r => r.Note).HasMaxLength(Report.MaxNoteLength);
+            entity.Property(r => r.ContentSnapshot)
+                .HasMaxLength(Report.MaxSnapshotLength);
+            entity.Property(r => r.ResolutionNote)
+                .HasMaxLength(Report.MaxResolutionNoteLength);
 
             // One report per person per target, so the takedown threshold
             // counts people rather than taps.

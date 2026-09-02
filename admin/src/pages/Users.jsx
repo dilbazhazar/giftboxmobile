@@ -1,9 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../api.js'
 import { Empty, Pager, StatusBadge, fmtDate } from '../ui.jsx'
+import { useContextMenu } from '../components/context_menu.jsx'
+import BanModal from '../components/ban_modal.jsx'
+
+const FILTERS = [
+  [null, 'Tümü'],
+  ['banned', 'Yasaklı'],
+  ['deleted', 'Silinmiş'],
+]
 
 export default function Users() {
+  const navigate = useNavigate()
+  const menu = useContextMenu()
   const [q, setQ] = useState('')
+  const [filter, setFilter] = useState(null)
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -12,10 +24,10 @@ export default function Users() {
   const load = useCallback(() => {
     const params = new URLSearchParams({ page })
     if (q.trim()) params.set('q', q.trim())
+    if (filter) params.set('filter', filter)
     api('/users?' + params).then(setData).catch((e) => setError(e.message))
-  }, [q, page])
+  }, [q, filter, page])
 
-  // Yazarken sunucuyu dövmemek için ufak gecikme.
   useEffect(() => {
     const t = setTimeout(load, q ? 300 : 0)
     return () => clearTimeout(t)
@@ -31,12 +43,36 @@ export default function Users() {
     }
   }
 
+  function itemsFor(u) {
+    const items = [
+      { label: 'Detayı Aç', run: () => navigate('/users/' + u.id) },
+      { label: 'Mesajlarını Gör', run: () => navigate('/users/' + u.id + '?tab=messages') },
+      { label: 'Geçmişini Gör', run: () => navigate('/users/' + u.id + '?tab=history') },
+      '-',
+      { label: 'ID Kopyala', run: () => navigator.clipboard.writeText(u.id) },
+    ]
+    if (!u.isDeleted) {
+      items.push('-')
+      items.push(u.status === 'Banned'
+        ? { label: 'Yasağı Kaldır', run: () => unban(u) }
+        : { label: 'Yasakla…', danger: true, run: () => setBanTarget(u) })
+    }
+    return items
+  }
+
   return (
     <>
       <h2>Kullanıcılar</h2>
       <div className="toolbar">
         <input className="field" placeholder="Kullanıcı adı, isim veya e-posta ara"
           value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
+        {FILTERS.map(([key, label]) => (
+          <button key={label}
+            className={'tab' + (filter === key ? ' on' : '')}
+            onClick={() => { setFilter(key); setPage(1) }}>
+            {label}
+          </button>
+        ))}
       </div>
       {error && <p className="error-note">{error}</p>}
       <div className="card">
@@ -54,7 +90,9 @@ export default function Users() {
           </thead>
           <tbody>
             {data?.users.map((u) => (
-              <tr key={u.id}>
+              <tr key={u.id} className="row-link"
+                onClick={() => navigate('/users/' + u.id)}
+                onContextMenu={menu.open(itemsFor(u))}>
                 <td>
                   {u.avatar?.directUrl
                     ? <img className="avatar" src={u.avatar.directUrl} alt="" />
@@ -75,7 +113,7 @@ export default function Users() {
                 </td>
                 <td>{u.giftCoins}</td>
                 <td className="muted">{fmtDate(u.createdAt)}</td>
-                <td style={{ textAlign: 'right' }}>
+                <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
                   {!u.isDeleted && (u.status === 'Banned'
                     ? <button className="btn quiet small" onClick={() => unban(u)}>Yasağı Kaldır</button>
                     : <button className="btn danger small" onClick={() => setBanTarget(u)}>Yasakla</button>)}
@@ -93,45 +131,7 @@ export default function Users() {
           onDone={() => { setBanTarget(null); load() }}
           onError={setError} />
       )}
+      {menu.element}
     </>
-  )
-}
-
-function BanModal({ user, onClose, onDone, onError }) {
-  const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  async function ban() {
-    setBusy(true)
-    try {
-      await api('/users/' + user.id + '/ban', {
-        method: 'POST',
-        body: JSON.stringify({ reason: reason.trim() }),
-      })
-      onDone()
-    } catch (e) {
-      onError(e.message)
-      onClose()
-    }
-  }
-
-  return (
-    <div className="overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>@{user.username} yasaklansın mı?</h3>
-        <p className="sub">Hesap kapanır, tüm oturumları düşer.</p>
-        <textarea placeholder="Gerekçe (kullanıcıya iletilecek)"
-          value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />
-        <div className="mail-note">
-          ✉️ Gerekçeyi içeren bir e-posta {user.email ?? 'kayıtlı adresine'} gönderilecek.
-        </div>
-        <div className="row">
-          <button className="btn quiet" onClick={onClose}>Vazgeç</button>
-          <button className="btn danger" disabled={busy || !reason.trim()} onClick={ban}>
-            {busy ? 'Yasaklanıyor…' : 'Yasakla'}
-          </button>
-        </div>
-      </div>
-    </div>
   )
 }
