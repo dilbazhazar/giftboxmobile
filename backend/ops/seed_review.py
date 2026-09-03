@@ -114,6 +114,10 @@ MARKER = '01000000-0000-7000-8000-'
 # yerlerin sirasi degistiginde birbirlerinin uzerine yazmasinlar.
 PERSONA_OFFSET = 900
 
+# Kisilerin kullanici kimlikleri buradan taninir — hem tohumlamada, hem de
+# genel havuzdan disarida tutulurken.
+PERSONA_PREFIX = '01000000-0000-7000-8001-'
+
 
 def psql(sql):
     result = subprocess.run(
@@ -187,12 +191,16 @@ def main():
     # Kimin adina birakilacak: cinsiyeti belli, silinmemis hesaplar. Cinsiyet
     # onemli cunku haritadaki filtre ona gore calisiyor ve incelemeci filtreyi
     # deneyecek.
+    # Kisiler bu havuzun disinda: her biri yalnizca kendi fotografini kendi
+    # cumlesiyle biraksin. Havuza girselerdi ayni yuz, iki farkli fotografla
+    # iki kutunun sahibi gorunurdu.
     people = psql("""
         select "Id" || '|' || coalesce("Gender", 'Female')
         from users
         where "DeletedAt" is null and "Gender" is not null
+          and "Id"::text not like '%s%%'
         order by "CreatedAt"
-    """).splitlines()
+    """ % PERSONA_PREFIX).splitlines()
 
     if not people:
         sys.exit('cinsiyeti belli kullanici yok — once kullanici ek')
