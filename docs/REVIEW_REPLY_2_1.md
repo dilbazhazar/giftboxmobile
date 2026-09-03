@@ -220,41 +220,62 @@ support@dropgiftbox.com — https://dropgiftbox.com/en/support
 
 ## Ekran kaydı — çekim listesi
 
-Apple'ın istediği: **gerçek cihazda**, **güncel iOS**, **uygulamayı açarak
-başlayan** tek bir kayıt. Tek çekimde yapılabilir, 3–5 dakika sürer.
+Apple'ın istediği: **gerçek cihazda**, **güncel iOS'ta**, **uygulamayı
+açarak başlayan** tek bir kayıt. Tek çekimde yapılabilir, 4–6 dakika sürer.
 
-TestFlight'taki güncel build ile çek. Kaydı **hesabı olmayan** bir noktadan
-başlat — bu yüzden en temizi: kaydın başında yeni hesap aç, sonunda o hesabı
-sil. Böylece Apple'ın istediği kayıt/giriş **ve** silme akışları aynı kayda
-sığar ve kendi asıl hesabına dokunmamış olursun.
+### Çekimden önce
 
-Sıra:
+- **Doğru build**: telefondaki uygulama, incelemeye gönderilen TestFlight
+  build'i olsun. Eski bir build'i çekmek, düzelttiğimiz şeylerin olmadığı
+  bir uygulamayı göstermek olur.
+- **Rahatsız Etmeyin açık**: gelen bildirim balonları kaydın içine düşmesin.
+- **Konum izni verilmiş** ve telefon Konya'da olsun — harita 15 kutuyla dolu
+  görünür. Boş bir harita, Guideline 2.1'in ta kendisidir.
+- **Pil ve saat** görünür olacak, sorun değil; kırpma yapma.
+- Ekran kaydı düğmesi yoksa: Ayarlar → Denetim Merkezi → **Ekran Kaydı**'nı
+  ekle. Sonra sağ üstten aşağı kaydır → kayıt düğmesi → 3 saniye geri sayım.
 
-1. **Açılış** — Ana ekrandan uygulamaya dokun, açılış ekranını göster.
-2. **Kayıt** — "Apple ile Giriş Yap" → isim, kullanıcı adı, doğum tarihi
-   (18+), cinsiyet, onay kutusu → devam. Profil fotoğrafı seçmeyi de göster
-   (kalem simgesi).
-3. **Konum izni** — "İzin Ver" de; harita kutularla dolsun.
-4. **Harita** — Kutuları göster, birine dokun, detayını aç.
-5. **GiftBox bırak** — + düğmesi → fotoğraf seç/çek → açıklama → bırak.
-   Haritada belirdiğini göster.
-6. **Kullanıcı içeriği + moderasyon** *(Apple bunu özellikle istiyor)* —
-   bir GiftBox'ta veya profilde **Bildir** menüsünü aç, nedenleri göster;
+### Sıra — neden bu sırayla?
+
+Apple hem **kayıt olma** hem **hesap silme** akışını görmek istiyor. Aynı
+Apple ID ile ikinci bir hesap açılamadığı için ikisini tek çekime sığdırmanın
+tek yolu şu sıra: önce turu at, **sonra** hesabı sil, **hemen ardından**
+yeniden kaydol. Böylece kayıt hem silmeyi hem kaydolmayı içerir ve sen
+çekim biterken yine hesabı olan bir kullanıcı olursun.
+
+1. **Açılış** — Ana ekrandan uygulamaya dokun; açılıştan haritaya kadar
+   kesme yapma.
+2. **Harita** — Konya'daki kutuları göster, haritayı biraz gezdir, bir
+   kutuya dokun ve detayını aç (fotoğraf, bırakan kişi, kalan süre).
+3. **GiftBox bırak** — + düğmesi → fotoğraf seç veya çek → açıklama yaz →
+   bırak. Haritada belirdiğini göster.
+4. **Bildirme ve engelleme** *(Apple özellikle istiyor)* — bir GiftBox'ta
+   veya profilde **Bildir**'i aç, nedenler listesini göster, geri çık;
    sonra bir profilde **Engelle** seçeneğini göster.
-7. **Keşfet** — sekmeye geç, bir kart çevir (GiftCoin harcandığını göster).
-8. **Premium** *(Apple bunu özellikle istiyor)* — Ayarlar → Premium.
-   Ekranda **üç planın adı, süresi ve fiyatı** ile **Kullanım Koşulları** ve
-   **Gizlilik Politikası** bağlantıları net görünsün; yavaşça kaydır ki
-   okunabilsin. Satın alma sayfasını (Apple ödeme sayfası) aç, sonra iptal
-   etmen yeterli — tamamlamak şart değil.
-9. **GiftCoin** — Ayarlar → GiftCoin, dört paketi ve fiyatlarını göster.
-10. **Hesap silme** *(Apple bunu özellikle istiyor)* — Ayarlar → Profilim →
-    Hesabı Sil → doğrulama adımı → hesabın silinip giriş ekranına döndüğünü
-    göster.
+5. **Keşfet** — sekmeye geç, bir kart çevir; GiftCoin harcandığını göster.
+6. **Mesajlar** — sekmeyi aç, bir sohbete gir, üstteki ⋯ menüsünde
+   engelleme seçeneğini göster.
+7. **Premium** *(Apple özellikle istiyor)* — Ayarlar → Premium. **Üç planın
+   adı, süresi ve fiyatı** ile **Kullanım Koşulları** ve **Gizlilik
+   Politikası** bağlantıları ekranda net okunacak şekilde yavaşça kaydır.
+   Bir plana dokunup Apple ödeme sayfasının açıldığını göster, sonra iptal
+   et — satın almayı tamamlaman gerekmiyor.
+8. **GiftCoin** — Ayarlar → GiftCoin; dört paketi ve fiyatlarını göster.
+9. **Hesap silme** *(Apple özellikle istiyor)* — Ayarlar → Profilim →
+   **Hesabı Sil** → kimlik doğrulama adımı → hesabın silindiğini ve giriş
+   ekranına döndüğünü göster.
+10. **Kayıt olma** *(Apple özellikle istiyor)* — Aynı kayıtta devam:
+    "Apple ile Giriş Yap" → isim, kullanıcı adı, doğum tarihi (18 yaş
+    üstü), cinsiyet, onay kutusu; profil fotoğrafı seçmeyi de göster
+    (kalem simgesi) → devam → haritanın açıldığını göster. Kaydı burada
+    bitir.
 
-Kaydı Resolution Center'daki cevaba **ek dosya olarak** yükle. Dosya çok
-büyükse listelenmemiş (unlisted) bir YouTube bağlantısı da kabul ediliyor;
-bağlantıyı cevabın 1. maddesine yaz.
+### Gönderme
+
+Kaydı **Resolution Center'daki cevaba ek dosya olarak** yükle. Dosya çok
+büyükse önce telefonda paylaş → boyutu küçült, yine olmazsa listelenmemiş
+(unlisted) bir YouTube bağlantısı da kabul ediliyor; bağlantıyı cevabın
+1. maddesine yaz.
 
 ---
 
