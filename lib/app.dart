@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/routing/app_router.dart';
+import 'core/routing/app_routes.dart';
 import 'core/routing/deep_links.dart';
 import 'features/messages/data/chat_realtime.dart';
 import 'core/settings/settings_controller.dart';
@@ -31,7 +32,8 @@ class GiftboxApp extends ConsumerWidget {
     // A tapped notification has somewhere to go only once a router exists,
     // and a push can land before any screen has been built — so the way there
     // is handed over rather than looked up.
-    ref.watch(pushServiceProvider).navigate = router.push;
+    ref.watch(pushServiceProvider).navigate = (route) =>
+        AppRoutes.isShellTab(route) ? router.go(route) : router.push(route);
 
     // The QR on somebody's profile encodes a link, and a link nothing listens
     // for is a picture of a link. Started here for the same reason as the

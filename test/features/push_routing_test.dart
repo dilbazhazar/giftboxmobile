@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:giftbox/core/routing/app_routes.dart';
 import 'package:giftbox/features/notifications/data/push_service.dart';
 import 'package:giftbox/features/notifications/domain/app_notification.dart';
 
@@ -9,12 +10,17 @@ import 'package:giftbox/features/notifications/domain/app_notification.dart';
 /// notification that opens the wrong screen, which is the kind of fault nobody
 /// reports and everybody notices.
 void main() {
-  String? routeFor(String type, {String? actorId, String? targetId}) =>
+  String? routeFor(
+    String type, {
+    String? actorId,
+    String? targetId,
+    String? selfId,
+  }) =>
       PushService.routeFor({
         'type': type,
         if (actorId != null) 'actorId': actorId,
         if (targetId != null) 'targetId': targetId,
-      });
+      }, selfId: selfId);
 
   test('a friend request opens the tab that answers it', () {
     // Not the friends list. That is the people who already said yes, and
@@ -34,8 +40,51 @@ void main() {
     expect(routeFor('GIFTBOXOPENED', targetId: 'g4'), '/giftbox/g4');
   });
 
-  test('a like opens your own profile, where the post is', () {
-    expect(routeFor('POSTLIKED', targetId: 'p2'), '/profile');
+  test('a like opens the post that was liked', () {
+    // It used to open /profile — a tab, and the route is pushed. Pushing a
+    // shell branch on top of the shell left the bottom tabs dead until the
+    // app was restarted, so the tap both failed to show the post and broke
+    // navigation on the way.
+    expect(routeFor('POSTLIKED', targetId: 'p2', selfId: 'me'), '/posts/me/p2');
+  });
+
+  test('a like with nobody signed in still opens the list', () {
+    expect(routeFor('POSTLIKED', targetId: 'p2'), '/notifications');
+  });
+
+  group('a tab is switched to, never stacked', () {
+    // The rule behind the bug above. Pushing a branch of the shell puts a
+    // second shell over the first and the tab bar underneath stops
+    // responding — which reads as the whole app freezing, not as a bad
+    // route. Every kind is listed here on purpose: the next one added is
+    // meant to trip this if it points at a tab and nobody noticed.
+    test('every notification route is classified correctly', () {
+      final byKind = <String, String?>{
+        'FRIENDREQUEST': routeFor('FRIENDREQUEST', actorId: 'u1'),
+        'MESSAGEREQUEST': routeFor('MESSAGEREQUEST', actorId: 'u1'),
+        'FRIENDACCEPTED': routeFor('FRIENDACCEPTED', actorId: 'u9'),
+        'GIFTBOXOPENED': routeFor('GIFTBOXOPENED', targetId: 'g4'),
+        'POSTLIKED': routeFor('POSTLIKED', targetId: 'p2', selfId: 'me'),
+        'REFERRALJOINED': routeFor('REFERRALJOINED'),
+        'MESSAGE': routeFor('MESSAGE', actorId: 'u1'),
+      };
+
+      // The two that legitimately point at the inbox tab, and nothing else.
+      final tabs = byKind.entries
+          .where((e) => AppRoutes.isShellTab(e.value!))
+          .map((e) => e.key)
+          .toSet();
+      expect(tabs, {'MESSAGEREQUEST', 'MESSAGE'});
+    });
+
+    test('the shell branches are the ones the router actually declares', () {
+      expect(AppRoutes.isShellTab(AppRoutes.messages), isTrue);
+      expect(AppRoutes.isShellTab(AppRoutes.profile), isTrue);
+      expect(AppRoutes.isShellTab(AppRoutes.map), isTrue);
+      expect(AppRoutes.isShellTab(AppRoutes.discover), isTrue);
+      expect(AppRoutes.isShellTab('/posts/me/p2'), isFalse);
+      expect(AppRoutes.isShellTab(AppRoutes.notifications), isFalse);
+    });
   });
 
   group('a message', () {

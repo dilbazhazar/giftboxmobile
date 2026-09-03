@@ -15,6 +15,19 @@ abstract final class AppRoutes {
   static const messages = '/messages';
   static const profile = '/profile';
 
+  /// The four branches of the shell.
+  static const shellTabs = {map, discover, messages, profile};
+
+  /// Whether a route is a tab rather than a screen to stack.
+  ///
+  /// A branch of the bottom-navigation shell has to be switched to with
+  /// `go`, never `push`: pushing one puts a second shell on top of the first
+  /// and the tab bar underneath stops responding, which reads as the whole
+  /// app freezing. Anything arriving from outside — a tapped notification, a
+  /// scanned link — has only a string to work with, so the decision lives
+  /// here where every such caller can ask.
+  static bool isShellTab(String route) => shellTabs.contains(route);
+
   // Full-screen routes pushed above the shell.
   static const createGiftbox = '/create';
   static const friends = '/friends';

@@ -133,7 +133,10 @@ class PushService {
   static const _apnsInterval = Duration(milliseconds: 500);
 
   void _openFrom(RemoteMessage message) {
-    final route = routeFor(message.data);
+    final route = routeFor(
+      message.data,
+      selfId: _ref.read(currentUserProvider)?.id,
+    );
     if (route != null) navigate?.call(route);
   }
 
@@ -141,8 +144,11 @@ class PushService {
   ///
   /// Built from the type and the ids that travel beside the banner text, so a
   /// tap lands on the thing it is about rather than on a generic list.
+  /// <param name="selfId">The reader's own id. A liked post is theirs, and
+  /// its route needs the author — without it the banner can only land on the
+  /// list.</param>
   @visibleForTesting
-  static String? routeFor(Map<String, dynamic> data) {
+  static String? routeFor(Map<String, dynamic> data, {String? selfId}) {
     final type = data['type'] as String?;
     final actorId = data['actorId'] as String?;
     final targetId = data['targetId'] as String?;
@@ -165,8 +171,12 @@ class PushService {
         has(actorId) ? AppRoutes.person(actorId!) : AppRoutes.notifications,
       NotificationKind.giftboxOpened =>
         has(targetId) ? AppRoutes.giftbox(targetId!) : AppRoutes.notifications,
-      // The liked post is the reader's own, so their profile is where it is.
-      NotificationKind.postLiked => AppRoutes.profile,
+      // The liked post is the reader's own, so they are its author. Never
+      // the profile tab: this route is pushed, and pushing a shell branch
+      // over the shell leaves the bottom tabs dead.
+      NotificationKind.postLiked => has(targetId) && has(selfId)
+          ? AppRoutes.post(selfId!, targetId!)
+          : AppRoutes.notifications,
       // The slot that just filled, with the newcomer standing in it.
       NotificationKind.referralJoined => AppRoutes.referral,
       NotificationKind.unknown => AppRoutes.notifications,

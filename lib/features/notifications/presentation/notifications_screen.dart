@@ -9,6 +9,7 @@ import '../../../core/widgets/app_refresh.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../friends/data/friendship_repository.dart';
 import '../../messages/presentation/messages_screen.dart';
 import '../data/notification_controller.dart';
@@ -80,11 +81,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         final actor = notification.actor;
         if (actor != null) context.push(AppRoutes.person(actor.id));
       case NotificationKind.postLiked:
-        final me = notification.targetId;
-        final author = notification.actor;
-        // The post is the reader's own, so the wall to open is theirs.
-        if (me != null && author != null) {
-          context.push(AppRoutes.profile);
+        // The post that was liked, opened directly. This used to push the
+        // profile tab, which did two wrong things at once: it left the reader
+        // to find the post themselves, and pushing a shell branch on top of
+        // the shell left the bottom tabs dead until the app was restarted.
+        final postId = notification.targetId;
+        final me = ref.read(currentUserProvider)?.id;
+        if (postId != null && me != null) {
+          // The liked post is the reader's own — they are the author.
+          context.push(AppRoutes.post(me, postId));
         }
       case NotificationKind.giftboxOpened:
         final id = notification.targetId;
