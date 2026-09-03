@@ -277,6 +277,10 @@ public sealed class UserService(
         user.AvatarUrl = null;
         user.AvatarMediaId = null;
         user.Bio = null;
+        // The claim on the receipt is released below; the flag it granted has
+        // to go with it, or the row keeps saying premium about an account
+        // that no longer holds a subscription.
+        user.IsPremium = false;
 
         int giftboxCount = 0;
         int postCount = 0;

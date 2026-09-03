@@ -269,13 +269,31 @@ public sealed class PurchaseService(
         var me = await users.FindByIdAsync(userId, ct)
             ?? throw AppException.Unauthorized(ErrorCodes.Unauthorized);
 
+        // Who paid, according to Apple's own copy of the stamp the app puts on
+        // every purchase. This is the question that matters, and it is not the
+        // same question as "whose Apple ID is signed into this phone": one
+        // person may hold several Giftbox accounts behind one Apple ID, and
+        // restoring on the second must not hand it what the first bought.
+        //
+        // Unless the buyer is gone. Then there is nobody left to take it from,
+        // and refusing would mean somebody who deleted their account and
+        // signed up again has paid for something they can never have.
+        var buyer = ReadGuid(info, "appAccountToken");
+        if (buyer is not null && buyer.Value != userId)
+        {
+            var payer = await users.FindByIdAsync(buyer.Value, ct);
+            if (payer is not null && payer.DeletedAt is null)
+            {
+                throw AppException.Conflict(ErrorCodes.PurchaseOwnedElsewhere);
+            }
+        }
+
         var sub = await subscriptions.FindByOriginalTransactionIdAsync(originalId, ct);
 
         if (sub is not null && sub.UserId != userId)
         {
-            // The same Apple ID restored onto a different Giftbox account.
-            // First claim wins; sharing one receipt across accounts is the
-            // thing the rule exists to stop.
+            // Second line, and the only one for receipts old enough to carry
+            // no stamp: whoever claimed it first keeps it while they exist.
             throw AppException.Conflict(ErrorCodes.PurchaseOwnedElsewhere);
         }
 
