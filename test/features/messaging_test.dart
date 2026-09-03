@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:giftbox/core/mock/mock_data.dart';
+import 'package:giftbox/features/friends/data/friendship_repository.dart';
 import 'package:giftbox/features/messages/data/chat_repository.dart';
 import 'package:giftbox/features/messages/domain/chat_models.dart';
 import 'package:giftbox/features/messages/domain/message_policy.dart';
@@ -50,14 +51,19 @@ void main() {
     /// the fake works.
     late ProviderContainer container;
     late MockChatRepository repository;
+    late _RecordingFriendshipRepository friendship;
 
     setUp(() {
       repository = MockChatRepository();
+      friendship = _RecordingFriendshipRepository();
       // The controller and the message threads have to share one repository,
       // or clearing a thread in one would leave the other reading a different
       // conversation entirely.
       container = ProviderContainer(
-        overrides: [chatRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          chatRepositoryProvider.overrideWithValue(repository),
+          friendshipRepositoryProvider.overrideWithValue(friendship),
+        ],
       );
     });
 
@@ -121,13 +127,38 @@ void main() {
       expect(controller.state.any((c) => c.id == request.id), isFalse);
     });
 
-    test('blocking removes the thread from view', () async {
+    test('blocking reaches the server, not just the list', () async {
       final controller = await loaded();
       final request = controller.state.firstWhere((c) => c.isRequest);
 
-      await controller.block(request.id);
+      await controller.block(request.id, request.peer.id);
 
+      // The row leaving the inbox is the easy half, and for a while it was
+      // the only half: block posted nothing and the person came back on the
+      // next refresh. The screen looked identical either way, which is what
+      // made it survive.
       expect(controller.state.any((c) => c.id == request.id), isFalse);
+      expect(
+        friendship.blockedUserIds,
+        [request.peer.id],
+        reason: 'the block belongs to the person, and must be sent',
+      );
+    });
+
+    test('a refused block puts the thread back', () async {
+      friendship.failNextBlock = true;
+      final controller = await loaded();
+      final request = controller.state.firstWhere((c) => c.isRequest);
+
+      await expectLater(
+        controller.block(request.id, request.peer.id),
+        throwsA(isA<Exception>()),
+      );
+
+      // Removing the row optimistically is fine; keeping it removed when the
+      // server refused would tell somebody they are protected when they are
+      // not.
+      expect(controller.state.any((c) => c.id == request.id), isTrue);
     });
 
     test('accepting one request leaves the others alone', () async {
@@ -176,3 +207,20 @@ void main() {
 
 /// Hands a test a real [Ref] to build controllers with.
 final _refProbeProvider = Provider<Ref>((ref) => ref);
+
+/// Remembers who was blocked, so a test can tell a sent block from a
+/// screen that merely looks blocked.
+class _RecordingFriendshipRepository extends MockFriendshipRepository {
+  final List<String> blockedUserIds = <String>[];
+  bool failNextBlock = false;
+
+  @override
+  Future<void> block(String userId) async {
+    if (failNextBlock) {
+      failNextBlock = false;
+      throw Exception('server refused');
+    }
+    blockedUserIds.add(userId);
+    await super.block(userId);
+  }
+}

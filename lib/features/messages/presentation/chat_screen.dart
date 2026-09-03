@@ -259,7 +259,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
     if (!confirmed || !mounted) return;
 
-    await ref.read(conversationsProvider.notifier).block(conversation.id);
+    await ref
+        .read(conversationsProvider.notifier)
+        .block(conversation.id, peer.id);
     if (!mounted) return;
     AppFeedback.success(context, l10n.userBlockedFeedback);
     if (Navigator.of(context).canPop()) Navigator.of(context).pop();

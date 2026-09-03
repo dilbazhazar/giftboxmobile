@@ -382,7 +382,9 @@ class _RequestCard extends ConsumerWidget {
         destructive: true,
       );
       if (!confirmed || !context.mounted) return;
-      await ref.read(conversationsProvider.notifier).block(request.id);
+      await ref
+          .read(conversationsProvider.notifier)
+          .block(request.id, request.peer.id);
       if (!context.mounted) return;
       AppFeedback.success(context, l10n.userBlockedFeedback);
       return;

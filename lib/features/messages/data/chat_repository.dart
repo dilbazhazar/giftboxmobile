@@ -5,6 +5,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/mock/mock_data.dart';
 import '../../../core/networking/dio_client.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../friends/data/friendship_repository.dart';
 import '../domain/chat_models.dart';
 import '../domain/message_policy.dart';
 
@@ -443,10 +444,33 @@ class ConversationsController extends StateNotifier<List<Conversation>> {
     }
   }
 
-  /// Blocking also removes the thread from view.
-  Future<void> block(String conversationId) async {
+  /// Blocks the person on the other side, and takes the thread with them.
+  ///
+  /// The block itself belongs to the person, not to the conversation — the
+  /// server knows nothing about blocking a thread — so this posts to the same
+  /// endpoint a profile does. It used to do neither: it dropped the row from
+  /// this list and stopped, which looked exactly like a block until the next
+  /// refresh brought the person back. A moderation control that only edits
+  /// the screen is worse than none, because the person believes they are
+  /// protected.
+  Future<void> block(String conversationId, String peerUserId) async {
+    final previous = state;
     state = state.where((c) => c.id != conversationId).toList();
     _forget(conversationId);
+
+    try {
+      await _ref.read(friendshipRepositoryProvider).block(peerUserId);
+    } catch (_) {
+      if (mounted) state = previous;
+      rethrow;
+    }
+
+    // The block changes what every other screen should show about this
+    // person — their profile, the friend list, any pending request — and
+    // those are all read from providers that have already cached an answer
+    // from before it.
+    _ref.invalidate(friendsProvider);
+    _ref.invalidate(friendRequestsProvider);
   }
 
   /// Empties a thread for this user and forgets what was in it.
