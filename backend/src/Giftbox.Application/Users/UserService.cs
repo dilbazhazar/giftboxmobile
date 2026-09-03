@@ -16,6 +16,7 @@ public sealed class UserService(
     IFriendshipRepository friendships,
     IGiftboxRepository giftboxes,
     IPostRepository posts,
+    ISubscriptionRepository subscriptions,
     IIdentityArchive identityArchive,
     IUnitOfWork unitOfWork,
     ILogger<UserService> logger)
@@ -279,6 +280,7 @@ public sealed class UserService(
 
         int giftboxCount = 0;
         int postCount = 0;
+        int released = 0;
 
         // All of it or none of it. Revoking sessions and taking content down
         // both write the moment they run, so without this a failure at the
@@ -297,13 +299,24 @@ public sealed class UserService(
             // presses the button.
             giftboxCount = await giftboxes.RemoveByCreatorAsync(userId, ct);
             postCount = await posts.RemoveByAuthorAsync(userId, ct);
+
+            // The claim on any receipt goes with the account. The
+            // subscription itself lives at Apple and keeps renewing whatever
+            // we do here; this row only records who claimed it, and a row
+            // left pointing at a deleted user makes every future restore of
+            // that Apple ID fail with PURCHASE_OWNED_ELSEWHERE. Somebody who
+            // deletes an account and signs up again has paid for something
+            // they could otherwise never get back.
+            released = await subscriptions.ReleaseForUserAsync(userId, ct);
         }, ct);
 
         logger.LogInformation(
-            "Account {UserId} deleted; took down {Giftboxes} Giftboxes and {Posts} Posts",
+            "Account {UserId} deleted; took down {Giftboxes} Giftboxes and "
+            + "{Posts} Posts, released {Receipts} store receipts",
             userId,
             giftboxCount,
-            postCount);
+            postCount,
+            released);
     }
 
     private static UserIdentityArchive SnapshotOf(

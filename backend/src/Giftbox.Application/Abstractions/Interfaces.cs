@@ -123,6 +123,20 @@ public interface ISubscriptionRepository
     Task AddAsync(Subscription subscription, CancellationToken ct);
 
     /// <summary>
+    /// Releases an account's claim on its receipts, so the same Apple ID can
+    /// restore onto a new account.
+    /// </summary>
+    /// <remarks>
+    /// Called when an account is deleted. The subscription itself lives at
+    /// Apple and keeps renewing whatever we do; this row is only our record
+    /// of who claimed it. Leaving it behind pointed at a deleted user makes
+    /// the next restore fail with PURCHASE_OWNED_ELSEWHERE forever — somebody
+    /// who deletes an account and signs up again has paid for something they
+    /// can never get back.
+    /// </remarks>
+    Task<int> ReleaseForUserAsync(Guid userId, CancellationToken ct);
+
+    /// <summary>
     /// People still flagged premium whose every subscription has been over
     /// for longer than the grace period. The worker's read.
     /// </summary>

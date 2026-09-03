@@ -23,6 +23,10 @@ public sealed class SubscriptionRepository(GiftboxDbContext db)
     public Task AddAsync(Subscription subscription, CancellationToken ct) =>
         db.Subscriptions.AddAsync(subscription, ct).AsTask();
 
+    /// <inheritdoc />
+    public Task<int> ReleaseForUserAsync(Guid userId, CancellationToken ct) =>
+        db.Subscriptions.Where(s => s.UserId == userId).ExecuteDeleteAsync(ct);
+
     public async Task<IReadOnlyList<User>> ExpiredPremiumAsync(
         DateTimeOffset expiredBefore,
         CancellationToken ct) =>
