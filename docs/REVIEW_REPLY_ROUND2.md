@@ -90,6 +90,98 @@ CONTACT: support@dropgiftbox.com
 
 ---
 
+## App Review Information → Notes alanına yapıştırılacak metin
+
+Resolution Center'daki cevap **bu ret'e** cevaptır; Notes ise **kalıcı
+brief** — sonraki her gönderimde incelemecinin okuyacağı metin, o yüzden
+"düzelttik" değil "böyle çalışıyor" diliyle yazılmış. 3859 karakter (CRLF ile
+3934, sınır 4000).
+
+Bu turun iki yeni gerçeği burada da duruyor: ATT'nin açılışta sorulduğu ve
+uygulamanın neden flört uygulaması olmadığı. İkisi de gelecekteki bir
+incelemecinin ilk aklına gelecek sorular.
+
+```
+GiftBox: someone leaves a photograph - a "Giftbox" - where they stand. It
+lasts 24 hours and anyone who comes within 1 km can open it. The unit of the
+product is a place and a photograph.
+
+ACCESS
+No demo account is needed: Sign in with Apple creates one in about thirty
+seconds, and Private Relay works. Registration asks for a display name,
+username, date of birth (18+), gender and consent; phone and referral code
+are optional.
+
+PLEASE ALLOW LOCATION
+The content is location-based, so a denied prompt makes the map look empty.
+We keep live Giftboxes seeded around Apple Park, Infinite Loop, Cupertino,
+Sunnyvale and San Jose; opening one requires being within 1 km. If denied,
+the map falls back to Istanbul, which also has content, and Discover has
+content wherever you are.
+
+APP TRACKING TRANSPARENCY
+The ATT prompt is the first step of the launch sequence, before our own
+dialogs and before the Mobile Ads SDK is initialised, so it comes before
+anything that could track. It appears on the map screen a moment after the
+location prompt.
+
+THIS IS NOT A DATING APP
+No matching, no mutual likes, no swiping through profiles, no compatibility
+or preference settings, no partner search, no browsing people by attribute.
+Discover deals Giftboxes - photographs left in other cities - not people.
+Nothing sorts or narrows content by who posted it: the gender filters on the
+map and in Discover were removed, along with the creator-gender parameter in
+the client. The gender question at registration remains only for safety
+reporting. Messaging exists so somebody who opened your Giftbox can say
+something about it, as a comment does on a photo-sharing app.
+
+WHERE THINGS ARE
+Tabs: Map (its + drops a Giftbox), Discover, Messages, Profile -> Settings.
+Reporting (ten reasons) and blocking are on every Giftbox, post, profile,
+Discover card, message request and conversation. Account deletion: Settings
+-> My Profile, which re-verifies identity with the provider before erasing.
+
+AGE AND MODERATION
+18+, enforced on the server and not only in the interface. Content is
+user-generated and moderated, with automatic takedown at three independent
+reports and review within 24 hours.
+
+IN-APP PURCHASES
+Premium is an auto-renewing subscription in weekly, monthly and yearly
+lengths, unlocking a wider reach in Discover, double daily rewards, visitor
+lists, unlimited messaging and a badge. Profile -> Settings -> Premium, or
+the crown on the map: that screen shows each plan's title, length and price
+with the Terms of Use and Privacy Policy links, Restore Purchases and the
+auto-renewal disclosure. Manage or cancel at Settings -> My Plan.
+GiftCoins are consumable packs that open distant Giftboxes, also earned free
+through daily rewards, referrals and the rewarded video. Profile -> Settings
+-> GiftCoins, or the coin balance on the map.
+All products are submitted with this version; every receipt is verified on
+our server.
+
+ADVERTISING
+No banners and no interstitials - one rewarded video the person starts
+themselves, at most five times a day. Refusing ATT still plays it and still
+pays the reward, chosen without knowing anything about the viewer.
+
+THIRD-PARTY MATERIAL
+The people in our screenshots and seeded demo Giftboxes are not real: every
+human figure is an AI-generated image made for GiftBox, none depicts or was
+made from a real person, and we hold full commercial rights. Map data comes
+from the licensed Google Maps SDK; nothing else third-party is included.
+
+EXTERNAL SERVICES
+Apple (Sign in with Apple, StoreKit - the only payment path), Google (Sign-In,
+Maps SDK, Mobile Ads with UMP consent, Firebase Cloud Messaging), our own API
+and database at backend-cti.dropgiftbox.com, Cloudflare, and our own SMTP
+server for transactional mail. No AI service runs in the app. The app behaves
+identically in every region.
+
+CONTACT: support@dropgiftbox.com
+```
+
+---
+
 ## Ekran kaydı — bu tur ne göstermeli
 
 Apple bu sefer çok net: **temiz kurulumdan** (ya da izleme izinleri
