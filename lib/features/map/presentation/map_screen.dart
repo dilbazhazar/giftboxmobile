@@ -20,7 +20,6 @@ import '../../../core/widgets/responsive.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../giftbox/data/giftbox_repository.dart';
 import '../../giftbox/domain/giftbox.dart';
-import 'gender_filter.dart';
 import '../data/map_styles.dart';
 import '../data/marker_icon_factory.dart';
 import '../domain/marker_cluster.dart';
@@ -703,12 +702,6 @@ class _TopBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   PremiumMapEntry(isPremium: isPremium, onTap: onPremium),
-                  const SizedBox(height: AppSpacing.sm),
-                  // Directly under the entry, centred with it. It narrows what
-                  // the map is showing, so it belongs with the map's own title
-                  // rather than in a menu two taps away — a filter people
-                  // cannot see is a filter they leave on.
-                  const GenderFilter(),
                 ],
               ),
             ),

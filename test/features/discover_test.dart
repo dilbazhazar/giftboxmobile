@@ -26,14 +26,6 @@ String _code(String path) => const LineSplitter()
 /// Who the map shows, and what the far half of it costs.
 void main() {
   group('the answer an account gives once', () {
-    test('the filter never offers somebody their own side', () {
-      // Two buttons, and the second is always the other half. "Only people
-      // like me" is a filter for avoiding somebody rather than for finding
-      // anybody, and the map is for finding.
-      expect(Gender.female.opposite, Gender.male);
-      expect(Gender.male.opposite, Gender.female);
-    });
-
     testWidgets('nothing is preselected', (tester) async {
       Gender? chosen;
 
@@ -280,25 +272,41 @@ void main() {
     });
   });
 
-  group('changing the filter', () {
-    test('does not disturb the card already on screen', () {
-      // It used to empty the deck and jump to the top, taking away a
-      // photograph somebody had just paid fifteen coins for because they
-      // touched a filter. The filter is about the next card.
-      final screen = _code(
-        'lib/features/discover/presentation/discover_screen.dart',
+  group('the gender filter is gone', () {
+    // App Review classified this as a dating app under Guideline 4.3(b), and
+    // the loudest reason was a control that sorted a city's photographs by
+    // who left them. A photo-sharing app has no such question to ask. These
+    // are here because the cheapest way to earn that rejection again is for
+    // somebody to reintroduce it without knowing what it cost.
+
+    test('no screen filters what it shows by the poster', () {
+      final offenders = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .where((f) {
+            final code = f.readAsStringSync();
+            return code.contains('GenderFilterProvider') ||
+                code.contains('creatorGender:');
+          })
+          .map((f) => f.path.split(Platform.pathSeparator).last)
+          .toSet();
+
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'the map and Discover must not narrow by the creator',
       );
-      expect(screen, contains('_cards.take(_index + 1).toList()'));
-      // The pager is never sent anywhere by a filter change. It is still
-      // jumped to the top when the run restarts, which is a different thing.
-      final filter = screen.substring(
-        screen.indexOf('void _setFilter('),
-        screen.indexOf('@override', screen.indexOf('void _setFilter(')),
+    });
+
+    test('the filter widget itself is not in the tree any more', () {
+      expect(
+        File('lib/features/map/presentation/gender_filter.dart').existsSync(),
+        isFalse,
       );
       expect(
-        filter,
-        isNot(contains('_pager')),
-        reason: 'the filter must not move the card somebody is looking at',
+        _code('lib/features/discover/presentation/discover_screen.dart'),
+        isNot(contains('onFilter')),
       );
     });
   });

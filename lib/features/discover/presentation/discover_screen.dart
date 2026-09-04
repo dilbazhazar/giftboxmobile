@@ -16,8 +16,6 @@ import '../../../core/widgets/app_image.dart';
 import '../../../core/widgets/giftcoin.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../auth/domain/gender.dart';
-import '../../auth/presentation/auth_controller.dart';
 import '../../friends/data/friendship_repository.dart';
 import '../../friends/domain/friend_models.dart';
 import '../../giftbox/domain/giftbox.dart';
@@ -165,7 +163,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           .deck(
             latitude: location.latitude,
             longitude: location.longitude,
-            creatorGender: ref.read(discoverGenderFilterProvider),
           );
       if (mounted) _seed(deck);
     } catch (_) {
@@ -264,31 +261,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     if (index >= _cards.length - 3) _refill();
   }
 
-  /// Changes what gets dealt from here on, and nothing that is already dealt.
-  ///
-  /// It used to empty the deck and jump to the top, which took the photograph
-  /// somebody was looking at off the screen — a Giftbox they had just paid
-  /// fifteen coins for, removed because they touched a filter. The filter is
-  /// about the next card, not this one.
-  ///
-  /// So the card on screen and everything behind it stay exactly where they
-  /// are, and only the cards nobody has reached yet are thrown away and
-  /// re-dealt under the new rule.
-  void _setFilter(Gender? value) {
-    if (value == ref.read(discoverGenderFilterProvider)) return;
-    AppHaptics.selection();
-    setState(() {
-      _cards = _started
-          ? _cards.take(_index + 1).toList()
-          // Before the first swipe there is nothing on screen to protect.
-          : <DiscoverCard>[];
-      _outOfCoins = false;
-      _drained = false;
-      _failed.clear();
-    });
-    ref.read(discoverGenderFilterProvider.notifier).state = value;
-  }
-
   @override
   Widget build(BuildContext context) {
     final deck = ref.watch(discoverDeckProvider);
@@ -372,9 +344,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             _TopBar(
               onPhoto: onPhoto,
               balance: _balance,
-              selected: ref.watch(discoverGenderFilterProvider),
-              mine: ref.watch(currentUserProvider)?.gender,
-              onFilter: _setFilter,
               onBuy: () => context.push(AppRoutes.buyGiftCoins),
             ),
 
@@ -561,14 +530,11 @@ class _Intro extends StatelessWidget {
   }
 }
 
-/// The filter on the left, the balance on the right.
+/// The balance and the way to add to it.
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.onPhoto,
     required this.balance,
-    required this.selected,
-    required this.mine,
-    required this.onFilter,
     required this.onBuy,
   });
 
@@ -581,23 +547,16 @@ class _TopBar extends StatelessWidget {
   final bool onPhoto;
 
   final int balance;
-  final Gender? selected;
-  final Gender? mine;
-  final ValueChanged<Gender?> onFilter;
   final VoidCallback onBuy;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
-    final other = mine?.opposite;
 
     final tray = onPhoto
         ? Colors.black.withValues(alpha: 0.5)
         : palette.surface2;
-    final edge = onPhoto
-        ? Colors.white.withValues(alpha: 0.12)
-        : palette.border;
     final accent = _accentOn(context, photo: onPhoto);
 
     return SafeArea(
@@ -610,39 +569,10 @@ class _TopBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (other == null)
-              const SizedBox.shrink()
-            else
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  color: tray,
-                  border: Border.all(color: edge),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _Chip(
-                      onPhoto: onPhoto,
-                      label: l10n.filterAll,
-                      selected: selected == null,
-                      onTap: () => onFilter(null),
-                    ),
-                    _Chip(
-                      onPhoto: onPhoto,
-                      label: other == Gender.female
-                          ? l10n.genderFemale
-                          : l10n.genderMale,
-                      icon: other == Gender.female
-                          ? Icons.female_rounded
-                          : Icons.male_rounded,
-                      selected: selected == other,
-                      onTap: () => onFilter(other),
-                    ),
-                  ],
-                ),
-              ),
+            // Nothing on this side any more. Discover used to open with a
+            // filter for the other gender, which is a dating control on a
+            // photo-sharing app and is most of what earned Guideline 4.3(b).
+            const SizedBox.shrink(),
 
             // The balance and the way to add to it, in one frame. Separating
             // them would leave somebody who has just watched their coins run
@@ -699,64 +629,6 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.onPhoto,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-  });
-
-  final bool onPhoto;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final accent = _accentOn(context, photo: onPhoto);
-    final quiet = onPhoto ? Colors.white70 : palette.mutedText;
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            color: selected ? accent : Colors.transparent,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 13, color: selected ? Colors.white : quiet),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? Colors.white : quiet,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One Giftbox, filling the screen.
 class _Card extends ConsumerWidget {
   const _Card({
     required this.card,

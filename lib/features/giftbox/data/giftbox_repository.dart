@@ -12,8 +12,6 @@ import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../media/data/media_service.dart';
 import '../../media/domain/media.dart';
-import '../../auth/domain/gender.dart';
-import '../../map/presentation/gender_filter.dart';
 import '../domain/giftbox.dart';
 
 /// Access radius in metres. Displayed by the client for context only — the
@@ -70,7 +68,6 @@ abstract interface class GiftboxRepository {
   Future<List<Giftbox>> nearby({
     required double latitude,
     required double longitude,
-    Gender? creatorGender,
   });
   Future<Giftbox> byId(String id);
 
@@ -118,7 +115,6 @@ class MockGiftboxRepository implements GiftboxRepository {
   Future<List<Giftbox>> nearby({
     required double latitude,
     required double longitude,
-    Gender? creatorGender,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 350));
     _seeded ??= [
@@ -233,7 +229,6 @@ class ApiGiftboxRepository implements GiftboxRepository {
   Future<List<Giftbox>> nearby({
     required double latitude,
     required double longitude,
-    Gender? creatorGender,
   }) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
@@ -245,7 +240,6 @@ class ApiGiftboxRepository implements GiftboxRepository {
           // server tells an unreadable filter apart from an absent one and
           // refuses the first, which is what keeps a typo from quietly
           // handing back the whole map to somebody who asked for half of it.
-          if (creatorGender != null) 'gender': creatorGender.wireValue,
         },
       );
       final items = response.data!['items'] as List<dynamic>;
@@ -363,17 +357,15 @@ final giftboxRepositoryProvider = Provider<GiftboxRepository>((ref) {
 /// provider (pull to refresh, after a create, on a realtime event).
 final nearbyGiftboxesProvider = FutureProvider<List<Giftbox>>((ref) async {
   final location = await ref.watch(currentLocationProvider.future);
-  // Watched rather than read, so flipping the filter refetches the map. The
-  // narrowing happens on the server: sifting a list the client already holds
-  // would look identical until somebody panned, and then show a half-empty
-  // map made of whatever the last unfiltered query happened to contain.
-  final gender = ref.watch(mapGenderFilterProvider);
+  // No creator filter. The map shows what was left nearby, by anyone: a
+  // photo-sharing app has no reason to sort the city by who dropped what,
+  // and the filter that used to sit here is what made this read as a dating
+  // app to App Review (Guideline 4.3(b), build 40).
   return ref
       .watch(giftboxRepositoryProvider)
       .nearby(
         latitude: location.latitude,
         longitude: location.longitude,
-        creatorGender: gender,
       );
 });
 

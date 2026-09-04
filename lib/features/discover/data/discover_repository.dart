@@ -6,7 +6,6 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/networking/dio_client.dart';
 import '../../auth/data/auth_repository.dart';
-import '../../auth/domain/gender.dart';
 import '../../giftbox/domain/giftbox.dart';
 import '../../media/domain/media.dart';
 import '../domain/discover_card.dart';
@@ -16,7 +15,6 @@ abstract interface class DiscoverRepository {
   Future<DiscoverDeck> deck({
     required double latitude,
     required double longitude,
-    Gender? creatorGender,
   });
 
   /// Pays for one and returns it.
@@ -41,7 +39,6 @@ class MockDiscoverRepository implements DiscoverRepository {
   Future<DiscoverDeck> deck({
     required double latitude,
     required double longitude,
-    Gender? creatorGender,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 450));
 
@@ -136,7 +133,6 @@ class ApiDiscoverRepository implements DiscoverRepository {
   Future<DiscoverDeck> deck({
     required double latitude,
     required double longitude,
-    Gender? creatorGender,
   }) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
@@ -144,7 +140,6 @@ class ApiDiscoverRepository implements DiscoverRepository {
         queryParameters: {
           'latitude': latitude,
           'longitude': longitude,
-          if (creatorGender != null) 'gender': creatorGender.wireValue,
         },
       );
       return DiscoverDeck.fromJson(response.data!);
@@ -177,24 +172,15 @@ final discoverRepositoryProvider = Provider<DiscoverRepository>((ref) {
 });
 
 /// Which half of the map Discover is dealing from. Null is all of it.
-///
-/// Its own state rather than the map's, because they are two different
-/// questions asked in two different places: narrowing the city you are
-/// standing in and narrowing a country are not the same decision, and sharing
-/// one value would have each screen silently changing the other.
-final discoverGenderFilterProvider = StateProvider<Gender?>((ref) => null);
-
-/// The deck, refetched whenever the filter changes.
+/// The deck of distant Giftboxes.
 final discoverDeckProvider = FutureProvider.autoDispose<DiscoverDeck>((
   ref,
 ) async {
   final location = await ref.watch(currentLocationProvider.future);
-  final gender = ref.watch(discoverGenderFilterProvider);
   return ref
       .watch(discoverRepositoryProvider)
       .deck(
         latitude: location.latitude,
         longitude: location.longitude,
-        creatorGender: gender,
       );
 });
