@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/ads/data/ad_consent.dart';
 import '../../features/referral/data/referral_repository.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../routing/app_routes.dart';
@@ -32,6 +33,21 @@ class LaunchPrompts {
   Future<void> show(BuildContext context) async {
     if (_shown) return;
     _shown = true;
+
+    // App Tracking Transparency, first and unconditionally.
+    //
+    // This used to run lazily, the first time a rewarded advert was loaded —
+    // which meant somebody who never opened the daily reward screen was never
+    // asked, and App Review, looking for the prompt, could not find it
+    // (Guideline 2.1, build 40). Asking here also puts the question where
+    // Apple requires it: before anything that could track is initialised,
+    // since the Mobile Ads SDK starts inside this same call, after the answer.
+    //
+    // It is not awaited into the cards below by accident: the system prompt
+    // and one of our own sheets must never be on screen together.
+    await AdConsent.instance.ensure();
+
+    if (!context.mounted) return;
 
     if (await _notificationsOff()) {
       if (!context.mounted) return;

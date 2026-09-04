@@ -36,7 +36,7 @@ Bulunduğun yere bir fotoğraf bırak. 24 saat orada kalsın, 1 km yakınına ge
 **Keywords** (100 max, comma separated, no spaces after commas)
 
 ```
-fotoğraf,konum,harita,paylaş,keşfet,anonim,yakınımda,sohbet,arkadaş,kutu,sürpriz,şehir,tanış
+fotoğraf,konum,harita,paylaş,keşfet,kutu,sürpriz,şehir,anı,hatıra,gezi,yer,iz
 ```
 
 **Description** (4000 max)
@@ -120,7 +120,7 @@ Leave a photo where you are. It stays for 24 hours, and only someone within 1 km
 **Keywords** (100 max)
 
 ```
-photo,location,map,share,discover,anonymous,nearby,chat,friends,box,surprise,city,meet
+photo,location,map,share,discover,box,surprise,city,memory,place,trip,explore,spot
 ```
 
 **Description** (4000 max)
