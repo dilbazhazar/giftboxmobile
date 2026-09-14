@@ -206,3 +206,55 @@ Information → Notes alanına referansını yaz (Apple ikisini de istedi).
   kutuları ve şehri gösteren görsellerle değiştirmek bu turda işe yarar.
 - Yaş sınırı 18+ duruyor; flört uygulaması olmadığımızı söylerken bunun
   gerekçesi kullanıcı üretimi içerik ve mesajlaşma, tanışma değil.
+
+---
+
+## 9 gün "Waiting for Review" — durum sorma (14 Eylül 2026)
+
+5 Eylül'de gönderildi, 14 Eylül'de hâlâ kuyrukta ve durumu **"In Review"
+bile değil** — yani henüz kimse eline almamış. Apple'ın tipik süresi 24-48
+saat, başvuruların çoğu ilk gün alınır. Bu bekleme normal değil, sormak
+yerinde.
+
+Muhtemel sebep: 4.3(b) almış bir gönderim yeniden yollandığında Apple bunu
+çoğu zaman daha derin, ikinci bir konsept incelemesine yönlendiriyor ve o
+kuyruk yavaş işliyor. Yani bekleme kötü haber olmak zorunda değil; ama
+sormamak için de sebep değil.
+
+**Hızlandırılmış inceleme (expedited) talep etme.** O yol kritik hata
+düzeltmeleri ve tarihli etkinlikler için; hakkı sınırlı ve yerinde
+kullanılmadığında bir dahakine elde kalmıyor. İlk sürümün yavaş ilerlemesi
+bu tanıma girmiyor.
+
+**Nereden:** App Store Connect → Contact Us (Apple ret mesajında da bu
+modülü işaret etmişti) → App Review → durum sorgusu.
+
+```
+Hello,
+
+Our submission has been in Waiting for Review for nine days, and we would
+appreciate a status update.
+
+App: GiftBox: Fotografini Birak
+Apple ID: 6803921296
+Version: 1.0.0
+Submitted: 5 September 2026
+
+This version responds to the previous review, where we addressed all three
+items: the App Tracking Transparency request now runs at launch and a screen
+recording of it is attached to the submission, the keywords were rewritten,
+and the gender filters on the map and in Discover were removed along with the
+creator-gender parameter, because we understood how the earlier build read.
+
+We are not asking for an expedited review - only to confirm the submission is
+in the queue, and whether anything further is needed from us.
+
+Thank you,
+Hazar Dilbaz
+support@dropgiftbox.com
+```
+
+Beklerken sunucu tarafı ayakta tutuluyor: 14 Eylül itibarıyla API sağlıklı ve
+ekili 26 kutu canlı (Cupertino 3, Sunnyvale 2, Santa Clara 1, San Jose 1 —
+incelemecinin bölgesi dolu). `seed_review.py` altı saatte bir tazeliyor, yani
+inceleme ne zaman başlarsa başlasın harita dolu olacak.
