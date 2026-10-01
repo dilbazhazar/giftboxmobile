@@ -94,8 +94,8 @@ CONTACT: support@dropgiftbox.com
 
 Resolution Center'daki cevap **bu ret'e** cevaptır; Notes ise **kalıcı
 brief** — sonraki her gönderimde incelemecinin okuyacağı metin, o yüzden
-"düzelttik" değil "böyle çalışıyor" diliyle yazılmış. 3859 karakter (CRLF ile
-3934, sınır 4000).
+"düzelttik" değil "böyle çalışıyor" diliyle yazılmış. 3864 karakter (CRLF ile
+3940, sınır 4000). **2 Ekim 2026 güncellemesi** aşağıda.
 
 Bu turun iki yeni gerçeği burada da duruyor: ATT'nin açılışta sorulduğu ve
 uygulamanın neden flört uygulaması olmadığı. İkisi de gelecekteki bir
@@ -116,8 +116,7 @@ PLEASE ALLOW LOCATION
 The content is location-based, so a denied prompt makes the map look empty.
 We keep live Giftboxes seeded around Apple Park, Infinite Loop, Cupertino,
 Sunnyvale and San Jose; opening one requires being within 1 km. If denied,
-the map falls back to Istanbul, which also has content, and Discover has
-content wherever you are.
+the map falls back to Istanbul, and Discover has content wherever you are.
 
 APP TRACKING TRANSPARENCY
 The ATT prompt is the first step of the launch sequence, before our own
@@ -128,18 +127,20 @@ location prompt.
 THIS IS NOT A DATING APP
 No matching, no mutual likes, no swiping through profiles, no compatibility
 or preference settings, no partner search, no browsing people by attribute.
-Discover deals Giftboxes - photographs left in other cities - not people.
-Nothing sorts or narrows content by who posted it: the gender filters on the
-map and in Discover were removed, along with the creator-gender parameter in
-the client. The gender question at registration remains only for safety
-reporting. Messaging exists so somebody who opened your Giftbox can say
-something about it, as a comment does on a photo-sharing app.
+Discover deals Giftboxes - photographs left in other cities - and each card
+leads with the place, not the person; befriending somebody happens only from
+their profile, never from the feed. Nothing sorts or narrows content by who
+posted it: the gender filters on the map and in Discover are gone, along
+with the creator-gender parameter in the client. The gender question at
+registration remains only for safety reporting. Messaging exists so somebody
+who opened your Giftbox can say something about it, as a comment does on a
+photo-sharing app.
 
 WHERE THINGS ARE
 Tabs: Map (its + drops a Giftbox), Discover, Messages, Profile -> Settings.
 Reporting (ten reasons) and blocking are on every Giftbox, post, profile,
 Discover card, message request and conversation. Account deletion: Settings
--> My Profile, which re-verifies identity with the provider before erasing.
+-> My Profile, which re-verifies identity before erasing.
 
 AGE AND MODERATION
 18+, enforced on the server and not only in the interface. Content is
@@ -148,27 +149,27 @@ reports and review within 24 hours.
 
 IN-APP PURCHASES
 Premium is an auto-renewing subscription in weekly, monthly and yearly
-lengths, unlocking a wider reach in Discover, double daily rewards, visitor
-lists, unlimited messaging and a badge. Profile -> Settings -> Premium, or
-the crown on the map: that screen shows each plan's title, length and price
-with the Terms of Use and Privacy Policy links, Restore Purchases and the
-auto-renewal disclosure. Manage or cancel at Settings -> My Plan.
+lengths: wider reach in Discover, double daily rewards, visitor lists,
+unlimited messaging and a badge. Profile -> Settings -> Premium, or the crown
+on the map - that screen shows each plan's title, length and price with the
+Terms of Use and Privacy Policy links, Restore Purchases and the auto-renewal
+disclosure. Manage or cancel at Settings -> My Plan.
 GiftCoins are consumable packs that open distant Giftboxes, also earned free
-through daily rewards, referrals and the rewarded video. Profile -> Settings
+through daily rewards, referrals and the rewarded video: Profile -> Settings
 -> GiftCoins, or the coin balance on the map.
-All products are submitted with this version; every receipt is verified on
-our server.
+All products ship with this version; every receipt is verified on our
+server.
 
 ADVERTISING
 No banners and no interstitials - one rewarded video the person starts
 themselves, at most five times a day. Refusing ATT still plays it and still
-pays the reward, chosen without knowing anything about the viewer.
+pays the reward.
 
-THIRD-PARTY MATERIAL
-The people in our screenshots and seeded demo Giftboxes are not real: every
-human figure is an AI-generated image made for GiftBox, none depicts or was
-made from a real person, and we hold full commercial rights. Map data comes
-from the licensed Google Maps SDK; nothing else third-party is included.
+CONTENT AND THIRD-PARTY MATERIAL
+The seeded demonstration Giftboxes are the developer's own photographs of
+places - a lake, a rainy street, a park, a city seen from a hill - and so are
+the App Store screenshots. No people appear in either. Map data comes from
+the licensed Google Maps SDK; nothing else third-party is included.
 
 EXTERNAL SERVICES
 Apple (Sign in with Apple, StoreKit - the only payment path), Google (Sign-In,
