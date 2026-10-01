@@ -355,21 +355,36 @@ void main() {
       }
     });
 
-    test('a request already sent is not offered again', () {
+    test('the card does not offer to befriend the person on it', () {
+      // Befriending somebody from a feed of their photographs is the gesture
+      // of a dating app, and Guideline 4.3(b) cited this app twice. The
+      // control still exists on their profile, which is a visit rather than
+      // a swipe.
       final screen = _code(
         'lib/features/discover/presentation/discover_screen.dart',
       );
-      // The relationship controller is autoDispose and dies with the card, so
-      // the screen remembers as well as the server.
-      expect(screen, contains('final _requested = <String>{};'));
-      expect(screen, contains('FriendshipState.pendingOutgoing'));
+      expect(screen, isNot(contains('_AddFriend')));
+      expect(screen, isNot(contains('l10n.addFriend')));
+    });
+  });
 
-      // And the server sends the real state on every deal rather than NONE.
-      final server = _code(
-        'backend/src/Giftbox.Application/Giftboxes/DiscoverService.cs',
+  group('the card is about a place', () {
+    test('the headline is the city, not the person', () {
+      // A feed of photographs that leads with whose face it is reads as a
+      // feed of people. The place goes in the bold line; the username sits
+      // under it in the byline size.
+      final screen = _code(
+        'lib/features/discover/presentation/discover_screen.dart',
       );
-      expect(server, contains('friendships.BetweenAsync('));
-      expect(server, isNot(contains('State: "NONE"')));
+      final place = screen.indexOf('if (card.city != null) card.city!,');
+      final who = screen.indexOf("'@\${card.creator.username}'");
+      expect(place, greaterThan(-1));
+      expect(who, greaterThan(-1));
+      expect(
+        place,
+        lessThan(who),
+        reason: 'the place must be rendered above the person',
+      );
     });
   });
 
@@ -475,23 +490,17 @@ void main() {
       );
     });
 
-    test('the card offers a profile, a friend request and a flag', () {
+    test('the card offers a profile and a flag', () {
       final screen = _code(
         'lib/features/discover/presentation/discover_screen.dart',
       );
       expect(screen, contains('AppRoutes.person(card.creator.id)'));
-      expect(screen, contains('_AddFriend('));
-      expect(screen, contains('creator: card.creator,'));
       expect(
         screen,
         contains('Icons.flag_outlined'),
         reason: 'three dots promise a menu, and there is one action',
       );
       expect(screen, isNot(contains('Icons.more_horiz')));
-
-      // The daily allowance is the server's to enforce and the sheet's to
-      // explain — neither number is written into the feed.
-      expect(screen, contains('LimitNotice.show(context, e.code)'));
     });
   });
 

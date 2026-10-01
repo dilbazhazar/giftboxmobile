@@ -16,13 +16,9 @@ import '../../../core/widgets/app_image.dart';
 import '../../../core/widgets/giftcoin.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../friends/data/friendship_repository.dart';
-import '../../friends/domain/friend_models.dart';
-import '../../giftbox/domain/giftbox.dart';
 import '../../media/domain/media.dart';
 import '../../moderation/data/report_repository.dart';
 import '../../moderation/presentation/report_sheet.dart';
-import '../../premium/presentation/premium_gate.dart';
 import '../data/discover_repository.dart';
 import '../domain/discover_card.dart';
 import 'coin_burst.dart';
@@ -105,7 +101,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   /// the button was offering to add somebody who was already waiting on an
   /// answer. The server now sends the real state on every deal, and this
   /// covers the gap between sending one and the next deal arriving.
-  final _requested = <String>{};
   final _loading = <String>{};
   final _failed = <String>{};
 
@@ -329,9 +324,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     card: card,
                     onProfile: () =>
                         context.push(AppRoutes.person(card.creator.id)),
-                    requested: _requested.contains(card.creator.id),
-                    onRequested: () =>
-                        setState(() => _requested.add(card.creator.id)),
                     opened: _opened[card.id],
                     loading: _loading.contains(card.id),
                     failed: _failed.contains(card.id),
@@ -638,14 +630,10 @@ class _Card extends ConsumerWidget {
     required this.showHint,
     required this.onRetry,
     required this.onProfile,
-    required this.requested,
-    required this.onRequested,
   });
 
   final DiscoverCard card;
   final VoidCallback onProfile;
-  final bool requested;
-  final VoidCallback onRequested;
   final DiscoverGiftbox? opened;
   final bool loading;
   final bool failed;
@@ -735,20 +723,17 @@ class _Card extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  '@${card.creator.username}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                // Where, not where exactly. A town and a rounded
-                                // distance is the most that can be said about a
-                                // stranger's whereabouts without saying where they are.
+                                // The place is the headline, because the place
+                                // is what the card is. It used to lead with
+                                // the person's name in bold with their face
+                                // beside it, which made a feed of photographs
+                                // read as a feed of people — and twice earned
+                                // Guideline 4.3(b).
+                                //
+                                // Where, not where exactly: a town and a
+                                // rounded distance is the most that can be
+                                // said about a stranger's whereabouts without
+                                // saying where they are.
                                 Text(
                                   [
                                     if (card.city != null) card.city!,
@@ -758,6 +743,17 @@ class _Card extends ConsumerWidget {
                                       ),
                                     ),
                                   ].join(' · '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '@${card.creator.username}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -773,11 +769,10 @@ class _Card extends ConsumerWidget {
                     ),
                   ),
 
-                  _AddFriend(
-                    creator: card.creator,
-                    requested: requested,
-                    onRequested: onRequested,
-                  ),
+                  // No "add friend" here. Befriending somebody from a feed
+                  // of their photographs is the gesture of a dating app; the
+                  // control still exists on their profile, which is a
+                  // deliberate visit rather than a swipe.
 
                   IconButton(
                     // A flag rather than three dots. The dots are the gesture
@@ -848,86 +843,6 @@ class _Card extends ConsumerWidget {
     );
   }
 }
-
-/// Sending a friend request from the feed.
-///
-/// The whole point of Discover is meeting somebody four hundred kilometres
-/// away, and until now the only way to act on that was to leave the feed,
-/// find the profile and come back. One tap, in the place the eye already is.
-///
-/// The daily allowance is the server's to enforce and the sheet's to explain.
-/// A free account gets ten a day; a subscription gets as many as it likes.
-/// Neither number is written here — the request is sent, and if it comes back
-/// refused the limit sheet says which limit and how long is left.
-class _AddFriend extends ConsumerWidget {
-  const _AddFriend({
-    required this.creator,
-    required this.requested,
-    required this.onRequested,
-  });
-
-  final GiftboxCreator creator;
-
-  /// Whether this screen has already sent one, whatever the card says.
-  final bool requested;
-
-  final VoidCallback onRequested;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    // Seeded from what the screen knows first and the card second. A card
-    // dealt before the request was sent still says NONE, and seeding from it
-    // would offer to send a second one.
-    final seed = requested && creator.state == FriendshipState.none
-        ? FriendshipState.pendingOutgoing
-        : creator.state;
-    final key = (userId: creator.id, seed: seed);
-    final status = ref.watch(friendshipProvider(key));
-
-    final icon = switch (status.state) {
-      FriendshipState.friends => Icons.how_to_reg_rounded,
-      FriendshipState.pendingOutgoing => Icons.hourglass_top_rounded,
-      FriendshipState.pendingIncoming => Icons.person_add_alt_1,
-      FriendshipState.blocked => Icons.block,
-      FriendshipState.none => Icons.person_add_alt,
-    };
-
-    // Only one of the five states is something to do from here. Waiting,
-    // already friends and blocked are all states a button would be lying
-    // about, so it goes quiet and stays as a label.
-    final canSend = status.state == FriendshipState.none && !status.isBusy;
-
-    return IconButton(
-      tooltip: l10n.addFriend,
-      // Two full-size buttons would take ninety-six points out of a row whose
-      // job is to carry a name. Tightened so the name keeps its room on a
-      // narrow phone rather than being ellipsed to make space for icons.
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-      padding: EdgeInsets.zero,
-      icon: Icon(icon, color: canSend ? Colors.white : Colors.white38),
-      onPressed: canSend
-          ? () async {
-              AppHaptics.selection();
-              try {
-                await ref
-                    .read(friendshipProvider(key).notifier)
-                    .sendRequest(creator.id);
-                onRequested();
-              } on AppException catch (e) {
-                if (!context.mounted) return;
-                // The free plan's ten a day, with the countdown to midnight.
-                if (LimitNotice.show(context, e.code)) return;
-                AppFeedback.error(context, l10n.errorGeneric);
-              }
-            }
-          : null,
-    );
-  }
-}
-
-/// The deal did not arrive.
 class _Failed extends StatelessWidget {
   const _Failed({required this.onRetry});
 

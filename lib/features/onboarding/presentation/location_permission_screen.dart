@@ -157,21 +157,32 @@ class _LocationPermissionScreenState
                           ),
                         )
                       : Text(
-                          needsSettings
-                              ? l10n.openSettings
-                              : l10n.locationPermissionPrimary,
+                          // "Devam", çünkü bu düğme izni vermiyor — sistem
+                          // sorusunu açıyor. İzni veriyormuş gibi
+                          // adlandırmak, kararı kullanıcının yerine almış
+                          // gibi okunuyor (Guideline 5.1.1(iv), build 41).
+                          needsSettings ? l10n.openSettings : l10n.next,
                         ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                TextButton(
-                  onPressed: controller.skip,
-                  child: Text(
-                    l10n.skipForNow,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelLarge?.copyWith(color: palette.mutedText),
+                // Atlama yolu yalnızca izin KALICI olarak reddedilmişken.
+                // Sistem sorusu henüz gösterilmemişken bir "şimdilik geç"
+                // bırakmak, açıklamayı okuyan kişinin soruya hiç
+                // ulaşmamasına izin vermek demek — Apple'ın 5.1.1(iv) ile
+                // itiraz ettiği tam olarak bu. Kalıcı retten sonra ise
+                // çıkış şart: aksi halde kişi Ayarlar'a mahkûm bir ekranda
+                // kilitli kalır.
+                if (needsSettings) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton(
+                    onPressed: controller.skip,
+                    child: Text(
+                      l10n.skipForNow,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelLarge?.copyWith(color: palette.mutedText),
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
               ],
             ),

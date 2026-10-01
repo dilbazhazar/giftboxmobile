@@ -207,9 +207,17 @@ def main():
 
     # Yuklenmis medya. Yeni dosya yuklemiyoruz; zaten sunucuda duranlari
     # yeniden gosteriyoruz.
-    media = psql('select "Id" from media order by "CreatedAt" desc').splitlines()
+    # YALNIZCA Giftbox fotograflari. Havuz eskiden tum medyayi aliyordu, yani
+    # avatarlari ve gonderileri de: incelemeci Cupertino'da bir kutu acip
+    # birinin profil fotografini, yani bir yuzu goruyordu. Bir yer fotografi
+    # uygulamasinin demo icerigi yuz olamaz.
+    media = psql('''
+        select "Id" from media
+        where "Type" = 'Giftbox' and "DeletedAt" is null
+        order by "CreatedAt" desc
+    ''').splitlines()
     if not media:
-        sys.exit('medya yok — once fotograf yukle')
+        sys.exit('Giftbox medyasi yok — once fotograf yukle')
 
     def place_box(box_id, user_id, gender, city, lat, lon, caption, media_id):
         psql("""
