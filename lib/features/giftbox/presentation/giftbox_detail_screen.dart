@@ -37,6 +37,13 @@ final giftboxOpenProvider = FutureProvider.autoDispose.family<Giftbox, String>((
   ref,
   id,
 ) async {
+  // Watched, not read: buying Premium on this very screen widens the reach
+  // from 1 km to 30, and the refusal already cached here would otherwise
+  // keep saying "too far" to somebody who has just paid to be close enough.
+  // The screen had to be closed and reopened for the entitlement to count,
+  // which reads as a purchase that did not work.
+  ref.watch(accessRadiusProvider);
+
   final location = await ref.watch(currentLocationProvider.future);
   final giftbox = await ref
       .watch(giftboxRepositoryProvider)

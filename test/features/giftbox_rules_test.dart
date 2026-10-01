@@ -177,6 +177,29 @@ void main() {
     });
   });
 
+  group('buying Premium counts immediately', () {
+    test('the open call re-runs when the entitlement changes', () {
+      // Premium widens the reach from 1 km to 30, and the paywall is offered
+      // on the locked screen itself. The refusal is cached by the provider,
+      // so without watching the entitlement the box went on saying "too far"
+      // to somebody who had just paid, until they closed and reopened it -
+      // which reads as a purchase that did not work.
+      final screen = File(
+        'lib/features/giftbox/presentation/giftbox_detail_screen.dart',
+      ).readAsStringSync();
+
+      final body = screen.substring(
+        screen.indexOf('final giftboxOpenProvider'),
+        screen.indexOf('/// Metadata visible even when'),
+      );
+      expect(
+        body,
+        contains('ref.watch(accessRadiusProvider)'),
+        reason: 'a cached refusal must not outlive the entitlement',
+      );
+    });
+  });
+
   group('reach privacy', () {
     test("another creator's viewers are never exposed", () async {
       final repository = MockGiftboxRepository();
