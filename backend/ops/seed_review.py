@@ -66,6 +66,23 @@ CAPTIONS = [
     'Yolda bulduğum bir an',
 ]
 
+# Incelemeci Cupertino'da oturuyor ve oradaki kutulari aciyor. Turkce bir
+# cumle okudugunda urunun ne anlattigini degil, anlamadigi bir dili goruyor
+# — oysa aciklama, kutunun ne oldugunu anlatan tek cumle.
+CAPTIONS_EN = [
+    'The light was good here today',
+    'For whoever walks past',
+    'Morning coffee',
+    'I wanted to leave this view for someone',
+    'A short break',
+    'I will come back here',
+    'The wind was exactly right',
+    'A moment I found on the way',
+]
+
+# Ingilizce aciklama alacak sehirler.
+ENGLISH_CITIES = {'Cupertino', 'Sunnyvale', 'Santa Clara', 'San Jose'}
+
 # Adi ve yuzu olan hesaplar.
 #
 # Digerleri kutuyu rastgele bir kullanicinin adina birakir; bunlar kendi
@@ -86,7 +103,7 @@ PERSONAS = [
         'lat': 37.87205,
         'lon': 32.49290,
         'caption': "It's very hot",
-        'photo': 'giftbox/persona-luna.png',
+        'photo': 'giftbox/place-17.jpg',
         'avatar': 'avatar/persona-luna.png',
     },
     {
@@ -101,7 +118,7 @@ PERSONAS = [
         'lat': 37.40760,
         'lon': -122.00860,
         'caption': 'morning run by the beach',
-        'photo': 'giftbox/persona-sunny.png',
+        'photo': 'giftbox/place-13.jpg',
         'avatar': 'avatar/persona-sunny.png',
     },
 ]
@@ -211,13 +228,25 @@ def main():
     # avatarlari ve gonderileri de: incelemeci Cupertino'da bir kutu acip
     # birinin profil fotografini, yani bir yuzu goruyordu. Bir yer fotografi
     # uygulamasinin demo icerigi yuz olamaz.
+    # Yalnizca kuratorlu yer fotograflari.
+    #
+    # Havuz once tum medyayi aliyordu (avatarlar dahil), sonra tum Giftbox
+    # medyasini — ki o da yatakta duran bir dizustu bilgisayar ve bir futbol
+    # mac skoru demekti. Bir incelemeci uygulamayi acip bunlari gorunce
+    # urunun ne oldugunu anlamiyor, yapisal sinyallere bakiyor ve "flort
+    # uygulamasi" diyor. Guideline 4.3(b)'yi iki kez bu getirdi.
+    #
+    # `giftbox/place-` onekli olanlar elle secilmis yer fotograflari: sokak,
+    # park, gol, sehir manzarasi, kediler. Urunun ne oldugunu anlatan tek
+    # sey demo icerigidir.
     media = psql('''
         select "Id" from media
-        where "Type" = 'Giftbox' and "DeletedAt" is null
-        order by "CreatedAt" desc
+        where "StorageKey" like 'giftbox/place-%'
+          and "DeletedAt" is null
+        order by "StorageKey"
     ''').splitlines()
     if not media:
-        sys.exit('Giftbox medyasi yok — once fotograf yukle')
+        sys.exit('yer fotografi yok — once upload_media.py ile yukle')
 
     def place_box(box_id, user_id, gender, city, lat, lon, caption, media_id):
         psql("""
@@ -239,7 +268,8 @@ def main():
     made = 0
     for index, (city, lat, lon, note) in enumerate(PLACES):
         user_id, gender = people[index % len(people)].split('|')
-        caption = CAPTIONS[index % len(CAPTIONS)]
+        words = CAPTIONS_EN if city in ENGLISH_CITIES else CAPTIONS
+        caption = words[index % len(words)]
         place_box(seeded_id(index), user_id, gender, city, lat, lon,
                   caption, media[index % len(media)])
         made += 1
