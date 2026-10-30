@@ -51,3 +51,67 @@ aylarca süren tahminden ucuzdur.
   git.
 - Sunucu tarafı ayakta kalmaya devam ediyor (demo içerik altı saatte bir
   tazeleniyor), yani görüşmede uygulamayı canlı gösterebilirsin.
+
+---
+
+## Güncelleme (30 Ekim) — randevu dolu, Türkçe de yok
+
+3-4 Kasım oturumu **Registration full**. Ve Apple'ın sunduğu diller arasında
+**Türkçe yok**: English, Farsi, French, German, Hindi, Italian, Japanese,
+Korean, Malay, Polish, Portuguese, Russian, Mandarin, Spanish, Swedish,
+Vietnamese.
+
+Yani randevu şimdilik iki yönden kapalı. Ama Apple'ın kendi ret mesajında
+şu cümle var:
+
+> Reply to this message in your preferred language if you need assistance.
+
+Yani **Resolution Center'a Türkçe yazılabilir.** Aynı soruları konuşmadan,
+kendi dilinde sormanın yolu bu — ve yazılı olduğu için cevabı da elinde
+kalır.
+
+### Resolution Center'a yapıştırılacak metin (Türkçe)
+
+```
+Merhaba,
+
+GiftBox (Apple ID 6803921296) 4 Eylül, 17 Eylül ve 13 Ekim tarihlerinde
+Guideline 4.3(b) gerekçesiyle reddedildi. Her retten sonra uygulamada
+değişiklik yaptık:
+
+- Haritadaki ve Keşfet'teki cinsiyet filtresi kaldırıldı; istemcideki
+  creator-gender parametresi tamamen çıkarıldı.
+- Keşfet kartı artık kişiyi değil yeri başlık yapıyor. Arkadaş ekleme
+  akıştan kaldırıldı, yalnızca profilde kaldı.
+- Demo içerik ve ekran görüntüleri insan fotoğraflarından yer
+  fotoğraflarına çevrildi (göl, yağmurlu sokak, park, şehir manzarası).
+  Hiçbirinde insan yok.
+- Anahtar kelimelerden anonymous, meet, chat, nearby, friends çıkarıldı.
+
+Bu değişikliklerin hiçbiri değerlendirmeyi değiştirmedi. Bu nedenle tahmin
+etmeyi bırakıp doğrudan sormak istiyoruz:
+
+1. Uygulamayı flört kategorisinde değerlendiren hangi özellik? Adını
+   belirtirseniz kaldırmaya hazırız.
+
+2. Mesajlaşma ve arkadaşlık özelliklerini tamamen kaldırırsak — yalnızca
+   bir yere fotoğraf bırakmak ve 1 km yakınındakini açmak kalırsa —
+   Guideline 4.3(b) değerlendirmesi değişir mi?
+
+3. Bu konseptin App Store'da onaylanabilir bir biçimi var mı? Varsa
+   çerçevesini öğrenmek isteriz.
+
+Uygulamanın ne olduğu: Bir kişi durduğu yere bir fotoğraf bırakır. Fotoğraf
+24 saat orada kalır ve yalnızca 1 km yakınına gelen biri açabilir.
+Eşleşme, karşılıklı beğeni, profil kaydırma, tercih veya uyumluluk ayarı,
+partner araması yoktur.
+
+Yanıtınız için şimdiden teşekkür ederiz.
+```
+
+### Randevu için
+
+Oturumlar dönemsel açılıyor. `developer.apple.com` → Meet with Apple
+sayfasını ara ara kontrol et; yeni tarih açıldığında hemen kaydol.
+İngilizce bir oturuma girmen gerekirse soruları önceden yazılı götür —
+30 dakikalık görüşmede dört soruyu okumak ve cevabı not almak yeterli.
